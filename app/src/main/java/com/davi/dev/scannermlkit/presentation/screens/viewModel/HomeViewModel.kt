@@ -19,6 +19,8 @@ import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.R
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
+import com.davi.dev.scannermlkit.presentation.components.feedback.UiMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,8 +64,8 @@ class HomeViewModel(
             initialValue = emptyList(),
         )
 
-    private val _saveStatus = MutableSharedFlow<String>()
-    val saveStatus: SharedFlow<String> = _saveStatus.asSharedFlow()
+    private val _saveStatus = MutableSharedFlow<UiMessage>()
+    val saveStatus: SharedFlow<UiMessage> = _saveStatus.asSharedFlow()
 
     private val tooltipShownKey = booleanPreferencesKey("has_shown_home_tooltip")
 
@@ -222,9 +224,9 @@ class HomeViewModel(
 
             withContext(Dispatchers.Main) {
                 if (success) {
-                    _saveStatus.emit(context.getString(R.string.pdf_saved_to_downloads))
+                    _saveStatus.emit(UiMessage(context.getString(R.string.pdf_saved_to_downloads), MessageType.Success))
                 } else {
-                    _saveStatus.emit(context.getString(R.string.failed_to_save_pdf))
+                    _saveStatus.emit(UiMessage(context.getString(R.string.failed_to_save_pdf), MessageType.Error))
                 }
             }
         }

@@ -6,6 +6,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
+import com.davi.dev.scannermlkit.presentation.components.feedback.UiMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,8 +23,8 @@ class ProtectPdfViewModel(
     private val _selectedPdfUri = MutableStateFlow<Uri?>(null)
     val selectedPdfUri: StateFlow<Uri?> = _selectedPdfUri
 
-    private val _splitStatus = MutableSharedFlow<String>()
-    val splitStatus: SharedFlow<String> = _splitStatus
+    private val _splitStatus = MutableSharedFlow<UiMessage>()
+    val splitStatus: SharedFlow<UiMessage> = _splitStatus
 
     fun selectPdf(uri: Uri) {
         _selectedPdfUri.value = uri
@@ -32,7 +34,7 @@ class ProtectPdfViewModel(
                 context.contentResolver.openInputStream(uri)?.use { _ ->
                 }
             } catch (e: Exception) {
-                _splitStatus.emit(getApplication<Application>().getString(R.string.error_reading_pdf, e.message))
+                _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.error_reading_pdf, e.message), MessageType.Error))
             }
         }
     }
@@ -54,17 +56,17 @@ class ProtectPdfViewModel(
                     FileOutputStream(outputFile).use { outputStream ->
                         val success = PdfManager.protectPdf(inputStream, outputStream, password, confirmPassword)
                         if (success) {
-                            _splitStatus.emit(getApplication<Application>().getString(R.string.pdf_protected, outputFile.name))
+                            _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.pdf_protected, outputFile.name), MessageType.Success))
                             _selectedPdfUri.value = null
                         } else {
-                            _splitStatus.emit(getApplication<Application>().getString(R.string.error_protecting_pdf))
+                            _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.error_protecting_pdf), MessageType.Error))
                         }
                     }
                 } ?: run {
-                    _splitStatus.emit(getApplication<Application>().getString(R.string.could_not_open_file))
+                    _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.could_not_open_file), MessageType.Error))
                 }
             } catch (e: Exception) {
-                _splitStatus.emit(getApplication<Application>().getString(R.string.error_protecting_pdf_detail, e.message))
+                _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.error_protecting_pdf_detail, e.message), MessageType.Error))
             }
         }
     }

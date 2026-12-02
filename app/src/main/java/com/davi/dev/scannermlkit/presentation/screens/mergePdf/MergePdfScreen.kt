@@ -1,6 +1,5 @@
 package com.davi.dev.scannermlkit.presentation.screens.mergePdf
 
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -35,13 +34,19 @@ import androidx.compose.ui.unit.dp
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.CustomDivider
+import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.MergeDocumentViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 @Composable
-fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
+fun MergePdfScreen(
+    mergeDocumentViewModel: MergeDocumentViewModel,
+    onSuccess: () -> Unit = {},
+) {
+    val feedback = LocalFeedback.current
     val resources = LocalResources.current
     val pdfFilesUri by mergeDocumentViewModel.pdfFilesUri.collectAsState()
     val stateTextField = rememberTextFieldState("")
@@ -49,7 +54,8 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
 
     LaunchedEffect(Unit) {
         mergeDocumentViewModel.mergeStatus.collect { message ->
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            feedback.show(message.text, message.type)
+            if (message.type == MessageType.Success) onSuccess()
         }
     }
 
@@ -136,7 +142,7 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
                 if (fileName.isNotBlank()) {
                     mergeDocumentViewModel.mergePdf(fileName)
                 } else {
-                    Toast.makeText(context, resources.getString(R.string.enter_file_name), Toast.LENGTH_SHORT).show()
+                    feedback.show(resources.getString(R.string.enter_file_name), MessageType.Info)
                 }
             },
             modifier = Modifier

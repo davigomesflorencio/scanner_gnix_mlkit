@@ -156,7 +156,7 @@
     <string name="pdf_saved_to_downloads">PDF saved to Downloads</string>
     <string name="failed_to_save_pdf">Failed to save PDF</string>
     <string name="pdf_compressed">PDF compressed successfully: %1$s</string>
-    <string name="could_not_open_file">Error: Could not open the file.</string>
+    <string name="could_not_open_file">Could not open the file.</string>
     <string name="error_compressing_pdf">Error compressing PDF: %1$s</string>
     <string name="error_reading_pdf">Error reading PDF: %1$s</string>
     <string name="pdf_protected">PDF protected successfully: %1$s</string>
@@ -165,11 +165,11 @@
     <string name="pdf_split">PDF split successfully: %1$s</string>
     <string name="error_splitting_pdf">Error splitting PDF: %1$s</string>
     <string name="watermark_added">Watermark added: %1$s</string>
-    <string name="watermark_failed">Error: Failed to add watermark.</string>
-    <string name="could_not_open_file_short">Error: Could not open file.</string>
-    <string name="error_generic">Error: %1$s</string>
-    <string name="pdf_created_in">PDF created in: %1$s</string>
-    <string name="no_file_could_be_opened">Error: No file could be opened.</string>
+    <string name="watermark_failed">Failed to add watermark.</string>
+    <string name="could_not_open_file_short">Could not open file.</string>
+    <string name="error_generic">%1$s</string>
+    <string name="pdf_created_in">PDF merged: %1$s</string>
+    <string name="no_file_could_be_opened">No file could be opened.</string>
     <string name="error_merging_pdfs">Error merging PDFs: %1$s</string>
     <string name="incorrect_email_or_password">Incorrect email or password.</string>
     <string name="email_not_confirmed">Email not confirmed. Check your inbox.</string>
@@ -188,4 +188,7 @@
     <string name="server_auth_failed">Server authentication failed</string>
     <string name="unknown_error">An unknown error occurred</string>
     <string name="profile">Profile</string>
+    <string name="feedback_success_title">Success</string>
+    <string name="feedback_error_title">Something went wrong</string>
+    <string name="feedback_info_title">Notice</string>
 </resources>

@@ -1,6 +1,5 @@
 package com.davi.dev.scannermlkit.presentation.screens.protectPdf
 
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Column
@@ -38,6 +37,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.PDFSimpleItem
+import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ProtectPdfViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -45,7 +46,11 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProtectPdfScreen(protectPdfViewModel: ProtectPdfViewModel = viewModel()) {
+fun ProtectPdfScreen(
+    protectPdfViewModel: ProtectPdfViewModel = viewModel(),
+    onSuccess: () -> Unit = {},
+) {
+    val feedback = LocalFeedback.current
     val context = LocalContext.current
     val selectedPdfUri by protectPdfViewModel.selectedPdfUri.collectAsState()
 
@@ -62,7 +67,8 @@ fun ProtectPdfScreen(protectPdfViewModel: ProtectPdfViewModel = viewModel()) {
 
     LaunchedEffect(Unit) {
         protectPdfViewModel.splitStatus.collect { message ->
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            feedback.show(message.text, message.type)
+            if (message.type == MessageType.Success) onSuccess()
         }
     }
 
