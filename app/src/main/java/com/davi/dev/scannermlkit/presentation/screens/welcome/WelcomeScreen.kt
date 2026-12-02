@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -31,6 +32,7 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.GoogleSignInButton
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.AuthState
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.AuthViewModel
@@ -74,7 +76,7 @@ fun WelcomeScreen(
         )
         Spacer(Modifier.height(26.dp))
         Text(
-            "Let's you in",
+            stringResource(R.string.lets_you_in),
             style = MaterialTheme.typography.titleLarge,
             fontSize = 52.sp,
         )
@@ -109,7 +111,7 @@ fun WelcomeScreen(
                     .background(MaterialTheme.colorScheme.outlineVariant),
             )
             Text(
-                "or",
+                stringResource(R.string.or),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.weight(.1f),
@@ -129,7 +131,7 @@ fun WelcomeScreen(
             modifier = Modifier.fillMaxWidth(.8f),
         ) {
             Text(
-                "Sign with password",
+                stringResource(R.string.sign_with_password),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }
@@ -141,14 +143,14 @@ fun WelcomeScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
-                "Don't have an account? ",
+                stringResource(R.string.no_account),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier,
             )
 
             Text(
-                "Sign Up",
+                stringResource(R.string.sign_up),
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.primary,

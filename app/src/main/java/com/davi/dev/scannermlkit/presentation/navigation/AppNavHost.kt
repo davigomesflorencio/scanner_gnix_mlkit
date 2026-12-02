@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -131,7 +132,7 @@ fun AppNavHost(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_scan_pdf),
-                        contentDescription = "Scanner PDF",
+                        contentDescription = stringResource(R.string.scanner_pdf),
                     )
                 }
             } else if (backStack.lastOrNull() is Routes.Home) {
@@ -146,7 +147,7 @@ fun AppNavHost(
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_file_search),
-                        contentDescription = "File Scan PDF",
+                        contentDescription = stringResource(R.string.file_scan_pdf),
                     )
                 }
             }

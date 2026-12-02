@@ -37,12 +37,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.navigation.Routes
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.AccountViewModel
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ThemeMode
@@ -64,7 +66,7 @@ fun AccountScreen(
     ) {
         item {
             Text(
-                text = "Account & Settings",
+                text = stringResource(R.string.account_and_settings),
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(bottom = 16.dp),
@@ -73,26 +75,26 @@ fun AccountScreen(
 
         // Theme Mode Section
         item {
-            SectionTitle(title = "Theme")
+            SectionTitle(title = stringResource(R.string.theme))
             Card(
                 modifier =
                 Modifier
                     .fillMaxWidth(),
             ) {
                 ThemeOption(
-                    title = "Light",
+                    title = stringResource(R.string.light),
                     icon = Icons.Default.Brightness7,
                     selected = viewModel.themeMode == ThemeMode.LIGHT,
                     onClick = { viewModel.setTheme(ThemeMode.LIGHT) },
                 )
                 ThemeOption(
-                    title = "Dark",
+                    title = stringResource(R.string.dark),
                     icon = Icons.Default.Brightness4,
                     selected = viewModel.themeMode == ThemeMode.DARK,
                     onClick = { viewModel.setTheme(ThemeMode.DARK) },
                 )
                 ThemeOption(
-                    title = "System Default",
+                    title = stringResource(R.string.system_default),
                     icon = Icons.Default.BrightnessAuto,
                     selected = viewModel.themeMode == ThemeMode.SYSTEM,
                     onClick = { viewModel.setTheme(ThemeMode.SYSTEM) },
@@ -104,7 +106,7 @@ fun AccountScreen(
 
         // Theme Color Section
         item {
-            SectionTitle(title = "Primary Color")
+            SectionTitle(title = stringResource(R.string.primary_color))
             Card(
                 modifier =
                 Modifier
@@ -128,7 +130,7 @@ fun AccountScreen(
                                     onClick = { viewModel.setColor(colorOption) },
                                 )
                                 Text(
-                                    colorOption.name,
+                                    stringResource(colorOption.name),
                                     textAlign = TextAlign.Center,
                                     style = MaterialTheme.typography.bodyMedium,
                                 )
@@ -143,25 +145,25 @@ fun AccountScreen(
 
         // Info Section
         item {
-            SectionTitle(title = "App Info")
+            SectionTitle(title = stringResource(R.string.app_info))
             Card(
                 modifier =
                 Modifier
                     .fillMaxWidth(),
             ) {
                 ListItem(
-                    headlineContent = { Text("Version") },
+                    headlineContent = { Text(stringResource(R.string.version)) },
                     supportingContent = { Text(viewModel.appVersion) },
                     leadingContent = { Icon(Icons.Default.Info, contentDescription = null) },
                 )
                 ListItem(
-                    headlineContent = { Text("Support") },
+                    headlineContent = { Text(stringResource(R.string.support)) },
                     supportingContent = { Text(viewModel.supportEmail) },
                     leadingContent = { Icon(Icons.Default.Support, contentDescription = null) },
                     modifier = Modifier.clickable { /* Handle support click */ },
                 )
                 ListItem(
-                    headlineContent = { Text("Privacy Policy & Terms of Use") },
+                    headlineContent = { Text(stringResource(R.string.privacy_policy_and_terms)) },
                     leadingContent = { Icon(Icons.Default.Info, contentDescription = null) },
                     modifier = Modifier.clickable { backStack.add(Routes.PrivacyPolicyTerms) },
                 )
@@ -176,7 +178,7 @@ fun AccountScreen(
                 ListItem(
                     headlineContent = {
                         Text(
-                            "Sign Out",
+                            stringResource(R.string.sign_out),
                             color = MaterialTheme.colorScheme.error,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -194,7 +196,7 @@ fun AccountScreen(
                 ListItem(
                     headlineContent = {
                         Text(
-                            "Sign In",
+                            stringResource(R.string.sign_in),
                             color = MaterialTheme.colorScheme.primary,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -271,7 +273,7 @@ fun ColorCircle(
         if (selected) {
             Icon(
                 Icons.Default.Check,
-                contentDescription = "Check",
+                contentDescription = stringResource(R.string.check),
                 modifier =
                 Modifier
                     .size(44.dp)

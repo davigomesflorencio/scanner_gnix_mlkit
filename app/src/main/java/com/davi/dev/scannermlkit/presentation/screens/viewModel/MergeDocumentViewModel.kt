@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -48,13 +49,13 @@ class MergeDocumentViewModel(
                     FileOutputStream(outputFile).use { outputStream ->
                         PdfManager.mergePdfs(inputStreams, outputStream)
                     }
-                    _mergeStatus.emit("PDF created in: ${outputFile.absolutePath}")
+                    _mergeStatus.emit(getApplication<Application>().getString(R.string.pdf_created_in, outputFile.absolutePath))
                 } else {
-                    _mergeStatus.emit("Error: No file could be opened.")
+                    _mergeStatus.emit(getApplication<Application>().getString(R.string.no_file_could_be_opened))
                 }
                 cleanPdfs()
             } catch (e: Exception) {
-                _mergeStatus.emit("Error merging PDFs: ${e.message}")
+                _mergeStatus.emit(getApplication<Application>().getString(R.string.error_merging_pdfs, e.message))
             } finally {
                 inputStreams.forEach { runCatching { it.close() } }
             }

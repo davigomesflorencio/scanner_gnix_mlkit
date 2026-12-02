@@ -30,10 +30,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.PDFSimpleItem
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ProtectPdfViewModel
@@ -72,13 +74,9 @@ fun ProtectPdfScreen(protectPdfViewModel: ProtectPdfViewModel = viewModel()) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CardIntroduction(
-            title = "Protect PDF",
+            title = stringResource(R.string.protect_pdf),
             description =
-            "Set a password to protect your scan. This " +
-                "password will be required if you or the person " +
-                "you provide the scanned document wants to " +
-                "access the file. If you forget the password, then " +
-                "this file will not be accessible forever.",
+            stringResource(R.string.protect_pdf_description),
         )
         Button(
             onClick = { launcher.launch("application/pdf") },
@@ -89,7 +87,7 @@ fun ProtectPdfScreen(protectPdfViewModel: ProtectPdfViewModel = viewModel()) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.FileUpload, contentDescription = null)
-                Text(text = "Select PDF File", modifier = Modifier.padding(start = 8.dp))
+                Text(text = stringResource(R.string.select_pdf_file), modifier = Modifier.padding(start = 8.dp))
             }
         }
 
@@ -106,10 +104,10 @@ fun ProtectPdfScreen(protectPdfViewModel: ProtectPdfViewModel = viewModel()) {
                     password = it
                     passwordMatchError = false // Reset the error when the user types
                 },
-                label = { Text("Password") },
+                label = { Text(stringResource(R.string.password)) },
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = "Lock Icon") },
+                leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.lock_icon)) },
                 modifier = Modifier.fillMaxWidth(),
             )
 
@@ -121,17 +119,17 @@ fun ProtectPdfScreen(protectPdfViewModel: ProtectPdfViewModel = viewModel()) {
                     confirmPassword = it
                     passwordMatchError = false // Reset the error when the user types
                 },
-                label = { Text("Confirm Password") },
+                label = { Text(stringResource(R.string.confirm_password)) },
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = "Lock Icon") },
+                leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = stringResource(R.string.lock_icon)) },
                 modifier = Modifier.fillMaxWidth(),
                 isError = passwordMatchError,
             )
 
             if (passwordMatchError) {
                 Text(
-                    text = "Passwords do not match",
+                    text = stringResource(R.string.passwords_do_not_match),
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
                     modifier =
@@ -162,7 +160,7 @@ fun ProtectPdfScreen(protectPdfViewModel: ProtectPdfViewModel = viewModel()) {
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Protect PDF")
+                Text(stringResource(R.string.protect_pdf))
             }
         }
     }

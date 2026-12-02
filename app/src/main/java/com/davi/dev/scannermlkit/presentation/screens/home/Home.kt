@@ -23,10 +23,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.CustomDivider
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.HomeViewModel
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ScannerDocumentViewModel
@@ -70,7 +72,7 @@ fun Home(
             positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
             tooltip = {
                 RichTooltip(
-                    title = { Text("🚀 App Functions") },
+                    title = { Text(stringResource(R.string.home_functions_title)) },
                     caretShape = TooltipDefaults.caretShape(),
                     action = {
                         TextButton(
@@ -81,11 +83,11 @@ fun Home(
                                 }
                             },
                         ) {
-                            Text("Next")
+                            Text(stringResource(R.string.next))
                         }
                     },
                 ) {
-                    Text("Scan documents, read QR Codes and handle your PDFs using these tools.")
+                    Text(stringResource(R.string.home_functions_message))
                 }
             },
             onDismissRequest = {
@@ -105,7 +107,7 @@ fun Home(
                     positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
                     tooltip = {
                         RichTooltip(
-                            title = { Text("📄 Recent Documents") },
+                            title = { Text(stringResource(R.string.home_recents_title)) },
                             caretShape = TooltipDefaults.caretShape(),
                             action = {
                                 TextButton(
@@ -114,11 +116,11 @@ fun Home(
                                         homeViewModel.markTooltipAsShown()
                                     },
                                 ) {
-                                    Text("Got it")
+                                    Text(stringResource(R.string.got_it))
                                 }
                             },
                         ) {
-                            Text("Here you can find the PDFs you've scanned or modified recently.")
+                            Text(stringResource(R.string.home_recents_message))
                         }
                     },
                     onDismissRequest = {
@@ -127,7 +129,7 @@ fun Home(
                     state = recentsTooltipState,
                 ) {
                     Text(
-                        if (isSearchActive || searchQuery.isNotEmpty()) "Search results" else "Recents",
+                        if (isSearchActive || searchQuery.isNotEmpty()) stringResource(R.string.search_results) else stringResource(R.string.recents),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.inversePrimary,
                     )

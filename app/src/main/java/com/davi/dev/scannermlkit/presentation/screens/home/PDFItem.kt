@@ -40,7 +40,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import androidx.navigation3.runtime.NavBackStack
@@ -58,6 +60,7 @@ fun PDFItem(
     navBackStack: NavBackStack<NavKey>,
     file: File,
 ) {
+    val resources = LocalResources.current
     val context = LocalContext.current
     val authority = "${context.packageName}.provider"
     val pdfUri = FileProvider.getUriForFile(context, authority, file)
@@ -126,11 +129,11 @@ fun PDFItem(
                             type = "application/pdf"
                             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                         }
-                    context.startActivity(Intent.createChooser(shareIntent, "Export PDF"))
+                    context.startActivity(Intent.createChooser(shareIntent, resources.getString(R.string.export_pdf)))
                 }) {
                     Icon(
                         painterResource(R.drawable.ic_share),
-                        contentDescription = "Share doc",
+                        contentDescription = stringResource(R.string.share_doc),
                     )
                 }
 
@@ -140,7 +143,7 @@ fun PDFItem(
                 }) {
                     Icon(
                         painterResource(R.drawable.ic_ellipsis_vertical),
-                        contentDescription = "Options doc",
+                        contentDescription = stringResource(R.string.options_doc),
                     )
                 }
             }
@@ -198,7 +201,7 @@ fun PDFItem(
                 HorizontalDivider()
 
                 ListItem(
-                    headlineContent = { Text("Save to device") },
+                    headlineContent = { Text(stringResource(R.string.save_to_device)) },
                     leadingContent = { Icon(Icons.Default.Save, contentDescription = null) },
                     modifier =
                     Modifier.clickable {
@@ -208,7 +211,7 @@ fun PDFItem(
                 )
 
                 ListItem(
-                    headlineContent = { Text("Export") },
+                    headlineContent = { Text(stringResource(R.string.export)) },
                     leadingContent = { Icon(painterResource(R.drawable.ic_share), contentDescription = null) },
                     modifier =
                     Modifier.clickable {
@@ -220,32 +223,32 @@ fun PDFItem(
                                 type = "application/pdf"
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
-                        context.startActivity(Intent.createChooser(shareIntent, "Export PDF"))
+                        context.startActivity(Intent.createChooser(shareIntent, resources.getString(R.string.export_pdf)))
                     },
                 )
 
                 HorizontalDivider()
 
                 ListItem(
-                    headlineContent = { Text("Split PDF") },
+                    headlineContent = { Text(stringResource(R.string.split_pdf)) },
                     leadingContent = { Icon(painterResource(R.drawable.ic_split), contentDescription = null) },
                     modifier = Modifier.clickable { showBottomSheet = false },
                 )
 
                 ListItem(
-                    headlineContent = { Text("Merge PDF") },
+                    headlineContent = { Text(stringResource(R.string.merge_pdf)) },
                     leadingContent = { Icon(painterResource(R.drawable.ic_combine), contentDescription = null) },
                     modifier = Modifier.clickable { showBottomSheet = false },
                 )
 
                 ListItem(
-                    headlineContent = { Text("Protect PDF") },
+                    headlineContent = { Text(stringResource(R.string.protect_pdf)) },
                     leadingContent = { Icon(painterResource(R.drawable.ic_protected), contentDescription = null) },
                     modifier = Modifier.clickable { showBottomSheet = false },
                 )
 
                 ListItem(
-                    headlineContent = { Text("Compress PDF") },
+                    headlineContent = { Text(stringResource(R.string.compress_pdf)) },
                     leadingContent = { Icon(painterResource(R.drawable.ic_wand), contentDescription = null) },
                     modifier = Modifier.clickable { showBottomSheet = false },
                 )
@@ -253,7 +256,7 @@ fun PDFItem(
                 HorizontalDivider()
 
                 ListItem(
-                    headlineContent = { Text("Rename") },
+                    headlineContent = { Text(stringResource(R.string.rename)) },
                     leadingContent = { Icon(painterResource(R.drawable.ic_file_pen), contentDescription = null) },
                     modifier =
                     Modifier.clickable {
@@ -264,7 +267,7 @@ fun PDFItem(
                 )
 
                 ListItem(
-                    headlineContent = { Text("Print") },
+                    headlineContent = { Text(stringResource(R.string.print)) },
                     leadingContent = { Icon(Icons.Default.Print, contentDescription = null) },
                     modifier =
                     Modifier.clickable {
@@ -276,7 +279,7 @@ fun PDFItem(
                 ListItem(
                     headlineContent = {
                         Text(
-                            "Delete",
+                            stringResource(R.string.delete),
                             color = MaterialTheme.colorScheme.error,
                         )
                     },
@@ -300,8 +303,8 @@ fun PDFItem(
     if (showDeleteDialog) {
         AlertDialog(
             onDismissRequest = { showDeleteDialog = false },
-            title = { Text("Confirm Deletion") },
-            text = { Text("Are you sure you want to delete this file? ${file.name}") },
+            title = { Text(stringResource(R.string.confirm_deletion)) },
+            text = { Text(stringResource(R.string.confirm_deletion_message, file.name)) },
             confirmButton = {
                 Button(
                     onClick = {
@@ -309,12 +312,12 @@ fun PDFItem(
                         showDeleteDialog = false
                     },
                 ) {
-                    Text("Delete")
+                    Text(stringResource(R.string.delete))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             },
         )
@@ -323,12 +326,12 @@ fun PDFItem(
     if (showRenameDialog) {
         AlertDialog(
             onDismissRequest = { showRenameDialog = false },
-            title = { Text("Rename File") },
+            title = { Text(stringResource(R.string.rename_file)) },
             text = {
                 OutlinedTextField(
                     value = newFileName,
                     onValueChange = { newFileName = it },
-                    label = { Text("New File Name") },
+                    label = { Text(stringResource(R.string.new_file_name)) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -342,12 +345,12 @@ fun PDFItem(
                         }
                     },
                 ) {
-                    Text("Rename")
+                    Text(stringResource(R.string.rename))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showRenameDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             },
         )

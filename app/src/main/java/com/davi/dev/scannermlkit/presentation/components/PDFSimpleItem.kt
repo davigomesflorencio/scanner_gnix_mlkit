@@ -22,8 +22,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.date.DateUtil.formatDate
 import com.davi.dev.scannermlkit.presentation.screens.home.ImagePdfPreview
 import java.io.File
@@ -76,14 +78,16 @@ fun PDFSimpleItem(uri: Uri) {
             }
         }
 
+    val unknownFileName = stringResource(R.string.unknown_file_name)
+    val unknownDate = stringResource(R.string.unknown_date)
     val fileName =
         remember(file, uri) {
-            file?.name ?: uri.lastPathSegment ?: "unknown_pdf"
+            file?.name ?: uri.lastPathSegment ?: unknownFileName
         }
 
     val formattedDate =
         remember(file) {
-            file?.lastModified()?.let { formatDate(it) } ?: "Unknown Date"
+            file?.lastModified()?.let { formatDate(it) } ?: unknownDate
         }
 
     Card(

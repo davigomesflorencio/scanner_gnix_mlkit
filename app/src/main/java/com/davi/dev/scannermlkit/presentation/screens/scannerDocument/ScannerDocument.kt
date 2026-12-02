@@ -27,7 +27,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -39,6 +41,7 @@ import com.davi.dev.scannermlkit.presentation.screens.viewModel.ScannerDocumentV
 
 @Composable
 fun ScannerDocument(viewModel: ScannerDocumentViewModel) {
+    val resources = LocalResources.current
     val context = LocalContext.current
     val pdfFile by viewModel.pdfFile.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
@@ -76,7 +79,7 @@ fun ScannerDocument(viewModel: ScannerDocumentViewModel) {
         ) {
             item {
                 Text(
-                    "Scan finalized!",
+                    stringResource(R.string.scan_finalized),
                     style = MaterialTheme.typography.titleLarge,
                 )
             }
@@ -102,7 +105,7 @@ fun ScannerDocument(viewModel: ScannerDocumentViewModel) {
             item {
                 Row {
                     Text(
-                        "Name: ",
+                        stringResource(R.string.name_label),
                         style = MaterialTheme.typography.bodyLarge,
                     )
                     Text(
@@ -127,11 +130,11 @@ fun ScannerDocument(viewModel: ScannerDocumentViewModel) {
                                     type = "application/pdf"
                                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                                 }
-                            context.startActivity(Intent.createChooser(shareIntent, "Export PDF"))
+                            context.startActivity(Intent.createChooser(shareIntent, resources.getString(R.string.export_pdf)))
                         },
                         modifier = Modifier.padding(top = 4.dp),
                     ) {
-                        Text(text = "Export PDF")
+                        Text(text = stringResource(R.string.export_pdf))
                     }
                 }
                 Spacer(Modifier.height(80.dp))
@@ -152,12 +155,12 @@ fun NotInityScan() {
             Image(
                 painterResource(R.drawable.screenshoot2),
                 contentScale = ContentScale.FillWidth,
-                contentDescription = "Preview app",
+                contentDescription = stringResource(R.string.preview_app),
             )
         }
 
         Text(
-            "Scan All yout documents quickly and easily",
+            stringResource(R.string.scan_all_documents),
             style = MaterialTheme.typography.titleMedium,
             fontSize = 40.sp,
             lineHeight = 40.sp,

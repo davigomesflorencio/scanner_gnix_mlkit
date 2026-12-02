@@ -18,6 +18,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.davi.dev.scannermlkit.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -142,7 +143,7 @@ class HomeViewModel(
         file: File,
     ) {
         val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
-        val jobName = "${file.name} Document"
+        val jobName = context.getString(R.string.print_job_name, file.name)
 
         val pda =
             object : PrintDocumentAdapter() {
@@ -221,9 +222,9 @@ class HomeViewModel(
 
             withContext(Dispatchers.Main) {
                 if (success) {
-                    _saveStatus.emit("PDF saved to Downloads")
+                    _saveStatus.emit(context.getString(R.string.pdf_saved_to_downloads))
                 } else {
-                    _saveStatus.emit("Failed to save PDF")
+                    _saveStatus.emit(context.getString(R.string.failed_to_save_pdf))
                 }
             }
         }

@@ -31,9 +31,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.CustomDivider
 import com.davi.dev.scannermlkit.presentation.components.PDFSimpleItem
@@ -44,6 +47,7 @@ import java.util.Locale
 
 @Composable
 fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
+    val resources = LocalResources.current
     val context = LocalContext.current
     val selectedPdfUri by viewModel.selectedPdfUri.collectAsState()
     val pageCount by viewModel.pageCount.collectAsState()
@@ -84,8 +88,8 @@ fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             CardIntroduction(
-                title = "Split PDF",
-                description = "The \"Split PDF\" feature allows you to select a PDF file, specify a page range (e.g., from page 5 to 10), and create a new PDF document containing only those selected pages. It's useful for extracting specific parts of a larger PDF.",
+                title = stringResource(R.string.split_pdf),
+                description = stringResource(R.string.split_description),
             )
 
             Button(
@@ -94,7 +98,7 @@ fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.FileUpload, contentDescription = null)
-                    Text(text = "Select PDF file", modifier = Modifier.padding(start = 8.dp))
+                    Text(text = stringResource(R.string.select_pdf_file), modifier = Modifier.padding(start = 8.dp))
                 }
             }
 
@@ -104,26 +108,26 @@ fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
                 CustomDivider()
 
                 Text(
-                    "Settings",
+                    stringResource(R.string.settings),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
                 )
 
                 Text(
-                    "File Name",
+                    stringResource(R.string.file_name),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                 )
 
                 TextField(
                     state = fileNameState,
-                    label = { Text("File Name") },
+                    label = { Text(stringResource(R.string.file_name)) },
                     lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 2),
                     modifier = Modifier.fillMaxWidth(),
                 )
 
                 Text(
-                    "Page Range (Total: $pageCount)",
+                    stringResource(R.string.page_range_total, pageCount),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.Bold,
                 )
@@ -135,14 +139,14 @@ fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
                     OutlinedTextField(
                         value = startPage,
                         onValueChange = { if (it.all { char -> char.isDigit() }) startPage = it },
-                        label = { Text("Start") },
+                        label = { Text(stringResource(R.string.start)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
                     )
                     OutlinedTextField(
                         value = endPage,
                         onValueChange = { if (it.all { char -> char.isDigit() }) endPage = it },
-                        label = { Text("End") },
+                        label = { Text(stringResource(R.string.end)) },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         modifier = Modifier.weight(1f),
                     )
@@ -158,9 +162,9 @@ fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
                     val fileName = fileNameState.text.toString()
 
                     if (start < 1 || end > pageCount || start > end) {
-                        Toast.makeText(context, "Invalid page range (1-$pageCount)", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, resources.getString(R.string.invalid_page_range, pageCount), Toast.LENGTH_SHORT).show()
                     } else if (fileName.isBlank()) {
-                        Toast.makeText(context, "Please enter a name for the file", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, resources.getString(R.string.enter_name_for_file), Toast.LENGTH_SHORT).show()
                     } else {
                         viewModel.splitPdf(fileName, start, end)
                     }
@@ -171,7 +175,7 @@ fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
                     .padding(bottom = 20.dp),
             ) {
                 Text(
-                    "Split File",
+                    stringResource(R.string.split_file),
                     style = MaterialTheme.typography.titleLarge,
                 )
             }

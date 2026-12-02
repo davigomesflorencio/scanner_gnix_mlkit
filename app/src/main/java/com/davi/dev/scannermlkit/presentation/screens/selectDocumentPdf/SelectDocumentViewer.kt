@@ -20,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,7 +58,7 @@ fun SelectDocumentViewer(
                     .align(Alignment.BottomCenter),
             ) {
                 Text(
-                    text = "Select Document",
+                    text = stringResource(R.string.select_document),
                 )
             }
         }
@@ -79,12 +80,12 @@ fun SelectDocumentViewer(
                 Image(
                     painterResource(R.drawable.screenshoot2),
                     contentScale = ContentScale.FillWidth,
-                    contentDescription = "Preview app",
+                    contentDescription = stringResource(R.string.preview_app),
                     modifier = Modifier.fillMaxSize(.5f),
                 )
 
                 Text(
-                    "You can also edit and customize scan results",
+                    stringResource(R.string.edit_scan_results),
                     style = MaterialTheme.typography.titleMedium,
                     fontSize = 40.sp,
                     lineHeight = 40.sp,
@@ -94,7 +95,7 @@ fun SelectDocumentViewer(
                         .padding(vertical = 10.dp),
                 )
                 Text(
-                    "No documents selected.",
+                    stringResource(R.string.no_documents_selected),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     style = MaterialTheme.typography.bodyLarge,
                 )

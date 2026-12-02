@@ -11,6 +11,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.davi.dev.scannermlkit.R
 
@@ -40,7 +41,7 @@ fun GoogleSignInButton(
                     .padding(end = 5.dp),
             )
             Text(
-                "Continue with Google",
+                stringResource(R.string.continue_with_google),
                 style = MaterialTheme.typography.bodyLarge,
             )
         }

@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.enums.CompressionLevel
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
 import kotlinx.coroutines.Dispatchers
@@ -49,13 +50,13 @@ class CompressPdfViewModel(
                     FileOutputStream(outputFile).use { outputStream ->
                         PdfManager.compressPdf(inputStream, outputStream, _compressionLevel.value.level)
                     }
-                    _status.emit("PDF compressed successfully: ${outputFile.name}")
+                    _status.emit(getApplication<Application>().getString(R.string.pdf_compressed, outputFile.name))
                     _selectedPdfUri.value = null
                 } ?: run {
-                    _status.emit("Error: Could not open the file.")
+                    _status.emit(getApplication<Application>().getString(R.string.could_not_open_file))
                 }
             } catch (e: Exception) {
-                _status.emit("Error compressing PDF: ${e.message}")
+                _status.emit(getApplication<Application>().getString(R.string.error_compressing_pdf, e.message))
             }
         }
     }

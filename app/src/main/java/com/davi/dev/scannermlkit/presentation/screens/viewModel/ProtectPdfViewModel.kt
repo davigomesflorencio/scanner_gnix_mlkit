@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -31,7 +32,7 @@ class ProtectPdfViewModel(
                 context.contentResolver.openInputStream(uri)?.use { _ ->
                 }
             } catch (e: Exception) {
-                _splitStatus.emit("Error reading PDF: ${e.message}")
+                _splitStatus.emit(getApplication<Application>().getString(R.string.error_reading_pdf, e.message))
             }
         }
     }
@@ -53,17 +54,17 @@ class ProtectPdfViewModel(
                     FileOutputStream(outputFile).use { outputStream ->
                         val success = PdfManager.protectPdf(inputStream, outputStream, password, confirmPassword)
                         if (success) {
-                            _splitStatus.emit("PDF protected successfully: ${outputFile.name}")
+                            _splitStatus.emit(getApplication<Application>().getString(R.string.pdf_protected, outputFile.name))
                             _selectedPdfUri.value = null
                         } else {
-                            _splitStatus.emit("Error protecting PDF.")
+                            _splitStatus.emit(getApplication<Application>().getString(R.string.error_protecting_pdf))
                         }
                     }
                 } ?: run {
-                    _splitStatus.emit("Error: Could not open the file.")
+                    _splitStatus.emit(getApplication<Application>().getString(R.string.could_not_open_file))
                 }
             } catch (e: Exception) {
-                _splitStatus.emit("Error protecting PDF: ${e.message}")
+                _splitStatus.emit(getApplication<Application>().getString(R.string.error_protecting_pdf_detail, e.message))
             }
         }
     }

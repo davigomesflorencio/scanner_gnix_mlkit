@@ -1,11 +1,13 @@
 package com.davi.dev.scannermlkit.presentation.screens.viewModel
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -18,7 +20,7 @@ enum class ThemeMode {
 }
 
 data class ThemeColor(
-    val name: String,
+    @StringRes val name: Int,
     val color: Color,
 )
 
@@ -30,12 +32,12 @@ class AccountViewModel(
 
     val colorOptions =
         listOf(
-            ThemeColor("Pink", Color(0XFFb6407f)),
-            ThemeColor("Blue", Color(0xFF2196F3)),
-            ThemeColor("Green", Color(0xFF4CAF50)),
-            ThemeColor("Red", Color(0xFFF44336)),
-            ThemeColor("Purple", Color(0xFF9C27B0)),
-            ThemeColor("Orange", Color(0xFFFF9800)),
+            ThemeColor(R.string.color_pink, Color(0XFFb6407f)),
+            ThemeColor(R.string.color_blue, Color(0xFF2196F3)),
+            ThemeColor(R.string.color_green, Color(0xFF4CAF50)),
+            ThemeColor(R.string.color_red, Color(0xFFF44336)),
+            ThemeColor(R.string.color_purple, Color(0xFF9C27B0)),
+            ThemeColor(R.string.color_orange, Color(0xFFFF9800)),
         )
 
     var selectedColor by mutableStateOf(colorOptions[0])

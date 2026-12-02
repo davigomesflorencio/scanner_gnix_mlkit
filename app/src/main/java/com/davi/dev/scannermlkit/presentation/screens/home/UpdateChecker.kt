@@ -23,8 +23,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.theme.ScannermlkitTheme
 import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
@@ -81,11 +83,11 @@ fun UpdateCard(onUpdateClick: () -> Unit) {
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text("✨ New version available!", style = MaterialTheme.typography.titleMedium)
-            Text("Update to get the latest improvements in Scanner MLKIT.")
+            Text(stringResource(R.string.update_available_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.update_available_message))
             Spacer(modifier = Modifier.height(8.dp))
             Button(onClick = onUpdateClick) {
-                Text("Update now")
+                Text(stringResource(R.string.update_now))
             }
         }
     }

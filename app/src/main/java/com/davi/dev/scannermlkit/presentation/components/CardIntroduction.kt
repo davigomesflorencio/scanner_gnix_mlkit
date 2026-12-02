@@ -9,9 +9,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.theme.ScannermlkitTheme
 
 @Composable
@@ -56,13 +58,9 @@ fun CardIntroduction(
 fun ProtectPdfScreenPreview() {
     ScannermlkitTheme {
         CardIntroduction(
-            title = "Protect PDF",
+            title = stringResource(R.string.protect_pdf),
             description =
-            "Set a password to protect your scan. This " +
-                "password will be required if you or the person " +
-                "you provide the scanned document wants to " +
-                "access the file. If you forget the password, then " +
-                "this file will not be accessible forever.",
+            stringResource(R.string.protect_pdf_description),
         )
     }
 }

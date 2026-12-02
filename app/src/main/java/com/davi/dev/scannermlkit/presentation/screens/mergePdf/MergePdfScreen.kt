@@ -28,8 +28,11 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.CustomDivider
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.MergeDocumentViewModel
@@ -39,6 +42,7 @@ import java.util.Locale
 
 @Composable
 fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
+    val resources = LocalResources.current
     val pdfFilesUri by mergeDocumentViewModel.pdfFilesUri.collectAsState()
     val stateTextField = rememberTextFieldState("")
     val context = LocalContext.current
@@ -72,13 +76,13 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
         ) {
             item {
                 CardIntroduction(
-                    title = "Merge PDF",
-                    description = "The \"Merge PDF\" feature allows you to combine multiple PDF files into a single document. You can select two or more PDFs and arrange them in the desired order to create a new consolidated PDF file.",
+                    title = stringResource(R.string.merge_pdf),
+                    description = stringResource(R.string.merge_description),
                 )
             }
             item {
                 Text(
-                    "${pdfFilesUri.size}  selected files to be Merged",
+                    stringResource(R.string.selected_files_to_merge, pdfFilesUri.size),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
@@ -87,7 +91,7 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
             }
             item {
                 Text(
-                    "File Name",
+                    stringResource(R.string.file_name),
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Bold,
                 )
@@ -95,7 +99,7 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
             item {
                 TextField(
                     state = stateTextField,
-                    label = { Text("File Name") },
+                    label = { Text(stringResource(R.string.file_name)) },
                     lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 2),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -118,9 +122,9 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
                 .padding(bottom = 80.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Default.Add, contentDescription = "Add")
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add))
                 Text(
-                    "Add More Files",
+                    stringResource(R.string.add_more_files),
                     style = MaterialTheme.typography.titleLarge,
                 )
             }
@@ -132,7 +136,7 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
                 if (fileName.isNotBlank()) {
                     mergeDocumentViewModel.mergePdf(fileName)
                 } else {
-                    Toast.makeText(context, "Please enter a file name", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(context, resources.getString(R.string.enter_file_name), Toast.LENGTH_SHORT).show()
                 }
             },
             modifier = Modifier
@@ -142,7 +146,7 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
             enabled = pdfFilesUri.size >= 2, // Optional: enable only if there are at least 2 files
         ) {
             Text(
-                "Merge",
+                stringResource(R.string.merge),
                 style = MaterialTheme.typography.titleLarge,
             )
         }

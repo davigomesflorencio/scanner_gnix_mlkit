@@ -37,6 +37,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -46,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.AuthState
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.AuthViewModel
 import com.davi.dev.scannermlkit.presentation.theme.ScannermlkitTheme
@@ -57,6 +61,8 @@ fun SignUpScreen(
     onNavigateToHome: () -> Unit = {},
     authViewModel: AuthViewModel = viewModel(),
 ) {
+    val resources = LocalResources.current
+    val context = LocalContext.current
     var fullName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
@@ -80,8 +86,7 @@ fun SignUpScreen(
 
             is AuthState.AccountCreateSuccess -> {
                 snackbarHostState.showSnackbar(
-                    "Account created successfully!\n" +
-                        "Check your email inbox.",
+                    resources.getString(R.string.account_created),
                 )
             }
 
@@ -113,7 +118,7 @@ fun SignUpScreen(
                 Spacer(modifier = Modifier.height(32.dp))
 
                 Text(
-                    text = "Create your Account",
+                    text = stringResource(R.string.create_your_account),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
@@ -125,7 +130,7 @@ fun SignUpScreen(
                 OutlinedTextField(
                     value = fullName,
                     onValueChange = { fullName = it },
-                    label = { Text("Full Name") },
+                    label = { Text(stringResource(R.string.full_name)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                     enabled = authState !is AuthState.Loading,
@@ -136,7 +141,7 @@ fun SignUpScreen(
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("Email") },
+                    label = { Text(stringResource(R.string.email)) },
                     modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     singleLine = true,
@@ -148,7 +153,7 @@ fun SignUpScreen(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("Password") },
+                    label = { Text(stringResource(R.string.password)) },
                     modifier = Modifier.fillMaxWidth(),
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -164,7 +169,7 @@ fun SignUpScreen(
                             onClick = { passwordVisible = !passwordVisible },
                             enabled = authState !is AuthState.Loading,
                         ) {
-                            Icon(imageVector = image, contentDescription = "Toggle password visibility")
+                            Icon(imageVector = image, contentDescription = stringResource(R.string.toggle_password_visibility))
                         }
                     },
                     singleLine = true,
@@ -176,7 +181,7 @@ fun SignUpScreen(
                 OutlinedTextField(
                     value = confirmPassword,
                     onValueChange = { confirmPassword = it },
-                    label = { Text("Confirm Password") },
+                    label = { Text(stringResource(R.string.confirm_password)) },
                     modifier = Modifier.fillMaxWidth(),
                     visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -192,7 +197,7 @@ fun SignUpScreen(
                             onClick = { confirmPasswordVisible = !confirmPasswordVisible },
                             enabled = authState !is AuthState.Loading,
                         ) {
-                            Icon(imageVector = image, contentDescription = "Toggle password visibility")
+                            Icon(imageVector = image, contentDescription = stringResource(R.string.toggle_password_visibility))
                         }
                     },
                     singleLine = true,
@@ -212,7 +217,7 @@ fun SignUpScreen(
                         enabled = authState !is AuthState.Loading,
                     )
                     Text(
-                        text = "Remember me",
+                        text = stringResource(R.string.remember_me),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier =
                         Modifier.clickable(enabled = authState !is AuthState.Loading) {
@@ -228,9 +233,9 @@ fun SignUpScreen(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(text = "Already have an account? ")
+                    Text(text = stringResource(R.string.already_have_account))
                     Text(
-                        text = "Sign In",
+                        text = stringResource(R.string.sign_in),
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
                         modifier =
@@ -249,7 +254,7 @@ fun SignUpScreen(
                         authViewModel.signUp(fullName, email, password)
                     } else {
                         scope.launch {
-                            snackbarHostState.showSnackbar("Passwords do not match")
+                            snackbarHostState.showSnackbar(resources.getString(R.string.passwords_do_not_match))
                         }
                     }
                 },
@@ -270,7 +275,7 @@ fun SignUpScreen(
                         strokeWidth = 2.dp,
                     )
                 } else {
-                    Text(text = "Sign Up", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Text(text = stringResource(R.string.sign_up), fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

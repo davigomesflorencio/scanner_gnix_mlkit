@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.PathMeasure
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asAndroidPath
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.model.SignatureData
 import com.tom_roush.pdfbox.android.PDFBoxResourceLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
@@ -30,11 +31,11 @@ object PdfBoxManager {
         viewSize: Size,
     ): PdfSaveResult {
         if (viewSize.width <= 0f || viewSize.height <= 0f) {
-            return PdfSaveResult.Error("Invalid view size")
+            return PdfSaveResult.Error(context.getString(R.string.invalid_view_size))
         }
 
         if (!originalFile.exists()) {
-            return PdfSaveResult.Error("Original file not found")
+            return PdfSaveResult.Error(context.getString(R.string.original_file_not_found))
         }
 
         PDFBoxResourceLoader.init(context)
@@ -78,7 +79,7 @@ object PdfBoxManager {
             PdfSaveResult.Success(outputFile)
         } catch (e: Exception) {
             e.printStackTrace()
-            PdfSaveResult.Error("Error processing PDF", e)
+            PdfSaveResult.Error(context.getString(R.string.error_processing_pdf), e)
         } finally {
             document?.close()
         }

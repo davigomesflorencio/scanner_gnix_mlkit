@@ -29,10 +29,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.enums.CompressionLevel
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.CustomDivider
@@ -70,8 +72,8 @@ fun CompressPdfScreen(compressPdfViewModel: CompressPdfViewModel = viewModel()) 
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CardIntroduction(
-            title = "Compress PDF",
-            description = "Reduce the file size of your PDF document.",
+            title = stringResource(R.string.compress_pdf),
+            description = stringResource(R.string.compress_description),
         )
 
         Button(
@@ -83,7 +85,7 @@ fun CompressPdfScreen(compressPdfViewModel: CompressPdfViewModel = viewModel()) 
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.FileUpload, contentDescription = null)
-                Text(text = "Select PDF File", modifier = Modifier.padding(start = 8.dp))
+                Text(text = stringResource(R.string.select_pdf_file), modifier = Modifier.padding(start = 8.dp))
             }
         }
 
@@ -95,7 +97,7 @@ fun CompressPdfScreen(compressPdfViewModel: CompressPdfViewModel = viewModel()) 
             CustomDivider()
 
             Text(
-                text = "Compression Level",
+                text = stringResource(R.string.compression_level),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.align(Alignment.Start),
             )
@@ -118,7 +120,7 @@ fun CompressPdfScreen(compressPdfViewModel: CompressPdfViewModel = viewModel()) 
                             onClick = null, // null recommended for accessibility with selectable modifier
                         )
                         Text(
-                            text = level.label,
+                            text = stringResource(level.label),
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.padding(start = 16.dp),
                         )
@@ -135,7 +137,7 @@ fun CompressPdfScreen(compressPdfViewModel: CompressPdfViewModel = viewModel()) 
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text("Compress PDF")
+                Text(stringResource(R.string.compress_pdf))
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -149,15 +151,15 @@ fun CompressPdfScreen(compressPdfViewModel: CompressPdfViewModel = viewModel()) 
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
-                        text = "Information:",
+                        text = stringResource(R.string.information),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     Text(
                         text =
                         when (compressionLevel) {
-                            CompressionLevel.LOW -> "Low compression: Maintains better quality, but the file size is larger."
-                            CompressionLevel.MEDIUM -> "Medium compression: Balance between quality and file size."
-                            CompressionLevel.HIGH -> "High compression: Smallest possible file size, but quality may be reduced."
+                            CompressionLevel.LOW -> stringResource(R.string.low_compression_info)
+                            CompressionLevel.MEDIUM -> stringResource(R.string.medium_compression_info)
+                            CompressionLevel.HIGH -> stringResource(R.string.high_compression_info)
                         },
                         style = MaterialTheme.typography.bodySmall,
                     )
