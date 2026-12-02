@@ -1,5 +1,6 @@
 package com.davi.dev.scannermlkit.presentation.components
 
+import android.content.ClipData
 import android.content.Intent
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -151,6 +152,7 @@ fun PdfOptionsButton(
                                 action = Intent.ACTION_SEND
                                 putExtra(Intent.EXTRA_STREAM, pdfUri)
                                 type = "application/pdf"
+                                clipData = ClipData.newUri(context.contentResolver, file.name, pdfUri)
                                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                             }
                         context.startActivity(Intent.createChooser(shareIntent, resources.getString(R.string.export_pdf)))
