@@ -125,7 +125,7 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add))
                 Text(
                     stringResource(R.string.add_more_files),
-                    style = MaterialTheme.typography.titleLarge,
+                    style = MaterialTheme.typography.titleMedium,
                 )
             }
         }
@@ -147,7 +147,7 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
         ) {
             Text(
                 stringResource(R.string.merge),
-                style = MaterialTheme.typography.titleLarge,
+                style = MaterialTheme.typography.titleMedium,
             )
         }
     }
