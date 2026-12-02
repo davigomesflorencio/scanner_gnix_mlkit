@@ -14,15 +14,7 @@ val provider =
         certificates = R.array.com_google_android_gms_fonts_certs,
     )
 
-val bodyFontFamily =
-    FontFamily(
-        Font(
-            googleFont = GoogleFont("Inter"),
-            fontProvider = provider,
-        ),
-    )
-
-val displayFontFamily =
+val interFontFamily =
     FontFamily(
         Font(
             googleFont = GoogleFont("Inter"),
@@ -35,19 +27,19 @@ val baseline = Typography()
 
 val AppTypography =
     Typography(
-        displayLarge = baseline.displayLarge.copy(fontFamily = displayFontFamily, fontWeight = FontWeight.Bold),
-        displayMedium = baseline.displayMedium.copy(fontFamily = displayFontFamily, fontWeight = FontWeight.Bold),
-        displaySmall = baseline.displaySmall.copy(fontFamily = displayFontFamily, fontWeight = FontWeight.Bold),
-        headlineLarge = baseline.headlineLarge.copy(fontFamily = displayFontFamily, fontWeight = FontWeight.Medium),
-        headlineMedium = baseline.headlineMedium.copy(fontFamily = displayFontFamily, fontWeight = FontWeight.Medium),
-        headlineSmall = baseline.headlineSmall.copy(fontFamily = displayFontFamily, fontWeight = FontWeight.Medium),
-        titleLarge = baseline.titleLarge.copy(fontFamily = displayFontFamily, fontWeight = FontWeight.Bold),
-        titleMedium = baseline.titleMedium.copy(fontFamily = displayFontFamily, fontWeight = FontWeight.Bold),
-        titleSmall = baseline.titleSmall.copy(fontFamily = displayFontFamily, fontWeight = FontWeight.Bold),
-        bodyLarge = baseline.bodyLarge.copy(fontFamily = bodyFontFamily, fontWeight = FontWeight.Normal),
-        bodyMedium = baseline.bodyMedium.copy(fontFamily = bodyFontFamily, fontWeight = FontWeight.Normal),
-        bodySmall = baseline.bodySmall.copy(fontFamily = bodyFontFamily, fontWeight = FontWeight.Normal),
-        labelLarge = baseline.labelLarge.copy(fontFamily = bodyFontFamily, fontWeight = FontWeight.Normal),
-        labelMedium = baseline.labelMedium.copy(fontFamily = bodyFontFamily, fontWeight = FontWeight.Normal),
-        labelSmall = baseline.labelSmall.copy(fontFamily = bodyFontFamily, fontWeight = FontWeight.Normal),
+        displayLarge = baseline.displayLarge.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Bold),
+        displayMedium = baseline.displayMedium.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Bold),
+        displaySmall = baseline.displaySmall.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Bold),
+        headlineLarge = baseline.headlineLarge.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Medium),
+        headlineMedium = baseline.headlineMedium.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Medium),
+        headlineSmall = baseline.headlineSmall.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Medium),
+        titleLarge = baseline.titleLarge.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Bold),
+        titleMedium = baseline.titleMedium.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Bold),
+        titleSmall = baseline.titleSmall.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Bold),
+        bodyLarge = baseline.bodyLarge.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Normal),
+        bodyMedium = baseline.bodyMedium.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Normal),
+        bodySmall = baseline.bodySmall.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Normal),
+        labelLarge = baseline.labelLarge.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Normal),
+        labelMedium = baseline.labelMedium.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Normal),
+        labelSmall = baseline.labelSmall.copy(fontFamily = interFontFamily, fontWeight = FontWeight.Normal),
     )
