@@ -318,7 +318,7 @@ fun AppNavHost(
 
                             is Routes.History -> {
                                 NavEntry(key) {
-                                    HistoryScreen(backStack)
+                                    HistoryScreen(backStack, homeViewModel)
                                 }
                             }
 
