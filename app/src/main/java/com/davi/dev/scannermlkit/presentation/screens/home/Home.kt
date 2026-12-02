@@ -30,6 +30,7 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.CustomDivider
+import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.HomeViewModel
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ScannerDocumentViewModel
 import kotlinx.coroutines.delay
@@ -45,6 +46,13 @@ fun Home(
     onPdfAction: (PdfAction, File) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
+    val feedback = LocalFeedback.current
+
+    LaunchedEffect(Unit) {
+        homeViewModel.saveStatus.collect { message ->
+            feedback.show(message.text, message.type)
+        }
+    }
     val pdfFiles by homeViewModel.filteredFiles.collectAsState()
     val isSearchActive by homeViewModel.isSearchActive.collectAsState()
     val searchQuery by homeViewModel.searchQuery.collectAsState()
@@ -140,7 +148,7 @@ fun Home(
             item {
                 CustomDivider()
             }
-            itemsIndexed(pdfFiles.take(10)) { index, file ->
+            itemsIndexed(pdfFiles.take(10), key = { _, file -> file.path }) { index, file ->
                 PDFItem(
                     homeViewModel = homeViewModel,
                     navBackStack = backStack,
