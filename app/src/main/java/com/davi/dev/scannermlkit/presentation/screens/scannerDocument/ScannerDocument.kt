@@ -5,10 +5,22 @@ import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -31,10 +43,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.davi.dev.scannermlkit.R
-import com.davi.dev.scannermlkit.presentation.components.CustomDivider
 import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.screens.allPdf.PDFPage
@@ -69,77 +79,87 @@ fun ScannerDocument(viewModel: ScannerDocumentViewModel) {
         }
     }
 
-    if (pdfFile == null) {
+    val file = pdfFile
+    if (file == null) {
         NotInityScan()
     } else {
         LazyColumn(
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier =
-            Modifier
-                .fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 120.dp),
+            modifier = Modifier.fillMaxSize(),
         ) {
             item {
-                Text(
-                    stringResource(R.string.scan_finalized),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-            }
-            item {
-                CustomDivider()
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Icon(
+                        Icons.Filled.CheckCircle,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(48.dp),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        stringResource(R.string.scan_finalized),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    Surface(
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                    ) {
+                        Text(
+                            file.name,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
+                        )
+                    }
+                }
             }
             if (rendererResource != null) {
                 items(rendererResource.pageCount) { pageIdx ->
-                    PDFPage(
-                        renderer = rendererResource,
-                        pageIndex = pageIdx,
-                        signatures = emptyList(),
-                        onPageScrolled = { }, // Update current page when scrolled
-                        parentMaxWidthDp = 300.dp, // Pass max width constraint
-                        parentMaxHeightDp = 600.dp, // Pass max height constraint
-                        onDeleteSignature = { },
-                    )
-                }
-            }
-            item {
-                CustomDivider()
-            }
-            item {
-                Row {
-                    Text(
-                        stringResource(R.string.name_label),
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                    Text(
-                        pdfFile!!.name,
-                        style = MaterialTheme.typography.bodyLarge,
-                    )
-                }
-            }
-            item {
-                CustomDivider()
-            }
-            item {
-                pdfFile?.let { file ->
-                    Button(
-                        onClick = {
-                            val authority = "${context.packageName}.provider"
-                            val pdfUri = FileProvider.getUriForFile(context, authority, file)
-                            val shareIntent =
-                                Intent().apply {
-                                    action = Intent.ACTION_SEND
-                                    putExtra(Intent.EXTRA_STREAM, pdfUri)
-                                    type = "application/pdf"
-                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                }
-                            context.startActivity(Intent.createChooser(shareIntent, resources.getString(R.string.export_pdf)))
-                        },
-                        modifier = Modifier.padding(top = 4.dp),
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        shadowElevation = 6.dp,
+                        modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(text = stringResource(R.string.export_pdf))
+                        BoxWithConstraints {
+                            PDFPage(
+                                renderer = rendererResource,
+                                pageIndex = pageIdx,
+                                signatures = emptyList(),
+                                onPageScrolled = { },
+                                parentMaxWidthDp = maxWidth,
+                                parentMaxHeightDp = maxHeight,
+                                onDeleteSignature = { },
+                            )
+                        }
                     }
                 }
-                Spacer(Modifier.height(80.dp))
+            }
+            item {
+                Button(
+                    onClick = {
+                        val authority = "${context.packageName}.provider"
+                        val pdfUri = FileProvider.getUriForFile(context, authority, file)
+                        val shareIntent =
+                            Intent().apply {
+                                action = Intent.ACTION_SEND
+                                putExtra(Intent.EXTRA_STREAM, pdfUri)
+                                type = "application/pdf"
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
+                        context.startActivity(Intent.createChooser(shareIntent, resources.getString(R.string.export_pdf)))
+                    },
+                    modifier = Modifier.fillMaxWidth().height(52.dp),
+                ) {
+                    Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(20.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(text = stringResource(R.string.export_pdf))
+                }
             }
         }
     }
@@ -147,30 +167,35 @@ fun ScannerDocument(viewModel: ScannerDocumentViewModel) {
 
 @Composable
 fun NotInityScan() {
-    Box(Modifier.fillMaxSize()) {
-        Box(
-            Modifier
-                .width(200.dp)
-                .height(400.dp)
-                .align(Alignment.TopCenter),
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier.fillMaxSize().padding(horizontal = 32.dp).padding(bottom = 80.dp),
+    ) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            shadowElevation = 8.dp,
         ) {
             Image(
                 painterResource(R.drawable.screenshoot2),
-                contentScale = ContentScale.FillWidth,
+                contentScale = ContentScale.Fit,
                 contentDescription = stringResource(R.string.preview_app),
+                modifier = Modifier.height(340.dp),
             )
         }
-
+        Spacer(Modifier.height(28.dp))
         Text(
             stringResource(R.string.scan_all_documents),
-            style = MaterialTheme.typography.titleMedium,
-            fontSize = 40.sp,
-            lineHeight = 40.sp,
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
-            modifier =
-            Modifier
-                .align(Alignment.BottomCenter)
-                .padding(bottom = 70.dp),
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            stringResource(R.string.edit_scan_results),
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
         )
     }
 }
