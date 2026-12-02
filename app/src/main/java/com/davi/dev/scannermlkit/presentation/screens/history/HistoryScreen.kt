@@ -1,5 +1,8 @@
 package com.davi.dev.scannermlkit.presentation.screens.history
 
+import android.content.ClipData
+import android.content.Context
+import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -18,14 +21,19 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -85,6 +93,8 @@ private fun HistoryItem(
     file: File,
     onClick: () -> Unit,
 ) {
+    val context = LocalContext.current
+    val chooserTitle = stringResource(R.string.export_pdf)
     Card(
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
         shape = RoundedCornerShape(30.dp),
@@ -95,7 +105,7 @@ private fun HistoryItem(
             modifier = Modifier.padding(12.dp),
         ) {
             ImagePdfPreview(file = file, modifier = Modifier.size(70.dp))
-            Column(modifier = Modifier.padding(start = 12.dp)) {
+            Column(modifier = Modifier.weight(1f).padding(horizontal = 12.dp)) {
                 Text(file.name, style = MaterialTheme.typography.titleMedium, maxLines = 1)
                 Text(formatDate(file.lastModified()), style = MaterialTheme.typography.labelMedium)
                 Text(
@@ -104,8 +114,30 @@ private fun HistoryItem(
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
+            IconButton(onClick = { sharePdf(context, file, chooserTitle) }) {
+                Icon(
+                    painterResource(R.drawable.ic_share),
+                    contentDescription = stringResource(R.string.share_doc),
+                )
+            }
         }
     }
+}
+
+private fun sharePdf(
+    context: Context,
+    file: File,
+    chooserTitle: String,
+) {
+    val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
+    val intent =
+        Intent(Intent.ACTION_SEND).apply {
+            putExtra(Intent.EXTRA_STREAM, uri)
+            type = "application/pdf"
+            clipData = ClipData.newUri(context.contentResolver, file.name, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+    context.startActivity(Intent.createChooser(intent, chooserTitle))
 }
 
 // Output names are set by each operation; a renamed file falls back to the generic label.
