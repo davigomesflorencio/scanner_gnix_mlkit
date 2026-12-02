@@ -84,6 +84,7 @@ android {
             buildConfigField("String", "googleClientId", "\"$googleClientId\"")
         }
         debug {
+            enableUnitTestCoverage = true
             signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -98,6 +99,10 @@ android {
             val googleClientId: String = System.getenv("GOOGLE_CLIENT_ID") ?: localProps.getProperty("GOOGLE_CLIENT_ID") ?: ""
             buildConfigField("String", "googleClientId", "\"$googleClientId\"")
         }
+    }
+    testOptions {
+        // PdfManager logs through android.util.Log, which does not exist on the JVM
+        unitTests.isReturnDefaultValues = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
