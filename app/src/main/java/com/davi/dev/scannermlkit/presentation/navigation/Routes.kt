@@ -20,6 +20,9 @@ object Routes {
     data object Home : NavKey
 
     @Serializable
+    data object History : NavKey
+
+    @Serializable
     data object SignPDF : NavKey
 
     @Serializable
