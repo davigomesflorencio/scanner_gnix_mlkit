@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -44,6 +45,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.AuthState
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.AuthViewModel
 import com.davi.dev.scannermlkit.presentation.theme.ScannermlkitTheme
@@ -98,7 +100,7 @@ fun SignInScreen(
                 Spacer(modifier = Modifier.height(48.dp))
 
                 Text(
-                    text = "Login to your Account",
+                    text = stringResource(R.string.login_to_account),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
@@ -108,7 +110,7 @@ fun SignInScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Text(
-                    text = "Enter your email and password to access your account.",
+                    text = stringResource(R.string.login_subtitle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
@@ -119,7 +121,7 @@ fun SignInScreen(
                 OutlinedTextField(
                     value = email,
                     onValueChange = { email = it },
-                    label = { Text("Email") },
+                    label = { Text(stringResource(R.string.email)) },
                     modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     singleLine = true,
@@ -131,7 +133,7 @@ fun SignInScreen(
                 OutlinedTextField(
                     value = password,
                     onValueChange = { password = it },
-                    label = { Text("Password") },
+                    label = { Text(stringResource(R.string.password)) },
                     modifier = Modifier.fillMaxWidth(),
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
@@ -144,7 +146,7 @@ fun SignInScreen(
                             }
 
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
-                            Icon(imageVector = image, contentDescription = "Toggle password visibility")
+                            Icon(imageVector = image, contentDescription = stringResource(R.string.toggle_password_visibility))
                         }
                     },
                     singleLine = true,
@@ -164,7 +166,7 @@ fun SignInScreen(
                         enabled = authState !is AuthState.Loading,
                     )
                     Text(
-                        text = "Remember me",
+                        text = stringResource(R.string.remember_me),
                         style = MaterialTheme.typography.bodyMedium,
                         modifier =
                         Modifier.clickable(enabled = authState !is AuthState.Loading) {
@@ -176,7 +178,7 @@ fun SignInScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Forgot the password?",
+                    text = stringResource(R.string.forgot_password),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                     fontWeight = FontWeight.SemiBold,
@@ -205,7 +207,7 @@ fun SignInScreen(
                     )
                 } else {
                     Text(
-                        text = "Sign In",
+                        text = stringResource(R.string.sign_in),
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.bodyMedium,

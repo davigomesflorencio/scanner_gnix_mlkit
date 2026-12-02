@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,7 +54,7 @@ fun AppBar(
                     onSearch = { homeViewModel.onSearchActiveChange(false) },
                     expanded = isSearchActive,
                     onExpandedChange = { homeViewModel.onSearchActiveChange(it) },
-                    placeholder = { Text("Search files...") },
+                    placeholder = { Text(stringResource(R.string.search_files)) },
                     leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
                     trailingIcon = {
                         IconButton(onClick = {
@@ -130,7 +131,7 @@ fun AppBar(
                         ) {
                             Icon(
                                 painterResource(R.drawable.ic_search),
-                                contentDescription = "Search doc",
+                                contentDescription = stringResource(R.string.search_doc),
                             )
                             Text(
                                 text = searchQuery,
@@ -147,7 +148,7 @@ fun AppBar(
                             }) {
                                 Icon(
                                     painterResource(R.drawable.icon_close),
-                                    contentDescription = "Icon close",
+                                    contentDescription = stringResource(R.string.close_icon),
                                 )
                             }
                         }
@@ -161,7 +162,7 @@ fun AppBar(
                     }) {
                         Icon(
                             painterResource(R.drawable.ic_search),
-                            contentDescription = "Search doc",
+                            contentDescription = stringResource(R.string.search_doc),
                         )
                     }
                 }

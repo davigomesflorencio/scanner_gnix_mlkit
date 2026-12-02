@@ -32,9 +32,11 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.extensions.normalizePath
 import com.davi.dev.scannermlkit.domain.model.SignatureData
 import kotlin.math.roundToInt
@@ -138,7 +140,7 @@ fun DraggableAssignature(
         ) {
             Icon(
                 Icons.Default.Delete,
-                contentDescription = "Delete",
+                contentDescription = stringResource(R.string.delete),
                 tint = Color.White,
                 modifier = Modifier.size(16.dp),
             )
@@ -189,7 +191,7 @@ fun DraggableAssignature(
         ) {
             Icon(
                 Icons.Default.Expand,
-                contentDescription = "Expand",
+                contentDescription = stringResource(R.string.expand),
                 tint = Color.White,
                 modifier = Modifier.size(16.dp),
             )

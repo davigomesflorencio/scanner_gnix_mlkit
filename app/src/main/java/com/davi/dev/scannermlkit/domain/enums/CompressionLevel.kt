@@ -1,10 +1,13 @@
 package com.davi.dev.scannermlkit.domain.enums
 
+import androidx.annotation.StringRes
+import com.davi.dev.scannermlkit.R
+
 enum class CompressionLevel(
     val level: Int,
-    val label: String,
+    @StringRes val label: Int,
 ) {
-    LOW(3, "Low"),
-    MEDIUM(6, "Medium"),
-    HIGH(9, "High"),
+    LOW(3, R.string.compression_low),
+    MEDIUM(6, R.string.compression_medium),
+    HIGH(9, R.string.compression_high),
 }

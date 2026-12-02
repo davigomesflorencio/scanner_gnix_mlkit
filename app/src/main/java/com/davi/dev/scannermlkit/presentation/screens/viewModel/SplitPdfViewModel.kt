@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -36,7 +37,7 @@ class SplitPdfViewModel(
                 }
             } catch (e: Exception) {
                 _pageCount.value = 0
-                _splitStatus.emit("Error reading PDF: ${e.message}")
+                _splitStatus.emit(getApplication<Application>().getString(R.string.error_reading_pdf, e.message))
             }
         }
     }
@@ -58,12 +59,12 @@ class SplitPdfViewModel(
                     FileOutputStream(outputFile).use { outputStream ->
                         PdfManager.splitPdf(inputStream, outputStream, startPage, endPage)
                     }
-                    _splitStatus.emit("PDF split successfully: ${outputFile.name}")
+                    _splitStatus.emit(getApplication<Application>().getString(R.string.pdf_split, outputFile.name))
                 } ?: run {
-                    _splitStatus.emit("Error: Could not open the file.")
+                    _splitStatus.emit(getApplication<Application>().getString(R.string.could_not_open_file))
                 }
             } catch (e: Exception) {
-                _splitStatus.emit("Error splitting PDF: ${e.message}")
+                _splitStatus.emit(getApplication<Application>().getString(R.string.error_splitting_pdf, e.message))
             }
         }
     }

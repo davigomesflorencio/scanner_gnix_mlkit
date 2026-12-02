@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
@@ -99,13 +100,13 @@ fun ToolCard(
         ) {
             Icon(
                 painter = painterResource(id = tool.icon),
-                contentDescription = tool.title,
+                contentDescription = stringResource(tool.title),
                 tint = tool.color,
                 modifier = Modifier.size(48.dp),
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
-                text = tool.title,
+                text = stringResource(tool.title),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurface,
             )

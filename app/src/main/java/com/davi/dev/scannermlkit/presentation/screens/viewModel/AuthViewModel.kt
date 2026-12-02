@@ -1,5 +1,6 @@
 package com.davi.dev.scannermlkit.presentation.screens.viewModel
 
+import android.app.Application
 import android.content.Context
 import android.util.Log
 import androidx.credentials.CredentialManager
@@ -7,9 +8,10 @@ import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
-import androidx.lifecycle.ViewModel
+import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.BuildConfig
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.supabase
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
@@ -43,7 +45,9 @@ sealed class AuthState {
     ) : AuthState()
 }
 
-class AuthViewModel : ViewModel() {
+class AuthViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val _authState = MutableStateFlow<AuthState>(AuthState.Idle)
     val authState: StateFlow<AuthState> = _authState.asStateFlow()
 
@@ -91,17 +95,17 @@ class AuthViewModel : ViewModel() {
                 Log.e("AuthViewModel", "AuthRestException during sign in: ${e.error} - ${e.description}", e)
                 val message =
                     when (e.error) {
-                        "invalid_credentials" -> "Incorrect email or password."
-                        "email_not_confirmed" -> "Email not confirmed. Check your inbox."
-                        else -> e.description ?: "Sign in failed: Check your credentials."
+                        "invalid_credentials" -> getApplication<Application>().getString(R.string.incorrect_email_or_password)
+                        "email_not_confirmed" -> getApplication<Application>().getString(R.string.email_not_confirmed)
+                        else -> e.description ?: getApplication<Application>().getString(R.string.sign_in_failed_credentials)
                     }
                 _authState.value = AuthState.Error(message)
             } catch (e: RestException) {
                 Log.e("AuthViewModel", "RestException during sign in", e)
-                _authState.value = AuthState.Error("Sign in failed: Check your connection.")
+                _authState.value = AuthState.Error(getApplication<Application>().getString(R.string.sign_in_failed_connection))
             } catch (e: Exception) {
                 Log.e("AuthViewModel", "Exception during sign in", e)
-                _authState.value = AuthState.Error(e.message ?: "An error occurred during sign in.")
+                _authState.value = AuthState.Error(e.message ?: getApplication<Application>().getString(R.string.sign_in_error))
             }
         }
     }
@@ -127,16 +131,16 @@ class AuthViewModel : ViewModel() {
                 Log.e("AuthViewModel", "AuthRestException during sign up: ${e.error} - ${e.description}", e)
                 val message =
                     when (e.error) {
-                        "user_already_exists" -> "This email is already in use."
-                        else -> e.description ?: "Account creation failed: ${e.message}"
+                        "user_already_exists" -> getApplication<Application>().getString(R.string.email_already_in_use)
+                        else -> e.description ?: getApplication<Application>().getString(R.string.account_creation_failed, e.message)
                     }
                 _authState.value = AuthState.Error(message)
             } catch (e: RestException) {
                 Log.e("AuthViewModel", "RestException during sign up", e)
-                _authState.value = AuthState.Error("Account creation failed: Check your connection.")
+                _authState.value = AuthState.Error(getApplication<Application>().getString(R.string.account_creation_failed_connection))
             } catch (e: Exception) {
                 Log.e("AuthViewModel", "Exception during sign up", e)
-                _authState.value = AuthState.Error(e.message ?: "An error occurred during account creation.")
+                _authState.value = AuthState.Error(e.message ?: getApplication<Application>().getString(R.string.account_creation_error))
             }
         }
     }
@@ -187,13 +191,13 @@ class AuthViewModel : ViewModel() {
 
                 _authState.value = AuthState.Success
             } catch (e: NoCredentialException) {
-                val errorMsg = "No Google account found on the device."
+                val errorMsg = getApplication<Application>().getString(R.string.no_google_account)
                 Log.w("AuthViewModel", "NoCredentialException: No credentials available.")
                 _authState.value = AuthState.Error(errorMsg)
             } catch (e: GetCredentialCancellationException) {
                 val message = e.message ?: ""
                 if (message.contains("[16]") || message.contains("reauth failed")) {
-                    val errorMsg = "Configuration error: Check if SHA-1 and package name are correct in Google Cloud Console."
+                    val errorMsg = getApplication<Application>().getString(R.string.google_config_error)
                     Log.e("AuthViewModel", "Error 16: Account reauth failed.")
                     _authState.value = AuthState.Error(errorMsg)
                 } else {
@@ -202,19 +206,19 @@ class AuthViewModel : ViewModel() {
                 }
             } catch (e: GetCredentialException) {
                 Log.e("AuthViewModel", "GetCredentialException: ${e.message}", e)
-                _authState.value = AuthState.Error(e.message ?: "Authentication failed")
+                _authState.value = AuthState.Error(e.message ?: getApplication<Application>().getString(R.string.authentication_failed))
             } catch (e: GoogleIdTokenParsingException) {
                 Log.e("AuthViewModel", "GoogleIdTokenParsingException", e)
-                _authState.value = AuthState.Error("Failed to process Google token")
+                _authState.value = AuthState.Error(getApplication<Application>().getString(R.string.google_token_failed))
             } catch (e: AuthRestException) {
                 Log.e("AuthViewModel", "AuthRestException during Google sign in", e)
-                _authState.value = AuthState.Error("Server authentication failed: ${e.description ?: e.error}")
+                _authState.value = AuthState.Error(getApplication<Application>().getString(R.string.server_auth_failed_detail, e.description ?: e.error))
             } catch (e: RestException) {
                 Log.e("AuthViewModel", "RestException", e)
-                _authState.value = AuthState.Error("Server authentication failed")
+                _authState.value = AuthState.Error(getApplication<Application>().getString(R.string.server_auth_failed))
             } catch (e: Exception) {
                 Log.e("AuthViewModel", "Exception", e)
-                _authState.value = AuthState.Error(e.message ?: "An unknown error occurred")
+                _authState.value = AuthState.Error(e.message ?: getApplication<Application>().getString(R.string.unknown_error))
             }
         }
     }

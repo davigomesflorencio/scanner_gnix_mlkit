@@ -35,8 +35,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
 import com.davi.dev.scannermlkit.presentation.components.CustomCircularProgress
 import com.davi.dev.scannermlkit.presentation.screens.allPdf.PDFPage
@@ -49,6 +52,7 @@ import java.io.FileOutputStream
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ViewPage(uri: Uri) {
+    val resources = LocalResources.current
     val context = LocalContext.current
 
     val scope = rememberCoroutineScope()
@@ -104,14 +108,14 @@ fun ViewPage(uri: Uri) {
     if (showPasswordDialog) {
         AlertDialog(
             onDismissRequest = { /* Bloquear dismiss se quiser */ },
-            title = { Text(text = "Protected PDF") },
+            title = { Text(text = stringResource(R.string.protected_pdf)) },
             text = {
                 Column {
-                    Text(text = "This file requires a password to open.")
+                    Text(text = stringResource(R.string.password_required_to_open))
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Password") },
+                        label = { Text(stringResource(R.string.password)) },
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -135,17 +139,17 @@ fun ViewPage(uri: Uri) {
                             }
                         } else {
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(context, "Incorrect password", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, resources.getString(R.string.incorrect_password), Toast.LENGTH_SHORT).show()
                             }
                         }
                     }
                 }) {
-                    Text("Open")
+                    Text(stringResource(R.string.open))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showPasswordDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             },
         )
@@ -200,7 +204,7 @@ fun ViewPage(uri: Uri) {
         } else if (!isEncrypted || !showPasswordDialog) {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 if (isEncrypted) {
-                    Text("PDF protected by password.")
+                    Text(stringResource(R.string.pdf_protected_by_password))
                 } else {
                     CustomCircularProgress()
                 }

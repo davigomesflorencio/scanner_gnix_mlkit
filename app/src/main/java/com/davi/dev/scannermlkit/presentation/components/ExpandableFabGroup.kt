@@ -21,8 +21,10 @@ import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.theme.ScannermlkitTheme
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -48,13 +50,13 @@ fun ExpandableFabGroup(
                 ) {
                     Icon(
                         Icons.Default.Check,
-                        contentDescription = "Check",
+                        contentDescription = stringResource(R.string.check),
                         modifier = Modifier.size(SplitButtonDefaults.leadingButtonIconSizeFor(size)),
                     )
                 }
             },
             trailingButton = {
-                val description = "Toggle Button"
+                val description = stringResource(R.string.toggle_button)
                 // Icon-only trailing button should have a tooltip for a11y.
                 TooltipBox(
                     positionProvider =
@@ -71,7 +73,7 @@ fun ExpandableFabGroup(
                     ) {
                         Icon(
                             imageVector = Icons.Default.Draw,
-                            contentDescription = "Sign PDF",
+                            contentDescription = stringResource(R.string.sign_pdf),
                             modifier = Modifier.size(SplitButtonDefaults.trailingButtonIconSizeFor(size)),
                         )
                     }

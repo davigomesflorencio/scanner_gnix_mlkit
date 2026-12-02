@@ -19,9 +19,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import androidx.graphics.shapes.RoundedPolygon
+import com.davi.dev.scannermlkit.R
 import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -59,7 +61,7 @@ fun ImagePdfPreview(
             Image(
                 bitmap = bitmap.asImageBitmap(),
                 contentScale = ContentScale.FillBounds,
-                contentDescription = "PDF preview of ${file.name}",
+                contentDescription = stringResource(R.string.pdf_preview_of, file.name),
                 modifier =
                 Modifier
                     .aspectRatio(1f)

@@ -40,10 +40,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.model.SignatureData
 import com.davi.dev.scannermlkit.domain.pdf.PdfBoxManager
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
@@ -64,6 +67,7 @@ fun NativePdfViewer(
     uri: Uri,
     navBackStack: NavBackStack<NavKey>,
 ) {
+    val resources = LocalResources.current
     val context = LocalContext.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -124,14 +128,14 @@ fun NativePdfViewer(
     if (showPasswordDialog) {
         AlertDialog(
             onDismissRequest = { /* Block dismiss if desired */ },
-            title = { Text(text = "Protected PDF") },
+            title = { Text(text = stringResource(R.string.protected_pdf)) },
             text = {
                 Column {
-                    Text(text = "This file requires a password to be opened.")
+                    Text(text = stringResource(R.string.password_required_to_be_opened))
                     OutlinedTextField(
                         value = password,
                         onValueChange = { password = it },
-                        label = { Text("Password") },
+                        label = { Text(stringResource(R.string.password)) },
                         visualTransformation = PasswordVisualTransformation(),
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -155,17 +159,17 @@ fun NativePdfViewer(
                             }
                         } else {
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(context, "Incorrect password", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, resources.getString(R.string.incorrect_password), Toast.LENGTH_SHORT).show()
                             }
                         }
                     }
                 }) {
-                    Text("Open")
+                    Text(stringResource(R.string.open))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showPasswordDialog = false }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.cancel))
                 }
             },
         )
@@ -181,7 +185,7 @@ fun NativePdfViewer(
                             val firstPageSignatures = signaturesOnPage[0] ?: emptyList()
                             if (firstPageSignatures.isEmpty()) {
                                 withContext(Dispatchers.Main) {
-                                    Toast.makeText(context, "No signature on the first page", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, resources.getString(R.string.no_signature_first_page), Toast.LENGTH_SHORT).show()
                                 }
                                 return@launch
                             }
@@ -197,7 +201,7 @@ fun NativePdfViewer(
                                 }
                             } catch (e: Exception) {
                                 withContext(Dispatchers.Main) {
-                                    Toast.makeText(context, "Error preparing file: ${e.message}", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, resources.getString(R.string.error_preparing_file, e.message), Toast.LENGTH_SHORT).show()
                                 }
                                 return@launch
                             }
@@ -226,13 +230,13 @@ fun NativePdfViewer(
                             withContext(Dispatchers.Main) {
                                 when (result) {
                                     is PdfSaveResult.Success -> {
-                                        Toast.makeText(context, "Saved successfully!", Toast.LENGTH_LONG).show()
+                                        Toast.makeText(context, resources.getString(R.string.saved_successfully), Toast.LENGTH_LONG).show()
                                         navBackStack.removeLastOrNull()
                                         navBackStack.add(Routes.ViewDocument(result.file.path))
                                     }
 
                                     is PdfSaveResult.Error -> {
-                                        Toast.makeText(context, "Error saving: ${result.message}", Toast.LENGTH_SHORT).show()
+                                        Toast.makeText(context, resources.getString(R.string.error_saving, result.message), Toast.LENGTH_SHORT).show()
                                     }
                                 }
                             }
@@ -304,7 +308,7 @@ fun NativePdfViewer(
             } else if (!isEncrypted || !showPasswordDialog) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     if (isEncrypted) {
-                        Text("PDF protected by password.")
+                        Text(stringResource(R.string.pdf_protected_by_password))
                     } else {
                         CustomCircularProgress()
                     }

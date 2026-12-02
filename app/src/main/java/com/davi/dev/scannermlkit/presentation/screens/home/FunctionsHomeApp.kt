@@ -28,6 +28,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.navigation3.runtime.NavBackStack
@@ -95,14 +96,14 @@ fun FunctionsHomeApp(
                         ) {
                             Icon(
                                 painterResource(it.icon),
-                                contentDescription = it.title,
+                                contentDescription = stringResource(it.title),
                                 tint = it.color,
                                 modifier = Modifier.size(58.dp),
                             )
                         }
 
                         Text(
-                            it.title,
+                            stringResource(it.title),
                             style = MaterialTheme.typography.titleSmall,
                             modifier = Modifier.padding(top = 6.dp),
                         )

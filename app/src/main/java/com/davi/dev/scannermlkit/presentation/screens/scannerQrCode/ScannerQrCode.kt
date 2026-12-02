@@ -33,13 +33,16 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.camera.CameraPreview
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ScannerQrCodeViewModel
 import com.google.accompanist.permissions.ExperimentalPermissionsApi
@@ -50,6 +53,7 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalPermissionsApi::class)
 @Composable
 fun ScannerQrCode(viewModel: ScannerQrCodeViewModel) {
+    val resources = LocalResources.current
     val cameraPermissionState = rememberPermissionState(permission = Manifest.permission.CAMERA)
     val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
@@ -159,7 +163,7 @@ fun ScannerQrCode(viewModel: ScannerQrCodeViewModel) {
             if (data.isNotBlank()) {
                 FloatingActionButton(
                     onClick = {
-                        val clip = ClipData.newPlainText("QR Code Data", data)
+                        val clip = ClipData.newPlainText(resources.getString(R.string.qr_code_data), data)
                         clipboardManager.setPrimaryClip(clip)
                     },
                     modifier =
@@ -168,7 +172,7 @@ fun ScannerQrCode(viewModel: ScannerQrCodeViewModel) {
                         .padding(24.dp),
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
                 ) {
-                    Icon(Icons.Default.ContentCopy, contentDescription = "Copy to clipboard")
+                    Icon(Icons.Default.ContentCopy, contentDescription = stringResource(R.string.copy_to_clipboard))
                 }
             }
         }
@@ -176,7 +180,7 @@ fun ScannerQrCode(viewModel: ScannerQrCodeViewModel) {
         // Mensagem de instrução
         if (qrCodeData.isNullOrBlank()) {
             Text(
-                text = "Point to a QR Code",
+                text = stringResource(R.string.point_to_qr_code),
                 color = Color.White,
                 modifier =
                 Modifier

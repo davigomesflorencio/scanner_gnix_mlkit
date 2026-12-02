@@ -13,6 +13,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
@@ -21,6 +22,7 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.animateLottieCompositionAsState
 import com.airbnb.lottie.compose.rememberLottieComposition
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.theme.ScannermlkitTheme
 import java.io.File
 
@@ -57,7 +59,7 @@ fun ViewDocumentPdf(filePath: String) {
             )
             Spacer(Modifier.height(26.dp))
             Text(
-                "File not found",
+                stringResource(R.string.file_not_found),
                 style = MaterialTheme.typography.titleLarge,
             )
         }

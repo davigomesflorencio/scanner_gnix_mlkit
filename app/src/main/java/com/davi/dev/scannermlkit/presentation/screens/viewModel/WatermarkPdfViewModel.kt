@@ -4,6 +4,7 @@ import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -50,16 +51,16 @@ class WatermarkPdfViewModel(
                         }
 
                     if (success) {
-                        _watermarkStatus.emit("Watermark added: ${outputFile.absolutePath}")
+                        _watermarkStatus.emit(getApplication<Application>().getString(R.string.watermark_added, outputFile.absolutePath))
                         _pdfFileUri.value = null
                     } else {
-                        _watermarkStatus.emit("Error: Failed to add watermark.")
+                        _watermarkStatus.emit(getApplication<Application>().getString(R.string.watermark_failed))
                     }
                 } else {
-                    _watermarkStatus.emit("Error: Could not open file.")
+                    _watermarkStatus.emit(getApplication<Application>().getString(R.string.could_not_open_file_short))
                 }
             } catch (e: Exception) {
-                _watermarkStatus.emit("Error: ${e.message}")
+                _watermarkStatus.emit(getApplication<Application>().getString(R.string.error_generic, e.message))
             }
         }
     }

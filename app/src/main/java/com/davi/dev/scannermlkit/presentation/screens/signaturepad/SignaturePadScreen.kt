@@ -39,10 +39,12 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.model.SignatureData
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.SignatureViewModel
 import com.davi.dev.scannermlkit.presentation.theme.ScannermlkitTheme
@@ -150,9 +152,9 @@ fun SignaturePadScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Button(onClick = { viewModel.clearSignature() }) {
-                Icon(Icons.Default.Clear, contentDescription = "Clear")
+                Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.clear))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Clear")
+                Text(stringResource(R.string.clear))
             }
             Button(onClick = {
                 // Pass current scale/offset from ViewModel if available, otherwise defaults
@@ -163,9 +165,9 @@ fun SignaturePadScreen(
                     offsetY = currentData?.offsetY ?: 0f,
                 )
             }) {
-                Icon(Icons.Default.Save, contentDescription = "Save")
+                Icon(Icons.Default.Save, contentDescription = stringResource(R.string.save))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text("Save")
+                Text(stringResource(R.string.save))
             }
             Button(
                 onClick = {
@@ -182,7 +184,7 @@ fun SignaturePadScreen(
             ) {
 //                Icon(Icons.Default.Check, contentDescription = "Confirm")
 //                Spacer(modifier = Modifier.width(4.dp))
-                Text("Confirm")
+                Text(stringResource(R.string.confirm))
             }
         }
 
@@ -191,7 +193,7 @@ fun SignaturePadScreen(
         // Recent signatures
         if (recentSignatures.isNotEmpty()) {
             Text(
-                text = "Recent Signatures",
+                text = stringResource(R.string.recent_signatures),
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.padding(horizontal = 8.dp),
             )
