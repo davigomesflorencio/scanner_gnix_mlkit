@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
+import java.io.InputStream
 
 class MergeDocumentViewModel(
     application: Application,
@@ -42,11 +43,10 @@ class MergeDocumentViewModel(
             val context = getApplication<Application>().applicationContext
             val outputDir = context.filesDir
             val outputFile = File(outputDir, "$fileName.pdf")
-            val inputStreams =
-                uris.mapNotNull { uri ->
-                    context.contentResolver.openInputStream(uri)
-                }
+            val inputStreams = mutableListOf<InputStream>()
             try {
+                // opening can fail when a picked file was deleted or moved, so it has to be inside the try
+                uris.mapNotNullTo(inputStreams) { uri -> context.contentResolver.openInputStream(uri) }
                 if (inputStreams.isNotEmpty()) {
                     FileOutputStream(outputFile).use { outputStream ->
                         PdfManager.mergePdfs(inputStreams, outputStream)

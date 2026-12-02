@@ -1,0 +1,59 @@
+package com.davi.dev.scannermlkit
+
+import android.app.Application
+import android.net.Uri
+import android.os.Looper
+import androidx.test.core.app.ApplicationProvider
+import com.itextpdf.kernel.geom.PageSize
+import com.itextpdf.kernel.pdf.PdfDocument
+import com.itextpdf.kernel.pdf.PdfReader
+import com.itextpdf.kernel.pdf.PdfWriter
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.launch
+import org.junit.Assert.fail
+import org.robolectric.Shadows.shadowOf
+import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
+
+fun app(): Application = ApplicationProvider.getApplicationContext()
+
+fun Application.clearPdfs() {
+    filesDir.listFiles()?.forEach { it.delete() }
+}
+
+/** Writes a PDF into the app files dir; each page gets a distinct width so order can be checked. */
+fun Application.pdf(
+    name: String,
+    vararg widths: Float,
+): File = File(filesDir, name).also { file ->
+    PdfDocument(PdfWriter(file)).use { doc -> widths.forEach { doc.addNewPage(PageSize(it, 200f)) } }
+}
+
+fun File.uri(): Uri = Uri.fromFile(this)
+
+fun File.widths(): List<Float> = PdfDocument(PdfReader(this)).use { d -> (1..d.numberOfPages).map { d.getPage(it).pageSize.width } }
+
+/** Collects a [SharedFlow] from the moment it is created (the view models emit without replay). */
+class Collector<T>(
+    flow: SharedFlow<T>,
+) {
+    val items = CopyOnWriteArrayList<T>()
+    private val job = CoroutineScope(Dispatchers.Unconfined).launch { flow.collect { items += it } }
+
+    fun stop() = job.cancel()
+}
+
+/** View models work on Dispatchers.IO and post to the main looper, which Robolectric only runs when told to. */
+fun waitUntil(
+    timeoutMs: Long = 10_000,
+    condition: () -> Boolean,
+) {
+    val end = System.currentTimeMillis() + timeoutMs
+    while (!condition()) {
+        shadowOf(Looper.getMainLooper()).idle()
+        if (System.currentTimeMillis() > end) fail("condition not met in ${timeoutMs}ms")
+        Thread.sleep(20)
+    }
+}
