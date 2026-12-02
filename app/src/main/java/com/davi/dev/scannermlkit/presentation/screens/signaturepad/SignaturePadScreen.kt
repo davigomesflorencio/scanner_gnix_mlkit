@@ -51,7 +51,7 @@ import kotlin.math.min
 @Composable
 fun SignaturePadScreen(
     onSignatureConfirmed: (SignatureData) -> Unit,
-    viewModel: SignatureViewModel = viewModel()
+    viewModel: SignatureViewModel = viewModel(),
 ) {
     val currentPath = viewModel.currentPath
     val selectedColor = viewModel.selectedPathColor
@@ -66,17 +66,20 @@ fun SignaturePadScreen(
         Spacer(modifier = Modifier.height(8.dp))
 
         Box(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxWidth()
                 .weight(1f)
-                .padding(8.dp)
+                .padding(8.dp),
         ) {
             Canvas(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxWidth()
                     .height(400.dp)
                     .background(Color.White, RoundedCornerShape(30.dp))
-                    .pointerInput(Unit) { // KEY CHANGED TO Unit
+                    .pointerInput(Unit) {
+                        // KEY CHANGED TO Unit
                         detectDragGestures(
                             onDragStart = { offset ->
                                 viewModel.startNewPath(offset)
@@ -86,9 +89,9 @@ fun SignaturePadScreen(
                             onDrag = { change, _ ->
                                 change.consume()
                                 viewModel.addPointToPath(change.position)
-                            }
+                            },
                         )
-                    }
+                    },
             ) {
                 // Set canvas size for ViewModel
                 viewModel.setCanvasSize(size.width, size.height)
@@ -125,11 +128,12 @@ fun SignaturePadScreen(
                         drawPath(
                             path = pathForDrawing,
                             color = colorForDrawing,
-                            style = Stroke(
+                            style =
+                            Stroke(
                                 width = 8.dp.toPx(),
                                 cap = StrokeCap.Round,
-                                join = StrokeJoin.Round
-                            )
+                                join = StrokeJoin.Round,
+                            ),
                         )
                     }
                 }
@@ -138,11 +142,12 @@ fun SignaturePadScreen(
 
         // Controls
         Row(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxWidth()
                 .padding(8.dp),
             horizontalArrangement = Arrangement.SpaceAround,
-            verticalAlignment = Alignment.CenterVertically
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Button(onClick = { viewModel.clearSignature() }) {
                 Icon(Icons.Default.Clear, contentDescription = "Clear")
@@ -155,7 +160,7 @@ fun SignaturePadScreen(
                 viewModel.saveSignature(
                     scale = currentData?.scale ?: 1f,
                     offsetX = currentData?.offsetX ?: 0f,
-                    offsetY = currentData?.offsetY ?: 0f
+                    offsetY = currentData?.offsetY ?: 0f,
                 )
             }) {
                 Icon(Icons.Default.Save, contentDescription = "Save")
@@ -164,15 +169,16 @@ fun SignaturePadScreen(
             }
             Button(
                 onClick = {
-                    val finalSignature = viewModel.currentSignatureData ?: SignatureData(
-                        path = currentPath,
-                        width = viewModel.canvasWidth,
-                        height = viewModel.canvasHeight,
-                        color = selectedColor
-                    )
+                    val finalSignature =
+                        viewModel.currentSignatureData ?: SignatureData(
+                            path = currentPath,
+                            width = viewModel.canvasWidth,
+                            height = viewModel.canvasHeight,
+                            color = selectedColor,
+                        )
                     onSignatureConfirmed(finalSignature)
                 },
-                enabled = !currentPath.isEmpty || viewModel.currentSignatureData != null
+                enabled = !currentPath.isEmpty || viewModel.currentSignatureData != null,
             ) {
 //                Icon(Icons.Default.Check, contentDescription = "Confirm")
 //                Spacer(modifier = Modifier.width(4.dp))
@@ -187,14 +193,15 @@ fun SignaturePadScreen(
             Text(
                 text = "Recent Signatures",
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 8.dp)
+                modifier = Modifier.padding(horizontal = 8.dp),
             )
             Spacer(modifier = Modifier.height(4.dp))
             LazyRow(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(recentSignatures) { signature ->
                     SignaturePreview(signature = signature) { loadedSignature ->
@@ -209,37 +216,46 @@ fun SignaturePadScreen(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ColorSelectionRow(selectedColor: Color, onColorSelected: (Color) -> Unit) {
+fun ColorSelectionRow(
+    selectedColor: Color,
+    onColorSelected: (Color) -> Unit,
+) {
     val colors = listOf(Color.Black, Color.Blue, Color.Red, Color.Green, Color.Magenta, Color.Yellow)
 
     Row(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth()
             .padding(8.dp),
         horizontalArrangement = Arrangement.SpaceAround,
-        verticalAlignment = Alignment.CenterVertically
+        verticalAlignment = Alignment.CenterVertically,
     ) {
         colors.forEach { color ->
             Box(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .size(50.dp)
                     .clip(RoundedPolygon(MaterialShapes.Arch).toShape(0))
                     .background(color)
-                    .clickable { onColorSelected(color) }
+                    .clickable { onColorSelected(color) },
             )
         }
     }
 }
 
 @Composable
-fun SignaturePreview(signature: SignatureData, onClick: (SignatureData) -> Unit) {
+fun SignaturePreview(
+    signature: SignatureData,
+    onClick: (SignatureData) -> Unit,
+) {
     Box(
-        modifier = Modifier
+        modifier =
+        Modifier
             .size(80.dp, 60.dp) // Fixed size for preview
             .border(1.dp, Color.Gray)
             .background(Color.White)
             .clickable { onClick(signature) },
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             if (!signature.path.isEmpty) {
@@ -255,14 +271,14 @@ fun SignaturePreview(signature: SignatureData, onClick: (SignatureData) -> Unit)
                         // Translate to center the path
                         translate(
                             (size.width - pathBounds.width * finalScale) / 2 - pathBounds.left * finalScale,
-                            (size.height - pathBounds.height * finalScale) / 2 - pathBounds.top * finalScale
+                            (size.height - pathBounds.height * finalScale) / 2 - pathBounds.top * finalScale,
                         )
                     }
                 }) {
                     drawPath(
                         path = signature.path,
                         color = signature.color,
-                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+                        style = Stroke(width = 2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
                     )
                 }
             }

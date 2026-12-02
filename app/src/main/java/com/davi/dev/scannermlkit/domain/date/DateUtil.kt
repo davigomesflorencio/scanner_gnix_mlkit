@@ -10,5 +10,4 @@ object DateUtil {
         val format = SimpleDateFormat("dd 'de' MMMM HH:mm", Locale.getDefault())
         return format.format(date)
     }
-
 }

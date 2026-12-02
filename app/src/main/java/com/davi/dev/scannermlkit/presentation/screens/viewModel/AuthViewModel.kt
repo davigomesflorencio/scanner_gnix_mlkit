@@ -31,14 +31,19 @@ import java.util.UUID
 
 sealed class AuthState {
     object Idle : AuthState()
+
     object Loading : AuthState()
+
     object Success : AuthState()
+
     object AccountCreateSuccess : AuthState()
-    data class Error(val message: String) : AuthState()
+
+    data class Error(
+        val message: String,
+    ) : AuthState()
 }
 
 class AuthViewModel : ViewModel() {
-
     private val _authState = MutableStateFlow<AuthState>(AuthState.Idle)
     val authState: StateFlow<AuthState> = _authState.asStateFlow()
 
@@ -70,7 +75,10 @@ class AuthViewModel : ViewModel() {
         }
     }
 
-    fun signInWithEmail(email: String, password: String) {
+    fun signInWithEmail(
+        email: String,
+        password: String,
+    ) {
         viewModelScope.launch {
             _authState.value = AuthState.Loading
             try {
@@ -81,11 +89,12 @@ class AuthViewModel : ViewModel() {
                 _authState.value = AuthState.Success
             } catch (e: AuthRestException) {
                 Log.e("AuthViewModel", "AuthRestException during sign in: ${e.error} - ${e.description}", e)
-                val message = when (e.error) {
-                    "invalid_credentials" -> "Incorrect email or password."
-                    "email_not_confirmed" -> "Email not confirmed. Check your inbox."
-                    else -> e.description ?: "Sign in failed: Check your credentials."
-                }
+                val message =
+                    when (e.error) {
+                        "invalid_credentials" -> "Incorrect email or password."
+                        "email_not_confirmed" -> "Email not confirmed. Check your inbox."
+                        else -> e.description ?: "Sign in failed: Check your credentials."
+                    }
                 _authState.value = AuthState.Error(message)
             } catch (e: RestException) {
                 Log.e("AuthViewModel", "RestException during sign in", e)
@@ -97,24 +106,30 @@ class AuthViewModel : ViewModel() {
         }
     }
 
-    fun signUp(name: String, email: String, password: String) {
+    fun signUp(
+        name: String,
+        email: String,
+        password: String,
+    ) {
         viewModelScope.launch {
             _authState.value = AuthState.Loading
             try {
                 supabase.auth.signUpWith(Email) {
                     this.email = email.trim()
                     this.password = password
-                    data = buildJsonObject {
-                        put("full_name", name)
-                    }
+                    data =
+                        buildJsonObject {
+                            put("full_name", name)
+                        }
                 }
                 _authState.value = AuthState.AccountCreateSuccess
             } catch (e: AuthRestException) {
                 Log.e("AuthViewModel", "AuthRestException during sign up: ${e.error} - ${e.description}", e)
-                val message = when (e.error) {
-                    "user_already_exists" -> "This email is already in use."
-                    else -> e.description ?: "Account creation failed: ${e.message}"
-                }
+                val message =
+                    when (e.error) {
+                        "user_already_exists" -> "This email is already in use."
+                        else -> e.description ?: "Account creation failed: ${e.message}"
+                    }
                 _authState.value = AuthState.Error(message)
             } catch (e: RestException) {
                 Log.e("AuthViewModel", "RestException during sign up", e)
@@ -139,24 +154,30 @@ class AuthViewModel : ViewModel() {
 
             val serverClientId = BuildConfig.googleClientId
 
-            val googleIdOption: GetGoogleIdOption = GetGoogleIdOption.Builder()
-                .setFilterByAuthorizedAccounts(false)
-                .setServerClientId(serverClientId)
-                .setNonce(hashedNonce)
-                .setAutoSelectEnabled(false)
-                .build()
+            val googleIdOption: GetGoogleIdOption =
+                GetGoogleIdOption
+                    .Builder()
+                    .setFilterByAuthorizedAccounts(false)
+                    .setServerClientId(serverClientId)
+                    .setNonce(hashedNonce)
+                    .setAutoSelectEnabled(false)
+                    .build()
 
-            val request: GetCredentialRequest = GetCredentialRequest.Builder()
-                .addCredentialOption(googleIdOption)
-                .build()
+            val request: GetCredentialRequest =
+                GetCredentialRequest
+                    .Builder()
+                    .addCredentialOption(googleIdOption)
+                    .build()
 
             try {
-                val result = credentialManager.getCredential(
-                    request = request,
-                    context = context,
-                )
-                val googleIdTokenCredential = GoogleIdTokenCredential
-                    .createFrom(result.credential.data)
+                val result =
+                    credentialManager.getCredential(
+                        request = request,
+                        context = context,
+                    )
+                val googleIdTokenCredential =
+                    GoogleIdTokenCredential
+                        .createFrom(result.credential.data)
                 val googleIdToken = googleIdTokenCredential.idToken
                 supabase.auth.signInWith(IDToken) {
                     idToken = googleIdToken

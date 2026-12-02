@@ -6,7 +6,10 @@ import kotlinx.coroutines.flow.Flow
 
 interface UserPreferencesRepository {
     val userPreferences: Flow<UserPreferences>
+
     suspend fun updateThemeMode(themeMode: ThemeMode)
+
     suspend fun updateThemeColorIndex(themeColorIndex: Int)
+
     val theme: Flow<ThemeMode>
 }

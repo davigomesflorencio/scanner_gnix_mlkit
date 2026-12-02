@@ -13,17 +13,17 @@ import com.davi.dev.scannermlkit.presentation.theme.ScannermlkitTheme
 @Composable
 fun CustomCircularProgress() {
     val composition by rememberLottieComposition(
-        LottieCompositionSpec.Asset("loading.json")
+        LottieCompositionSpec.Asset("loading.json"),
     )
 
     val progress by animateLottieCompositionAsState(
         composition = composition,
-        iterations = LottieConstants.IterateForever
+        iterations = LottieConstants.IterateForever,
     )
 
     LottieAnimation(
         composition = composition,
-        progress = { progress }
+        progress = { progress },
     )
 }
 

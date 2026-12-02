@@ -125,9 +125,9 @@ fun AppNavHost(
                         )
                     },
                     modifier =
-                        Modifier
-                            .padding(bottom = 8.dp)
-                            .clip(RoundedPolygon(MaterialShapes.Arch).toShape(0)),
+                    Modifier
+                        .padding(bottom = 8.dp)
+                        .clip(RoundedPolygon(MaterialShapes.Arch).toShape(0)),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_scan_pdf),
@@ -141,8 +141,8 @@ fun AppNavHost(
                         backStack.add(Routes.SelectViewDocument)
                     },
                     modifier =
-                        Modifier
-                            .padding(bottom = 8.dp),
+                    Modifier
+                        .padding(bottom = 8.dp),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_file_search),
@@ -154,9 +154,9 @@ fun AppNavHost(
     ) { contentPadding ->
         Column(
             modifier =
-                Modifier
-                    .padding(contentPadding)
-                    .fillMaxSize(),
+            Modifier
+                .padding(contentPadding)
+                .fillMaxSize(),
         ) {
             NavDisplay(
                 backStack = backStack,

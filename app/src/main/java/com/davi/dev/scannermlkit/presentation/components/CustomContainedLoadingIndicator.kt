@@ -15,16 +15,17 @@ import androidx.graphics.shapes.RoundedPolygon
 fun CustomContainedLoadingIndicator() {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth(),
     ) {
         ContainedLoadingIndicator(
-            polygons = listOf(
+            polygons =
+            listOf(
                 RoundedPolygon(MaterialShapes.Cookie6Sided),
                 RoundedPolygon(MaterialShapes.VerySunny),
                 RoundedPolygon(MaterialShapes.Cookie4Sided),
                 RoundedPolygon(MaterialShapes.Oval),
-                RoundedPolygon(MaterialShapes.Pill)
-            )
+                RoundedPolygon(MaterialShapes.Pill),
+            ),
         )
     }
 }

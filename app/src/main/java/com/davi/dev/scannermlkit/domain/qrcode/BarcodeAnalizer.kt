@@ -9,7 +9,9 @@ import com.davi.dev.scannermlkit.presentation.screens.viewModel.ScannerQrCodeVie
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 
-class BarcodeAnalizer(private val viewModel: ScannerQrCodeViewModel) : ImageAnalysis.Analyzer {
+class BarcodeAnalizer(
+    private val viewModel: ScannerQrCodeViewModel,
+) : ImageAnalysis.Analyzer {
     private val scanner = BarcodeScanning.getClient()
 
     @OptIn(ExperimentalGetImage::class)
@@ -22,7 +24,8 @@ class BarcodeAnalizer(private val viewModel: ScannerQrCodeViewModel) : ImageAnal
         val imageWidth = if (rotationDegrees == 90 || rotationDegrees == 270) imageProxy.height else imageProxy.width
         val imageHeight = if (rotationDegrees == 90 || rotationDegrees == 270) imageProxy.width else imageProxy.height
 
-        scanner.process(image)
+        scanner
+            .process(image)
             .addOnSuccessListener { barcodes ->
                 if (barcodes.isEmpty()) {
                     viewModel.clearDetection()
@@ -33,8 +36,7 @@ class BarcodeAnalizer(private val viewModel: ScannerQrCodeViewModel) : ImageAnal
                         }
                     }
                 }
-            }
-            .addOnFailureListener { Log.e("QRScanner", "Error scanning QR code: $it") }
+            }.addOnFailureListener { Log.e("QRScanner", "Error scanning QR code: $it") }
             .addOnCompleteListener { imageProxy.close() }
     }
 }

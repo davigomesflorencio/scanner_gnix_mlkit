@@ -34,86 +34,100 @@ fun PDFSimpleItem(uri: Uri) {
     val context = LocalContext.current
     val contentResolver = context.contentResolver
 
-    val file: File? = remember(uri) {
-        when (uri.scheme) {
-            "file" -> uri.path?.let(::File)
-            "content" -> {
-                try {
-                    val fileNameFromUri = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                        if (cursor.moveToFirst()) {
-                            val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                            if (nameIndex != -1) cursor.getString(nameIndex) else null
-                        } else null
-                    } ?: uri.lastPathSegment
+    val file: File? =
+        remember(uri) {
+            when (uri.scheme) {
+                "file" -> {
+                    uri.path?.let(::File)
+                }
 
-                    if (fileNameFromUri != null) {
-                        val tempFile = File(context.cacheDir, "temp_pdf_${System.currentTimeMillis()}_$fileNameFromUri")
-                        contentResolver.openInputStream(uri)?.use { inputStream ->
-                            FileOutputStream(tempFile).use { outputStream ->
-                                inputStream.copyTo(outputStream)
+                "content" -> {
+                    try {
+                        val fileNameFromUri =
+                            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                                if (cursor.moveToFirst()) {
+                                    val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                                    if (nameIndex != -1) cursor.getString(nameIndex) else null
+                                } else {
+                                    null
+                                }
+                            } ?: uri.lastPathSegment
+
+                        if (fileNameFromUri != null) {
+                            val tempFile = File(context.cacheDir, "temp_pdf_${System.currentTimeMillis()}_$fileNameFromUri")
+                            contentResolver.openInputStream(uri)?.use { inputStream ->
+                                FileOutputStream(tempFile).use { outputStream ->
+                                    inputStream.copyTo(outputStream)
+                                }
                             }
+                            tempFile
+                        } else {
+                            null
                         }
-                        tempFile
-                    } else null
-                } catch (e: Exception) {
-                    Log.e("PDFItemMerged", "Error processing content Uri to File: $uri", e)
+                    } catch (e: Exception) {
+                        Log.e("PDFItemMerged", "Error processing content Uri to File: $uri", e)
+                        null
+                    }
+                }
+
+                else -> {
                     null
                 }
             }
-
-            else -> null
         }
-    }
 
-    val fileName = remember(file, uri) {
-        file?.name ?: uri.lastPathSegment ?: "unknown_pdf"
-    }
+    val fileName =
+        remember(file, uri) {
+            file?.name ?: uri.lastPathSegment ?: "unknown_pdf"
+        }
 
-    val formattedDate = remember(file) {
-        file?.lastModified()?.let { formatDate(it) } ?: "Unknown Date"
-    }
-
+    val formattedDate =
+        remember(file) {
+            file?.lastModified()?.let { formatDate(it) } ?: "Unknown Date"
+        }
 
     Card(
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth()
             .padding(4.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 6.dp)
+            modifier = Modifier.padding(horizontal = 6.dp),
         ) {
             file?.let {
                 ImagePdfPreview(
                     file = it,
-                    modifier = Modifier
-                        .size(64.dp)
+                    modifier =
+                    Modifier
+                        .size(64.dp),
                 )
             } ?: run {
                 // Placeholder or error message if the file cannot be derived
                 Box(
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .size(64.dp)
-                        .clip(CircleShape)
-
+                        .clip(CircleShape),
                 ) {
-
                 }
             }
 
             Column(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .padding(horizontal = 3.dp)
                     .fillMaxWidth()
-                    .padding(8.dp)
+                    .padding(8.dp),
             ) {
                 Text(
                     text = fileName,
                     style = MaterialTheme.typography.titleMedium,
                     maxLines = 2,
                     softWrap = true,
-                    overflow = TextOverflow.Clip
+                    overflow = TextOverflow.Clip,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(

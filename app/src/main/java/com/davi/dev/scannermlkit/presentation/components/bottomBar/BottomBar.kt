@@ -20,30 +20,31 @@ import com.davi.dev.scannermlkit.presentation.navigation.Destination
 
 @Composable
 fun BottomBar(backStack: NavBackStack<NavKey>) {
-
     NavigationBar(
         containerColor = MaterialTheme.colorScheme.primary,
         tonalElevation = 2.dp,
-        modifier = Modifier
+        modifier =
+        Modifier
             .navigationBarsPadding()
-            .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp))
+            .clip(RoundedCornerShape(topStart = 30.dp, topEnd = 30.dp)),
     ) {
         Destination.entries.forEachIndexed { index, destination ->
             NavigationBarItem(
                 selected = backStack.last() == destination.route,
-                onClick = dropUnlessResumed {
+                onClick =
+                dropUnlessResumed {
                     backStack.add(destination.route)
                 },
                 icon = {
                     Icon(
                         painterResource(destination.icon),
                         contentDescription = destination.contentDescription,
-                        modifier = Modifier.size(24.dp)
+                        modifier = Modifier.size(24.dp),
                     )
                 },
                 label = {
                     Text(destination.label, style = MaterialTheme.typography.labelMedium)
-                }
+                },
             )
         }
     }

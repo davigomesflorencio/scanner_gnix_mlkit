@@ -12,28 +12,31 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 
 enum class ThemeMode {
-    LIGHT, DARK, SYSTEM
+    LIGHT,
+    DARK,
+    SYSTEM,
 }
 
 data class ThemeColor(
     val name: String,
-    val color: Color
+    val color: Color,
 )
 
 class AccountViewModel(
-    private val repository: UserPreferencesRepository
+    private val repository: UserPreferencesRepository,
 ) : ViewModel() {
     var themeMode by mutableStateOf(ThemeMode.SYSTEM)
         private set
 
-    val colorOptions = listOf(
-        ThemeColor("Pink", Color(0XFFb6407f)),
-        ThemeColor("Blue", Color(0xFF2196F3)),
-        ThemeColor("Green", Color(0xFF4CAF50)),
-        ThemeColor("Red", Color(0xFFF44336)),
-        ThemeColor("Purple", Color(0xFF9C27B0)),
-        ThemeColor("Orange", Color(0xFFFF9800))
-    )
+    val colorOptions =
+        listOf(
+            ThemeColor("Pink", Color(0XFFb6407f)),
+            ThemeColor("Blue", Color(0xFF2196F3)),
+            ThemeColor("Green", Color(0xFF4CAF50)),
+            ThemeColor("Red", Color(0xFFF44336)),
+            ThemeColor("Purple", Color(0xFF9C27B0)),
+            ThemeColor("Orange", Color(0xFFFF9800)),
+        )
 
     var selectedColor by mutableStateOf(colorOptions[0])
         private set
@@ -42,14 +45,12 @@ class AccountViewModel(
         repository.theme
             .onEach { mode ->
                 themeMode = mode
-            }
-            .launchIn(viewModelScope)
+            }.launchIn(viewModelScope)
 
         repository.userPreferences
             .onEach { preferences ->
                 selectedColor = colorOptions.getOrElse(preferences.themeColorIndex) { colorOptions[0] }
-            }
-            .launchIn(viewModelScope)
+            }.launchIn(viewModelScope)
     }
 
     fun setTheme(mode: ThemeMode) {

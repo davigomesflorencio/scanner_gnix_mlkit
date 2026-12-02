@@ -14,8 +14,9 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
 
-class MergeDocumentViewModel(application: Application) : AndroidViewModel(application) {
-
+class MergeDocumentViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val _pdfFilesUri = MutableStateFlow<List<Uri>>(emptyList())
     val pdfFilesUri: StateFlow<List<Uri>> = _pdfFilesUri
 
@@ -38,9 +39,10 @@ class MergeDocumentViewModel(application: Application) : AndroidViewModel(applic
             val context = getApplication<Application>().applicationContext
             val outputDir = context.filesDir
             val outputFile = File(outputDir, "$fileName.pdf")
-            val inputStreams = uris.mapNotNull { uri ->
-                context.contentResolver.openInputStream(uri)
-            }
+            val inputStreams =
+                uris.mapNotNull { uri ->
+                    context.contentResolver.openInputStream(uri)
+                }
             try {
                 if (inputStreams.isNotEmpty()) {
                     FileOutputStream(outputFile).use { outputStream ->

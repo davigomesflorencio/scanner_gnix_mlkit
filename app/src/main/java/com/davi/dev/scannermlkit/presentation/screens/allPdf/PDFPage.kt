@@ -41,7 +41,7 @@ fun PDFPage(
     parentMaxWidthDp: Dp, // Max width constraint from parent
     parentMaxHeightDp: Dp, // Max height constraint from parent
     onDeleteSignature: (SignatureData) -> Unit,
-    onUpdateSignature: (SignatureData) -> Unit = {}
+    onUpdateSignature: (SignatureData) -> Unit = {},
 ) {
     var bitmap by remember { mutableStateOf<Bitmap?>(null) }
     val pageBitmapWidthPx = remember { mutableFloatStateOf(0f) } // Store actual width in pixels
@@ -66,7 +66,8 @@ fun PDFPage(
     }
 
     Box(
-        modifier = Modifier
+        modifier =
+        Modifier
             .background(Color.White)
             .fillMaxWidth()
             .heightIn(min = 300.dp)
@@ -79,7 +80,7 @@ fun PDFPage(
                     onPageScrolled(pageIndex)
                 }
             },
-        contentAlignment = Alignment.Center
+        contentAlignment = Alignment.Center,
     ) {
         bitmap?.let {
             val pageW = pageBitmapWidthPx.value // Original PDF page width in pixels
@@ -87,21 +88,24 @@ fun PDFPage(
 
             // Calculate the displayed width and height of the PDF image in Dp
             val displayedImageWidthDp = parentMaxWidthDp
-            val displayedImageHeightDp = with(density) {
-                // Calculate displayed height based on aspect ratio and displayedImageWidthDp
-                (parentMaxWidthDp.toPx() * (pageH / pageW)).toDp()
-            }
+            val displayedImageHeightDp =
+                with(density) {
+                    // Calculate displayed height based on aspect ratio and displayedImageWidthDp
+                    (parentMaxWidthDp.toPx() * (pageH / pageW)).toDp()
+                }
 
             Box(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxWidth()
-                    .height(displayedImageHeightDp) // Explicitly set height
-            ) { // Use fillMaxWidth to respect page aspect ratio
+                    .height(displayedImageHeightDp), // Explicitly set height
+            ) {
+                // Use fillMaxWidth to respect page aspect ratio
                 Image(
                     bitmap = it.asImageBitmap(),
                     contentDescription = "Page ${pageIndex + 1}",
                     modifier = Modifier.fillMaxWidth(),
-                    contentScale = ContentScale.FillWidth
+                    contentScale = ContentScale.FillWidth,
                 )
 
                 // Draw signatures on this page
@@ -111,7 +115,7 @@ fun PDFPage(
                         parentWidth = displayedImageWidthDp,
                         parentHeight = displayedImageHeightDp,
                         onDelete = { onDeleteSignature(sd) },
-                        onUpdate = { updatedSd -> onUpdateSignature(updatedSd) }
+                        onUpdate = { updatedSd -> onUpdateSignature(updatedSd) },
                     )
                 }
             }

@@ -38,19 +38,18 @@ import com.davi.dev.scannermlkit.presentation.screens.allPdf.PDFPage
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ScannerDocumentViewModel
 
 @Composable
-fun ScannerDocument(
-    viewModel: ScannerDocumentViewModel
-) {
+fun ScannerDocument(viewModel: ScannerDocumentViewModel) {
     val context = LocalContext.current
     val pdfFile by viewModel.pdfFile.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
 
-    val rendererResource = remember(pdfFile) {
-        if (pdfFile == null) return@remember null
-        ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY)?.let { pfd ->
-            PdfRenderer(pfd)
+    val rendererResource =
+        remember(pdfFile) {
+            if (pdfFile == null) return@remember null
+            ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY)?.let { pfd ->
+                PdfRenderer(pfd)
+            }
         }
-    }
 
     DisposableEffect(rendererResource) {
         onDispose {
@@ -67,17 +66,18 @@ fun ScannerDocument(
 
     if (pdfFile == null) {
         NotInityScan()
-    } else
+    } else {
         LazyColumn(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier
-                .fillMaxSize()
+            modifier =
+            Modifier
+                .fillMaxSize(),
         ) {
             item {
                 Text(
                     "Scan finalized!",
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleLarge,
                 )
             }
             item {
@@ -92,7 +92,7 @@ fun ScannerDocument(
                         onPageScrolled = { }, // Update current page when scrolled
                         parentMaxWidthDp = 300.dp, // Pass max width constraint
                         parentMaxHeightDp = 600.dp, // Pass max height constraint
-                        onDeleteSignature = { }
+                        onDeleteSignature = { },
                     )
                 }
             }
@@ -103,11 +103,11 @@ fun ScannerDocument(
                 Row {
                     Text(
                         "Name: ",
-                        style = MaterialTheme.typography.bodyLarge
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                     Text(
                         pdfFile!!.name,
-                        style = MaterialTheme.typography.bodyLarge
+                        style = MaterialTheme.typography.bodyLarge,
                     )
                 }
             }
@@ -120,15 +120,16 @@ fun ScannerDocument(
                         onClick = {
                             val authority = "${context.packageName}.provider"
                             val pdfUri = FileProvider.getUriForFile(context, authority, file)
-                            val shareIntent = Intent().apply {
-                                action = Intent.ACTION_SEND
-                                putExtra(Intent.EXTRA_STREAM, pdfUri)
-                                type = "application/pdf"
-                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                            }
+                            val shareIntent =
+                                Intent().apply {
+                                    action = Intent.ACTION_SEND
+                                    putExtra(Intent.EXTRA_STREAM, pdfUri)
+                                    type = "application/pdf"
+                                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                }
                             context.startActivity(Intent.createChooser(shareIntent, "Export PDF"))
                         },
-                        modifier = Modifier.padding(top = 4.dp)
+                        modifier = Modifier.padding(top = 4.dp),
                     ) {
                         Text(text = "Export PDF")
                     }
@@ -136,6 +137,7 @@ fun ScannerDocument(
                 Spacer(Modifier.height(80.dp))
             }
         }
+    }
 }
 
 @Composable
@@ -145,7 +147,7 @@ fun NotInityScan() {
             Modifier
                 .width(200.dp)
                 .height(400.dp)
-                .align(Alignment.TopCenter)
+                .align(Alignment.TopCenter),
         ) {
             Image(
                 painterResource(R.drawable.screenshoot2),
@@ -160,9 +162,10 @@ fun NotInityScan() {
             fontSize = 40.sp,
             lineHeight = 40.sp,
             textAlign = TextAlign.Center,
-            modifier = Modifier
+            modifier =
+            Modifier
                 .align(Alignment.BottomCenter)
-                .padding(bottom = 70.dp)
+                .padding(bottom = 70.dp),
         )
     }
 }

@@ -7,7 +7,7 @@ enum class Destination(
     val route: NavKey,
     val label: String,
     val icon: Int,
-    val contentDescription: String
+    val contentDescription: String,
 ) {
     DOCUMENTS(Routes.Home, "Home", R.drawable.ic_house, "Home"),
     SCANNER(Routes.ScanDocument, "Scanner", R.drawable.ic_scan_pdf, "Scanner"),

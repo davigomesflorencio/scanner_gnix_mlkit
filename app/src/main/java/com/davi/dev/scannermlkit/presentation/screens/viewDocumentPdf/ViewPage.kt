@@ -63,13 +63,14 @@ fun ViewPage(uri: Uri) {
 
     LaunchedEffect(uri) {
         withContext(Dispatchers.IO) {
-            val isLocked = try {
-                context.contentResolver.openInputStream(uri)?.use {
-                    PdfManager.isPdfEncrypted(it)
-                } ?: false
-            } catch (_: Exception) {
-                false
-            }
+            val isLocked =
+                try {
+                    context.contentResolver.openInputStream(uri)?.use {
+                        PdfManager.isPdfEncrypted(it)
+                    } ?: false
+                } catch (_: Exception) {
+                    false
+                }
             Log.d("ViewPage", "isLocked: $isLocked")
 
             if (isLocked) {
@@ -82,16 +83,17 @@ fun ViewPage(uri: Uri) {
         }
     }
 
-    val rendererResource = remember(currentUri) {
-        currentUri?.let {
-            try {
-                val pfd = context.contentResolver.openFileDescriptor(it, "r")
-                pfd?.let { fd -> PdfRenderer(fd) }
-            } catch (_: Exception) {
-                null
+    val rendererResource =
+        remember(currentUri) {
+            currentUri?.let {
+                try {
+                    val pfd = context.contentResolver.openFileDescriptor(it, "r")
+                    pfd?.let { fd -> PdfRenderer(fd) }
+                } catch (_: Exception) {
+                    null
+                }
             }
         }
-    }
 
     DisposableEffect(rendererResource) {
         onDispose {
@@ -111,7 +113,7 @@ fun ViewPage(uri: Uri) {
                         onValueChange = { password = it },
                         label = { Text("Password") },
                         visualTransformation = PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             },
@@ -119,11 +121,12 @@ fun ViewPage(uri: Uri) {
                 Button(onClick = {
                     scope.launch(Dispatchers.IO) {
                         val tempFile = File(context.cacheDir, "decrypted_temp.pdf")
-                        val success = context.contentResolver.openInputStream(uri)?.use { input ->
-                            FileOutputStream(tempFile).use { output ->
-                                PdfManager.decryptPdf(input, output, password)
-                            }
-                        } ?: false
+                        val success =
+                            context.contentResolver.openInputStream(uri)?.use { input ->
+                                FileOutputStream(tempFile).use { output ->
+                                    PdfManager.decryptPdf(input, output, password)
+                                }
+                            } ?: false
 
                         if (success) {
                             withContext(Dispatchers.Main) {
@@ -144,13 +147,14 @@ fun ViewPage(uri: Uri) {
                 TextButton(onClick = { showPasswordDialog = false }) {
                     Text("Cancel")
                 }
-            }
+            },
         )
     }
 
     BoxWithConstraints(
-        modifier = Modifier
-            .fillMaxSize()
+        modifier =
+        Modifier
+            .fillMaxSize(),
     ) {
         val maxWidthPx = maxWidth
         val maxHeightPx = maxHeight
@@ -163,7 +167,7 @@ fun ViewPage(uri: Uri) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 items(rendererResource.pageCount) { pageIdx ->
                     PDFPage(
@@ -173,7 +177,7 @@ fun ViewPage(uri: Uri) {
                         onPageScrolled = { currentPageIndex = it }, // Update current page when scrolled
                         parentMaxWidthDp = maxWidthPx, // Pass max width constraint
                         parentMaxHeightDp = maxHeightPx, // Pass max height constraint
-                        onDeleteSignature = { }
+                        onDeleteSignature = { },
                     )
                 }
                 item {
@@ -182,14 +186,14 @@ fun ViewPage(uri: Uri) {
             }
             Box(
                 modifier = Modifier.align(Alignment.BottomStart),
-                contentAlignment = Alignment.Center
+                contentAlignment = Alignment.Center,
             ) {
                 Card(modifier = Modifier.padding(10.dp)) {
                     Text(
                         "${currentPageIndex + 1} / ${rendererResource.pageCount}",
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
-                        modifier = Modifier.padding(10.dp)
+                        modifier = Modifier.padding(10.dp),
                     )
                 }
             }

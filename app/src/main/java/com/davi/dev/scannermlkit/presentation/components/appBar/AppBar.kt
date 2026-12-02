@@ -71,18 +71,18 @@ fun AppBar(
             expanded = isSearchActive,
             onExpandedChange = { homeViewModel.onSearchActiveChange(it) },
             modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 0.dp),
+            Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 0.dp),
         ) {
             pdfFiles.take(10).forEach {
                 Card(
                     elevation = CardDefaults.elevatedCardElevation(2.dp),
                     shape = RoundedCornerShape(30.dp),
                     modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(8.dp),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(8.dp),
                 ) {
                     Text(
                         it.name,
@@ -95,10 +95,10 @@ fun AppBar(
     } else {
         TopAppBar(
             colors =
-                TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background,
-                    titleContentColor = MaterialTheme.colorScheme.primary,
-                ),
+            TopAppBarDefaults.topAppBarColors(
+                containerColor = MaterialTheme.colorScheme.background,
+                titleContentColor = MaterialTheme.colorScheme.primary,
+            ),
             title = {
                 if (searchQuery.isEmpty()) {
                     Row(
@@ -121,17 +121,17 @@ fun AppBar(
                         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
                         shape = RoundedCornerShape(30.dp),
                         modifier =
-                            Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 10.dp),
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 10.dp),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
                             modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 4.dp),
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
                         ) {
                             Icon(
                                 painterResource(R.drawable.ic_search),
@@ -140,10 +140,10 @@ fun AppBar(
                             Text(
                                 text = searchQuery,
                                 style =
-                                    MaterialTheme.typography.titleMedium.copy(
-                                        fontWeight = FontWeight.Bold,
-                                        color = MaterialTheme.colorScheme.primary,
-                                    ),
+                                MaterialTheme.typography.titleMedium.copy(
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                ),
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )

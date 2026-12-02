@@ -14,8 +14,9 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
 
-class WatermarkPdfViewModel(application: Application) : AndroidViewModel(application) {
-
+class WatermarkPdfViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val _pdfFileUri = MutableStateFlow<Uri?>(null)
     val pdfFileUri: StateFlow<Uri?> = _pdfFileUri
 
@@ -26,23 +27,27 @@ class WatermarkPdfViewModel(application: Application) : AndroidViewModel(applica
         _pdfFileUri.value = uri
     }
 
-    fun addWatermark(text: String, fileName: String) {
+    fun addWatermark(
+        text: String,
+        fileName: String,
+    ) {
         val uri = _pdfFileUri.value ?: return
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
                 val context = getApplication<Application>().applicationContext
                 val outputDir = context.filesDir
-                val outputFile = File(outputDir, "${fileName}.pdf")
+                val outputFile = File(outputDir, "$fileName.pdf")
 
                 val inputStream = context.contentResolver.openInputStream(uri)
 
                 if (inputStream != null) {
-                    val success = inputStream.use { input ->
-                        FileOutputStream(outputFile).use { outputStream ->
-                            PdfManager.addWatermark(input, outputStream, text)
+                    val success =
+                        inputStream.use { input ->
+                            FileOutputStream(outputFile).use { outputStream ->
+                                PdfManager.addWatermark(input, outputStream, text)
+                            }
                         }
-                    }
 
                     if (success) {
                         _watermarkStatus.emit("Watermark added: ${outputFile.absolutePath}")

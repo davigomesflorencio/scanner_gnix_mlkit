@@ -7,5 +7,5 @@ data class PdfFile(
     val uri: Uri,
     val path: String? = null,
     val size: Long,
-    val dateAdded: Long? = null
+    val dateAdded: Long? = null,
 )

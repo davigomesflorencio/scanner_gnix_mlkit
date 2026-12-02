@@ -12,7 +12,6 @@ import androidx.lifecycle.ViewModel
 import com.davi.dev.scannermlkit.domain.model.SignatureData
 
 class SignatureViewModel : ViewModel() {
-
     var currentPath by mutableStateOf(Path())
         private set
 
@@ -29,7 +28,10 @@ class SignatureViewModel : ViewModel() {
     var canvasHeight by mutableFloatStateOf(0f)
         private set
 
-    fun setCanvasSize(width: Float, height: Float) {
+    fun setCanvasSize(
+        width: Float,
+        height: Float,
+    ) {
         canvasWidth = width
         canvasHeight = height
     }
@@ -50,22 +52,27 @@ class SignatureViewModel : ViewModel() {
         currentSignatureData = null
     }
 
-    fun saveSignature(scale: Float = 1f, offsetX: Float = 0f, offsetY: Float = 0f) {
+    fun saveSignature(
+        scale: Float = 1f,
+        offsetX: Float = 0f,
+        offsetY: Float = 0f,
+    ) {
         if (!currentPath.isEmpty) {
             // Create a copy of the path to store it, as currentPath might be modified later
             val savedPath = Path().apply { addPath(currentPath) }
 
             // Calculate bounds to get original width and height
             val bounds = savedPath.getBounds()
-            val signature = SignatureData(
-                path = savedPath,
-                width = bounds.width,
-                height = bounds.height,
-                scale = scale,
-                offsetX = offsetX,
-                offsetY = offsetY,
-                color = selectedPathColor
-            )
+            val signature =
+                SignatureData(
+                    path = savedPath,
+                    width = bounds.width,
+                    height = bounds.height,
+                    scale = scale,
+                    offsetX = offsetX,
+                    offsetY = offsetY,
+                    color = selectedPathColor,
+                )
 
             // Add to recent signatures, keeping only the last 3
             if (recentSignatures.size >= 3) {

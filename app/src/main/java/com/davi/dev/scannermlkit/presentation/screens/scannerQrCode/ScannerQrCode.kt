@@ -67,7 +67,7 @@ fun ScannerQrCode(viewModel: ScannerQrCodeViewModel) {
     val imageDimensions by viewModel.imageDimensions.collectAsState()
 
     BoxWithConstraints(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
         val screenWidthPx = with(density) { maxWidth.toPx() }
         val screenHeightPx = with(density) { maxHeight.toPx() }
@@ -78,10 +78,11 @@ fun ScannerQrCode(viewModel: ScannerQrCodeViewModel) {
         boundingBox?.let { rect ->
             imageDimensions?.let { dimensions ->
                 // Lógica de escala FILL_CENTER
-                val scale = maxOf(
-                    screenWidthPx / dimensions.first.toFloat(),
-                    screenHeightPx / dimensions.second.toFloat()
-                )
+                val scale =
+                    maxOf(
+                        screenWidthPx / dimensions.first.toFloat(),
+                        screenHeightPx / dimensions.second.toFloat(),
+                    )
 
                 val scaledWidth = dimensions.first * scale
                 val scaledHeight = dimensions.second * scale
@@ -100,7 +101,7 @@ fun ScannerQrCode(viewModel: ScannerQrCodeViewModel) {
                         color = Color.Green,
                         topLeft = Offset(left, top),
                         size = Size(right - left, bottom - top),
-                        style = Stroke(width = 3.dp.toPx())
+                        style = Stroke(width = 3.dp.toPx()),
                     )
                 }
 
@@ -108,18 +109,19 @@ fun ScannerQrCode(viewModel: ScannerQrCodeViewModel) {
                 qrCodeData?.let { data ->
                     if (data.isNotBlank()) {
                         Box(
-                            modifier = Modifier
+                            modifier =
+                            Modifier
                                 .offset {
                                     IntOffset(left.roundToInt(), top.roundToInt())
-                                }
-                                .size(
+                                }.size(
                                     width = with(density) { (right - left).toInt().toDp() },
-                                    height = with(density) { (bottom - top).toInt().toDp() }
+                                    height = with(density) { (bottom - top).toInt().toDp() },
                                 ),
-                            contentAlignment = Alignment.Center
+                            contentAlignment = Alignment.Center,
                         ) {
                             Card(
-                                modifier = Modifier
+                                modifier =
+                                Modifier
                                     .sizeIn(minWidth = 60.dp, maxWidth = 200.dp)
                                     .clickable {
                                         try {
@@ -128,11 +130,12 @@ fun ScannerQrCode(viewModel: ScannerQrCodeViewModel) {
                                             // Ignora erro de URI
                                         }
                                     },
-                                colors = CardDefaults.cardColors(
-                                    containerColor = Color.Black.copy(alpha = 0.7f)
+                                colors =
+                                CardDefaults.cardColors(
+                                    containerColor = Color.Black.copy(alpha = 0.7f),
                                 ),
                                 shape = MaterialTheme.shapes.small,
-                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+                                elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
                             ) {
                                 Text(
                                     text = if (data.length < 10) data.padEnd(10) else data,
@@ -142,7 +145,7 @@ fun ScannerQrCode(viewModel: ScannerQrCodeViewModel) {
                                     modifier = Modifier.padding(6.dp),
                                     textAlign = TextAlign.Center,
                                     maxLines = 3,
-                                    overflow = TextOverflow.Ellipsis
+                                    overflow = TextOverflow.Ellipsis,
                                 )
                             }
                         }
@@ -159,10 +162,11 @@ fun ScannerQrCode(viewModel: ScannerQrCodeViewModel) {
                         val clip = ClipData.newPlainText("QR Code Data", data)
                         clipboardManager.setPrimaryClip(clip)
                     },
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .align(Alignment.BottomEnd)
                         .padding(24.dp),
-                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                    containerColor = MaterialTheme.colorScheme.primaryContainer,
                 ) {
                     Icon(Icons.Default.ContentCopy, contentDescription = "Copy to clipboard")
                 }
@@ -174,10 +178,11 @@ fun ScannerQrCode(viewModel: ScannerQrCodeViewModel) {
             Text(
                 text = "Point to a QR Code",
                 color = Color.White,
-                modifier = Modifier
+                modifier =
+                Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 100.dp),
-                fontSize = 16.sp
+                fontSize = 16.sp,
             )
         }
     }

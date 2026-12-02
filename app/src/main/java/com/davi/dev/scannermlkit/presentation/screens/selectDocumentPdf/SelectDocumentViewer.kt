@@ -34,26 +34,28 @@ import com.davi.dev.scannermlkit.presentation.screens.viewModel.ScannerDocumentV
 @Composable()
 fun SelectDocumentViewer(
     navBackStack: NavBackStack<NavKey>,
-    scannerDocumentViewModel: ScannerDocumentViewModel
+    scannerDocumentViewModel: ScannerDocumentViewModel,
 ) {
     val documentUri by scannerDocumentViewModel.documentUri.collectAsState()
 
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
-        it?.let { uri -> scannerDocumentViewModel.setUri(uri) }
-    }
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+            it?.let { uri -> scannerDocumentViewModel.setUri(uri) }
+        }
 
     Box(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
         if (documentUri == null) {
             Button(
                 onClick = {
                     launcher.launch(arrayOf("application/pdf"))
                 },
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxWidth()
                     .padding(bottom = 20.dp, start = 8.dp, end = 8.dp)
-                    .align(Alignment.BottomCenter)
+                    .align(Alignment.BottomCenter),
             ) {
                 Text(
                     text = "Select Document",
@@ -64,21 +66,22 @@ fun SelectDocumentViewer(
             NativePdfViewer(uri, navBackStack)
         } ?: Box(
             modifier = Modifier.fillMaxSize(),
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Column(
                 verticalArrangement = Arrangement.spacedBy(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxSize()
                     .padding(horizontal = 20.dp)
-                    .align(Alignment.TopCenter)
+                    .align(Alignment.TopCenter),
             ) {
                 Image(
                     painterResource(R.drawable.screenshoot2),
                     contentScale = ContentScale.FillWidth,
                     contentDescription = "Preview app",
-                    modifier = Modifier.fillMaxSize(.5f)
+                    modifier = Modifier.fillMaxSize(.5f),
                 )
 
                 Text(
@@ -87,13 +90,14 @@ fun SelectDocumentViewer(
                     fontSize = 40.sp,
                     lineHeight = 40.sp,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .padding(vertical = 10.dp)
+                    modifier =
+                    Modifier
+                        .padding(vertical = 10.dp),
                 )
                 Text(
                     "No documents selected.",
                     color = Color.Gray,
-                    style = MaterialTheme.typography.bodyLarge
+                    style = MaterialTheme.typography.bodyLarge,
                 )
             }
         }

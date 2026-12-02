@@ -77,11 +77,11 @@ fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 16.dp),
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             CardIntroduction(
                 title = "Split PDF",
@@ -90,7 +90,7 @@ fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
 
             Button(
                 onClick = { launcher.launch("application/pdf") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Default.FileUpload, contentDescription = null)
@@ -106,45 +106,45 @@ fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
                 Text(
                     "Settings",
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
 
                 Text(
                     "File Name",
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
 
                 TextField(
                     state = fileNameState,
                     label = { Text("File Name") },
                     lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 2),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
 
                 Text(
                     "Page Range (Total: $pageCount)",
                     style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
                 ) {
                     OutlinedTextField(
                         value = startPage,
                         onValueChange = { if (it.all { char -> char.isDigit() }) startPage = it },
                         label = { Text("Start") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
                     )
                     OutlinedTextField(
                         value = endPage,
                         onValueChange = { if (it.all { char -> char.isDigit() }) endPage = it },
                         label = { Text("End") },
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f),
                     )
                 }
             }
@@ -168,11 +168,11 @@ fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .fillMaxWidth()
-                    .padding(bottom = 20.dp)
+                    .padding(bottom = 20.dp),
             ) {
                 Text(
                     "Split File",
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleLarge,
                 )
             }
         }

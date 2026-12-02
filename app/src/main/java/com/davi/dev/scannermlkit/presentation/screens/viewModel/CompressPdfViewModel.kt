@@ -15,7 +15,9 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
 
-class CompressPdfViewModel(application: Application) : AndroidViewModel(application) {
+class CompressPdfViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val _selectedPdfUri = MutableStateFlow<Uri?>(null)
     val selectedPdfUri: StateFlow<Uri?> = _selectedPdfUri
 

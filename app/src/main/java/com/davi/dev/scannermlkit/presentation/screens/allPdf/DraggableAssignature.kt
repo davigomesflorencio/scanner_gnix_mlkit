@@ -39,23 +39,24 @@ import com.davi.dev.scannermlkit.domain.extensions.normalizePath
 import com.davi.dev.scannermlkit.domain.model.SignatureData
 import kotlin.math.roundToInt
 
-
 @Composable
 fun DraggableAssignature(
     signatureData: SignatureData,
     parentWidth: Dp,
     parentHeight: Dp,
     onDelete: () -> Unit,
-    onUpdate: (SignatureData) -> Unit
+    onUpdate: (SignatureData) -> Unit,
 ) {
     val density = LocalDensity.current
 
-    val normalized = remember(signatureData.path) {
-        normalizePath(signatureData.path.asAndroidPath())
-    }
-    val bounds = remember(normalized) {
-        RectF().apply { normalized.computeBounds(this, true) }
-    }
+    val normalized =
+        remember(signatureData.path) {
+            normalizePath(signatureData.path.asAndroidPath())
+        }
+    val bounds =
+        remember(normalized) {
+            RectF().apply { normalized.computeBounds(this, true) }
+        }
 
     val signatureWidthPx = bounds.width()
     val signatureHeightPx = bounds.height()
@@ -79,13 +80,13 @@ fun DraggableAssignature(
     val currentHeightPx = signatureHeightPx * scaleFactor
 
     Box(
-        modifier = Modifier
+        modifier =
+        Modifier
             .offset { IntOffset(offsetX.roundToInt(), offsetY.roundToInt()) }
             .size(
                 width = with(density) { currentWidthPx.toDp().coerceAtLeast(1.dp) },
-                height = with(density) { currentHeightPx.toDp().coerceAtLeast(1.dp) }
-            )
-            .pointerInput(Unit) {
+                height = with(density) { currentHeightPx.toDp().coerceAtLeast(1.dp) },
+            ).pointerInput(Unit) {
                 detectDragGestures(
                     onDrag = { change, dragAmount ->
                         change.consume()
@@ -97,20 +98,22 @@ fun DraggableAssignature(
                     },
                     onDragEnd = {
                         onUpdate(signatureData.copy(offsetX = offsetX, offsetY = offsetY, scale = scaleFactor))
-                    }
+                    },
                 )
-            }
+            },
     ) {
         Canvas(
-            modifier = Modifier.fillMaxSize()
-                .background(Color.Blue.copy(alpha = 0.3f))
+            modifier =
+            Modifier
+                .fillMaxSize()
+                .background(Color.Blue.copy(alpha = 0.3f)),
         ) {
             // Aplicamos o scale apenas no desenho do path para manter os botões com tamanho fixo
             scale(scaleFactor, pivot = Offset.Zero) {
                 drawPath(
                     path = normalized.asComposePath(),
                     color = signatureData.color,
-                    style = Stroke(width = 5f, cap = StrokeCap.Round)
+                    style = Stroke(width = 5f, cap = StrokeCap.Round),
                 )
             }
 
@@ -120,29 +123,31 @@ fun DraggableAssignature(
                 color = Color.Blue.copy(alpha = 0.4f),
                 topLeft = Offset.Zero,
                 size = size,
-                style = Stroke(width = 1.dp.toPx(), pathEffect = pathEffect)
+                style = Stroke(width = 1.dp.toPx(), pathEffect = pathEffect),
             )
         }
 
         IconButton(
             onClick = onDelete,
-            modifier = Modifier
+            modifier =
+            Modifier
                 .align(Alignment.TopStart)
                 .offset((-12).dp, (-12).dp)
                 .background(Color.Red, CircleShape)
-                .size(24.dp)
+                .size(24.dp),
         ) {
             Icon(
                 Icons.Default.Delete,
                 contentDescription = "Delete",
                 tint = Color.White,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(16.dp),
             )
         }
 
         // Botão Expandir (Base-Direita)
         Box(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .align(Alignment.BottomEnd)
                 .offset(12.dp, 12.dp)
                 .background(Color.Blue, CircleShape)
@@ -174,19 +179,19 @@ fun DraggableAssignature(
                                 signatureData.copy(
                                     offsetX = offsetX,
                                     offsetY = offsetY,
-                                    scale = scaleFactor
-                                )
+                                    scale = scaleFactor,
+                                ),
                             )
-                        }
+                        },
                     )
                 },
-            contentAlignment = Alignment.Center
+            contentAlignment = Alignment.Center,
         ) {
             Icon(
                 Icons.Default.Expand,
                 contentDescription = "Expand",
                 tint = Color.White,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(16.dp),
             )
         }
     }

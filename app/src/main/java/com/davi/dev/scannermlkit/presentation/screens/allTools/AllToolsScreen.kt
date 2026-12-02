@@ -50,28 +50,30 @@ fun AllToolsScreen(backStack: NavBackStack<NavKey>) {
     }
 
     Column(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         Text(
             text = "All Tools",
             style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold,
-            modifier = Modifier.padding(bottom = 24.dp)
+            modifier = Modifier.padding(bottom = 24.dp),
         )
 
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(8.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             itemsIndexed(tools) { index, tool ->
                 AnimatedVisibility(
                     visible = visibleItems.value,
-                    enter = fadeIn(animationSpec = tween(durationMillis = 500, delayMillis = index * 100)) +
-                            scaleIn(animationSpec = tween(durationMillis = 500, delayMillis = index * 100))
+                    enter =
+                    fadeIn(animationSpec = tween(durationMillis = 500, delayMillis = index * 100)) +
+                        scaleIn(animationSpec = tween(durationMillis = 500, delayMillis = index * 100)),
                 ) {
                     ToolCard(tool = tool) {
                         backStack.add(tool.route)
@@ -83,33 +85,37 @@ fun AllToolsScreen(backStack: NavBackStack<NavKey>) {
 }
 
 @Composable
-fun ToolCard(tool: UseCaseOptions, onClick: () -> Unit) {
+fun ToolCard(
+    tool: UseCaseOptions,
+    onClick: () -> Unit,
+) {
     Card(
         elevation = CardDefaults.elevatedCardElevation(2.dp),
-        shape = ShapeDefaults.Large
+        shape = ShapeDefaults.Large,
     ) {
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .clip(RoundedCornerShape(16.dp))
                 .background(tool.backgroundColor)
                 .clickable(onClick = onClick)
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
+            verticalArrangement = Arrangement.Center,
         ) {
             Icon(
                 painter = painterResource(id = tool.icon),
                 contentDescription = tool.title,
                 tint = tool.color,
-                modifier = Modifier.size(48.dp)
+                modifier = Modifier.size(48.dp),
             )
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = tool.title,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
             )
         }
     }

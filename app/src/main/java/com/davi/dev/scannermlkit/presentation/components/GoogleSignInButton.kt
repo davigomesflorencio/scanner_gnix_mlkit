@@ -17,26 +17,27 @@ import com.davi.dev.scannermlkit.R
 @Composable
 fun GoogleSignInButton(
     isLoading: Boolean = false,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     FilledTonalButton(
         onClick = onClick,
         enabled = !isLoading,
-        modifier = Modifier.fillMaxWidth(.8f)
+        modifier = Modifier.fillMaxWidth(.8f),
     ) {
         if (isLoading) {
             CircularProgressIndicator(
                 modifier = Modifier.size(20.dp),
                 strokeWidth = 2.dp,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
             Image(
                 painter = painterResource(id = R.drawable.ic_google),
                 contentDescription = null,
-                modifier = Modifier
+                modifier =
+                Modifier
                     .size(20.dp)
-                    .padding(end = 5.dp)
+                    .padding(end = 5.dp),
             )
             Text(
                 "Continue with Google",

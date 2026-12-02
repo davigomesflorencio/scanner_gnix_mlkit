@@ -48,8 +48,8 @@ fun UpdateChecker(context: Context) {
     // Checks for update availability on start
     LaunchedEffect(Unit) {
         appUpdateManager.appUpdateInfo.addOnSuccessListener { info ->
-            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
-                && info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
+            if (info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE &&
+                info.isUpdateTypeAllowed(AppUpdateType.FLEXIBLE)
             ) {
                 updateInfo = info
             }
@@ -64,9 +64,9 @@ fun UpdateChecker(context: Context) {
                 appUpdateManager.startUpdateFlowForResult(
                     info,
                     activityResultLauncher,
-                    AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build()
+                    AppUpdateOptions.newBuilder(AppUpdateType.FLEXIBLE).build(),
                 )
-            }
+            },
         )
     }
 }
@@ -74,10 +74,11 @@ fun UpdateChecker(context: Context) {
 @Composable
 fun UpdateCard(onUpdateClick: () -> Unit) {
     Card(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth()
             .padding(16.dp),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text("✨ New version available!", style = MaterialTheme.typography.titleMedium)

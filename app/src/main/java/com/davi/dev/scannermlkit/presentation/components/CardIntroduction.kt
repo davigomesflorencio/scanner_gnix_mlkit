@@ -15,14 +15,19 @@ import androidx.compose.ui.unit.dp
 import com.davi.dev.scannermlkit.presentation.theme.ScannermlkitTheme
 
 @Composable
-fun CardIntroduction(title: String, description: String) {
+fun CardIntroduction(
+    title: String,
+    description: String,
+) {
     Card(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxWidth(),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp)
+        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
     ) {
         Column(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxWidth()
                 .padding(16.dp),
         ) {
@@ -31,15 +36,16 @@ fun CardIntroduction(title: String, description: String) {
                 style = MaterialTheme.typography.titleLarge,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 5.dp)
+                    .padding(bottom = 5.dp),
             )
             CustomDivider()
             Text(
                 description,
                 style = MaterialTheme.typography.labelSmall,
-                modifier = Modifier.padding(top = 5.dp)
+                modifier = Modifier.padding(top = 5.dp),
             )
         }
     }
@@ -48,14 +54,15 @@ fun CardIntroduction(title: String, description: String) {
 @Preview
 @Composable
 fun ProtectPdfScreenPreview() {
-    ScannermlkitTheme() {
+    ScannermlkitTheme {
         CardIntroduction(
             title = "Protect PDF",
-            description = "Set a password to protect your scan. This " +
-                    "password will be required if you or the person " +
-                    "you provide the scanned document wants to " +
-                    "access the file. If you forget the password, then " +
-                    "this file will not be accessible forever.",
+            description =
+            "Set a password to protect your scan. This " +
+                "password will be required if you or the person " +
+                "you provide the scanned document wants to " +
+                "access the file. If you forget the password, then " +
+                "this file will not be accessible forever.",
         )
     }
 }

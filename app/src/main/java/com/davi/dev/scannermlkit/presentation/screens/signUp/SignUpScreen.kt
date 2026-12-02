@@ -55,7 +55,7 @@ import kotlinx.coroutines.launch
 fun SignUpScreen(
     onNavigateToSignIn: () -> Unit = {},
     onNavigateToHome: () -> Unit = {},
-    authViewModel: AuthViewModel = viewModel()
+    authViewModel: AuthViewModel = viewModel(),
 ) {
     var fullName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -74,14 +74,14 @@ fun SignUpScreen(
         when (authState) {
             is AuthState.Error -> {
                 snackbarHostState.showSnackbar(
-                    message = (authState as AuthState.Error).message
+                    message = (authState as AuthState.Error).message,
                 )
             }
 
             is AuthState.AccountCreateSuccess -> {
                 snackbarHostState.showSnackbar(
                     "Account created successfully!\n" +
-                            "Check your email inbox."
+                        "Check your email inbox.",
                 )
             }
 
@@ -94,19 +94,21 @@ fun SignUpScreen(
     }
 
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { paddingValues ->
         Box(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(24.dp)
+                .padding(24.dp),
         ) {
             Column(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxWidth()
                     .align(Alignment.TopCenter),
-                horizontalAlignment = Alignment.CenterHorizontally
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(modifier = Modifier.height(32.dp))
 
@@ -115,7 +117,7 @@ fun SignUpScreen(
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.primary
+                    color = MaterialTheme.colorScheme.primary,
                 )
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -126,7 +128,7 @@ fun SignUpScreen(
                     label = { Text("Full Name") },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    enabled = authState !is AuthState.Loading
+                    enabled = authState !is AuthState.Loading,
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -138,7 +140,7 @@ fun SignUpScreen(
                     modifier = Modifier.fillMaxWidth(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
                     singleLine = true,
-                    enabled = authState !is AuthState.Loading
+                    enabled = authState !is AuthState.Loading,
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -151,19 +153,22 @@ fun SignUpScreen(
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
-                        val image = if (passwordVisible)
-                            Icons.Filled.Visibility
-                        else Icons.Filled.VisibilityOff
+                        val image =
+                            if (passwordVisible) {
+                                Icons.Filled.Visibility
+                            } else {
+                                Icons.Filled.VisibilityOff
+                            }
 
                         IconButton(
                             onClick = { passwordVisible = !passwordVisible },
-                            enabled = authState !is AuthState.Loading
+                            enabled = authState !is AuthState.Loading,
                         ) {
                             Icon(imageVector = image, contentDescription = "Toggle password visibility")
                         }
                     },
                     singleLine = true,
-                    enabled = authState !is AuthState.Loading
+                    enabled = authState !is AuthState.Loading,
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -176,19 +181,22 @@ fun SignUpScreen(
                     visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     trailingIcon = {
-                        val image = if (confirmPasswordVisible)
-                            Icons.Filled.Visibility
-                        else Icons.Filled.VisibilityOff
+                        val image =
+                            if (confirmPasswordVisible) {
+                                Icons.Filled.Visibility
+                            } else {
+                                Icons.Filled.VisibilityOff
+                            }
 
                         IconButton(
                             onClick = { confirmPasswordVisible = !confirmPasswordVisible },
-                            enabled = authState !is AuthState.Loading
+                            enabled = authState !is AuthState.Loading,
                         ) {
                             Icon(imageVector = image, contentDescription = "Toggle password visibility")
                         }
                     },
                     singleLine = true,
-                    enabled = authState !is AuthState.Loading
+                    enabled = authState !is AuthState.Loading,
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -196,19 +204,20 @@ fun SignUpScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Start
+                    horizontalArrangement = Arrangement.Start,
                 ) {
                     Checkbox(
                         checked = rememberMe,
                         onCheckedChange = { rememberMe = it },
-                        enabled = authState !is AuthState.Loading
+                        enabled = authState !is AuthState.Loading,
                     )
                     Text(
                         text = "Remember me",
                         style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.clickable(enabled = authState !is AuthState.Loading) {
+                        modifier =
+                        Modifier.clickable(enabled = authState !is AuthState.Loading) {
                             rememberMe = !rememberMe
-                        }
+                        },
                     )
                 }
 
@@ -217,16 +226,17 @@ fun SignUpScreen(
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(text = "Already have an account? ")
                     Text(
                         text = "Sign In",
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.clickable(enabled = authState !is AuthState.Loading) {
+                        modifier =
+                        Modifier.clickable(enabled = authState !is AuthState.Loading) {
                             onNavigateToSignIn()
-                        }
+                        },
                     )
                 }
 
@@ -243,19 +253,21 @@ fun SignUpScreen(
                         }
                     }
                 },
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxWidth()
                     .align(Alignment.BottomCenter)
                     .padding(bottom = 16.dp),
                 contentPadding = PaddingValues(16.dp),
-                enabled = authState !is AuthState.Loading &&
-                        fullName.isNotEmpty() && email.isNotEmpty() && password.isNotEmpty()
+                enabled =
+                authState !is AuthState.Loading &&
+                    fullName.isNotEmpty() && email.isNotEmpty() && password.isNotEmpty(),
             ) {
                 if (authState is AuthState.Loading) {
                     CircularProgressIndicator(
                         modifier = Modifier.size(24.dp),
                         color = MaterialTheme.colorScheme.onPrimary,
-                        strokeWidth = 2.dp
+                        strokeWidth = 2.dp,
                     )
                 } else {
                     Text(text = "Sign Up", fontSize = 18.sp, fontWeight = FontWeight.Bold)

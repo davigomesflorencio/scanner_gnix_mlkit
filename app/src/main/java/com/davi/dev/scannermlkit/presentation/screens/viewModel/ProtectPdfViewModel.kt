@@ -14,7 +14,9 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
 
-class ProtectPdfViewModel(application: Application) : AndroidViewModel(application) {
+class ProtectPdfViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val _selectedPdfUri = MutableStateFlow<Uri?>(null)
     val selectedPdfUri: StateFlow<Uri?> = _selectedPdfUri
 
@@ -34,7 +36,11 @@ class ProtectPdfViewModel(application: Application) : AndroidViewModel(applicati
         }
     }
 
-    fun protectPdf(fileName: String, password: String, confirmPassword: String) {
+    fun protectPdf(
+        fileName: String,
+        password: String,
+        confirmPassword: String,
+    ) {
         val uri = _selectedPdfUri.value ?: return
 
         viewModelScope.launch(Dispatchers.IO) {
