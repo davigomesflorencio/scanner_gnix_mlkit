@@ -32,8 +32,6 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.navigation.Routes
-import com.davi.dev.scannermlkit.presentation.screens.viewModel.AuthState
-import com.davi.dev.scannermlkit.presentation.screens.viewModel.AuthViewModel
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -41,16 +39,12 @@ import com.davi.dev.scannermlkit.presentation.screens.viewModel.HomeViewModel
 fun AppBar(
     backStack: NavBackStack<NavKey>,
     homeViewModel: HomeViewModel = viewModel(),
-    authViewModel: AuthViewModel = viewModel()
 ) {
     val searchQuery by homeViewModel.searchQuery.collectAsState()
     val isSearchActive by homeViewModel.isSearchActive.collectAsState()
     val pdfFiles by homeViewModel.filteredFiles.collectAsState()
-    val authState by authViewModel.authState.collectAsState()
 
-    val isLoggedIn = authState is AuthState.Success
-
-    if (isSearchActive && isLoggedIn) {
+    if (isSearchActive) {
         SearchBar(
             inputField = {
                 SearchBarDefaults.InputField(
@@ -63,94 +57,102 @@ fun AppBar(
                     leadingIcon = { Icon(painterResource(R.drawable.ic_search), contentDescription = null) },
                     trailingIcon = {
                         IconButton(onClick = {
-                            if (searchQuery.isNotEmpty()) homeViewModel.onSearchQueryChange("")
-                            else homeViewModel.onSearchActiveChange(false)
+                            if (searchQuery.isNotEmpty()) {
+                                homeViewModel.onSearchQueryChange("")
+                            } else {
+                                homeViewModel.onSearchActiveChange(false)
+                            }
                         }) {
                             Icon(painterResource(R.drawable.icon_close), contentDescription = null)
                         }
-                    }
+                    },
                 )
             },
             expanded = isSearchActive,
             onExpandedChange = { homeViewModel.onSearchActiveChange(it) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 0.dp)
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 0.dp),
         ) {
             pdfFiles.take(10).forEach {
                 Card(
                     elevation = CardDefaults.elevatedCardElevation(2.dp),
                     shape = RoundedCornerShape(30.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp)
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(8.dp),
                 ) {
                     Text(
                         it.name,
                         style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(16.dp)
+                        modifier = Modifier.padding(16.dp),
                     )
                 }
             }
         }
     } else {
         TopAppBar(
-            colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = MaterialTheme.colorScheme.background,
-                titleContentColor = MaterialTheme.colorScheme.primary,
-            ),
+            colors =
+                TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    titleContentColor = MaterialTheme.colorScheme.primary,
+                ),
             title = {
                 if (searchQuery.isEmpty()) {
                     Row(
                         horizontalArrangement = Arrangement.Center,
-                        verticalAlignment = Alignment.CenterVertically
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.scanner),
                             contentDescription = null,
-                            modifier = Modifier.size(32.dp)
+                            modifier = Modifier.size(32.dp),
                         )
                         Text(
                             "Scanner MLKIT",
                             style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.padding(start = 8.dp)
+                            modifier = Modifier.padding(start = 8.dp),
                         )
                     }
                 } else {
                     Card(
                         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 4.dp),
                         shape = RoundedCornerShape(30.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 10.dp)
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp),
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.SpaceBetween,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 16.dp, vertical = 4.dp)
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 4.dp),
                         ) {
                             Icon(
                                 painterResource(R.drawable.ic_search),
-                                contentDescription = "Search doc"
+                                contentDescription = "Search doc",
                             )
                             Text(
                                 text = searchQuery,
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.primary
-                                ),
+                                style =
+                                    MaterialTheme.typography.titleMedium.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    ),
                                 maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
+                                overflow = TextOverflow.Ellipsis,
                             )
-                            IconButton(
-                                onClick = {
-                                    homeViewModel.clearFilters()
-                                }) {
+                            IconButton(onClick = {
+                                homeViewModel.clearFilters()
+                            }) {
                                 Icon(
                                     painterResource(R.drawable.icon_close),
-                                    contentDescription = "Icon close"
+                                    contentDescription = "Icon close",
                                 )
                             }
                         }
@@ -158,17 +160,17 @@ fun AppBar(
                 }
             },
             actions = {
-                if (isLoggedIn && searchQuery.isEmpty() && backStack.last() == Routes.Home)
-                    IconButton(
-                        onClick = {
-                            homeViewModel.onSearchActiveChange(true)
-                        }) {
+                if (searchQuery.isEmpty() && backStack.last() == Routes.Home) {
+                    IconButton(onClick = {
+                        homeViewModel.onSearchActiveChange(true)
+                    }) {
                         Icon(
                             painterResource(R.drawable.ic_search),
-                            contentDescription = "Search doc"
+                            contentDescription = "Search doc",
                         )
                     }
-            }
+                }
+            },
         )
     }
 }

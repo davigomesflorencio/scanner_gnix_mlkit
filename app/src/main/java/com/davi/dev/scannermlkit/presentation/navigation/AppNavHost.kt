@@ -19,7 +19,6 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -77,44 +76,37 @@ fun AppNavHost(
     watermarkPdfViewModel: WatermarkPdfViewModel = viewModel(),
     homeViewModel: HomeViewModel = viewModel(),
     authViewModel: AuthViewModel = viewModel(),
-    accountViewModel: AccountViewModel = viewModel()
+    accountViewModel: AccountViewModel = viewModel(),
 ) {
     val backStack = rememberNavBackStack(Routes.Splash)
     val activity = LocalActivity.current
     val authState by authViewModel.authState.collectAsState()
 
-    // Observe global auth state to redirect to welcome if logged out
-    LaunchedEffect(authState) {
-        if (authState is AuthState.Idle && backStack.last() !in listOf(Routes.Splash, Routes.Welcome)) {
-            while (backStack.isNotEmpty()) {
-                backStack.removeLastOrNull()
-            }
-            backStack.add(Routes.Welcome)
-        }
-    }
-
-    val options = GmsDocumentScannerOptions.Builder()
-        .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
-        .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_PDF)
-        .build()
+    val options =
+        GmsDocumentScannerOptions
+            .Builder()
+            .setScannerMode(GmsDocumentScannerOptions.SCANNER_MODE_FULL)
+            .setResultFormats(GmsDocumentScannerOptions.RESULT_FORMAT_PDF)
+            .build()
     val documentScanner = GmsDocumentScanning.getClient(options)
 
-    val scannerActivityResultLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.StartIntentSenderForResult(),
-        onResult = {
-            scannerDocumentViewModel.handleScanResult(it.resultCode, it.data)
-        }
-    )
+    val scannerActivityResultLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.StartIntentSenderForResult(),
+            onResult = {
+                scannerDocumentViewModel.handleScanResult(it.resultCode, it.data)
+            },
+        )
 
     Scaffold(
         modifier = Modifier.fillMaxSize(),
         topBar = {
-            if (backStack.last() !in listOf(Routes.Splash, Routes.Welcome))
+            if (backStack.last() !in listOf(Routes.Splash, Routes.Welcome)) {
                 AppBar(
                     backStack = backStack,
                     homeViewModel = homeViewModel,
-                    authViewModel = authViewModel
                 )
+            }
         },
         bottomBar = {
             if (backStack.last() in listOf(Routes.Home, Routes.ScanDocument, Routes.Account)) {
@@ -129,16 +121,17 @@ fun AppNavHost(
                         scannerDocumentViewModel.startScan(
                             scanner = documentScanner,
                             activity = activity!!,
-                            scannerLauncher = scannerActivityResultLauncher
+                            scannerLauncher = scannerActivityResultLauncher,
                         )
                     },
-                    modifier = Modifier
-                        .padding(bottom = 8.dp)
-                        .clip(RoundedPolygon(MaterialShapes.Arch).toShape(0))
+                    modifier =
+                        Modifier
+                            .padding(bottom = 8.dp)
+                            .clip(RoundedPolygon(MaterialShapes.Arch).toShape(0)),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_scan_pdf),
-                        contentDescription = "Scanner PDF"
+                        contentDescription = "Scanner PDF",
                     )
                 }
             } else if (backStack.lastOrNull() is Routes.Home) {
@@ -147,21 +140,23 @@ fun AppNavHost(
                         scannerDocumentViewModel.setUri(null)
                         backStack.add(Routes.SelectViewDocument)
                     },
-                    modifier = Modifier
-                        .padding(bottom = 8.dp)
+                    modifier =
+                        Modifier
+                            .padding(bottom = 8.dp),
                 ) {
                     Icon(
                         painter = painterResource(R.drawable.ic_file_search),
-                        contentDescription = "File Scan PDF"
+                        contentDescription = "File Scan PDF",
                     )
                 }
             }
-        }
+        },
     ) { contentPadding ->
         Column(
-            modifier = Modifier
-                .padding(contentPadding)
-                .fillMaxSize()
+            modifier =
+                Modifier
+                    .padding(contentPadding)
+                    .fillMaxSize(),
         ) {
             NavDisplay(
                 backStack = backStack,
@@ -171,10 +166,10 @@ fun AppNavHost(
 
                     if (isForward) {
                         slideInHorizontally { it } + fadeIn() togetherWith
-                                slideOutHorizontally { -it } + fadeOut()
+                            slideOutHorizontally { -it } + fadeOut()
                     } else {
                         slideInHorizontally { -it } + fadeIn() togetherWith
-                                slideOutHorizontally { it } + fadeOut()
+                            slideOutHorizontally { it } + fadeOut()
                     }
                 },
                 popTransitionSpec = {
@@ -182,127 +177,157 @@ fun AppNavHost(
 
                     if (isPop) {
                         slideInHorizontally { -it } + fadeIn() togetherWith
-                                slideOutHorizontally { it } + fadeOut()
+                            slideOutHorizontally { it } + fadeOut()
                     } else {
                         slideInHorizontally { it } + fadeIn() togetherWith
-                                slideOutHorizontally { -it } + fadeOut()
+                            slideOutHorizontally { -it } + fadeOut()
                     }
                 },
                 entryProvider = { key ->
                     when (key) {
-                        is Routes.Splash -> NavEntry(key) {
-                            SplashScreen(
-                                backStack = backStack,
-                                authViewModel = authViewModel
-                            )
+                        is Routes.Splash -> {
+                            NavEntry(key) {
+                                SplashScreen(backStack = backStack)
+                            }
                         }
 
-                        is Routes.Welcome -> NavEntry(key) {
-                            WelcomeScreen(
-                                onNavigateToHome = {
-                                    backStack.removeLastOrNull()
-                                    backStack.add(Routes.Home)
-                                },
-                                onNavigateToSignIn = {
-                                    backStack.add(Routes.SignIn)
-                                },
-                                onNavigateToSignUp = {
-                                    backStack.removeLastOrNull()
-                                    backStack.add(Routes.SignUp)
-                                },
-                                authViewModel = authViewModel
-                            )
+                        is Routes.Welcome -> {
+                            NavEntry(key) {
+                                WelcomeScreen(
+                                    onNavigateToHome = {
+                                        backStack.removeLastOrNull()
+                                    },
+                                    onNavigateToSignIn = {
+                                        backStack.add(Routes.SignIn)
+                                    },
+                                    onNavigateToSignUp = {
+                                        backStack.removeLastOrNull()
+                                        backStack.add(Routes.SignUp)
+                                    },
+                                    authViewModel = authViewModel,
+                                )
+                            }
                         }
 
-                        is Routes.SignIn -> NavEntry(key) {
-                            SignInScreen(
-                                onNavigateToHome = {
-                                    backStack.clear()
-                                    backStack.add(Routes.Home)
-
-                                },
-                                authViewModel = authViewModel
-                            )
+                        is Routes.SignIn -> {
+                            NavEntry(key) {
+                                SignInScreen(
+                                    onNavigateToHome = {
+                                        backStack.clear()
+                                        backStack.add(Routes.Home)
+                                    },
+                                    authViewModel = authViewModel,
+                                )
+                            }
                         }
 
-                        is Routes.SignUp -> NavEntry(key) {
-                            SignUpScreen(
-                                onNavigateToSignIn = {
-                                    backStack.removeLastOrNull()
-                                    backStack.add(Routes.SignIn)
-                                },
-                                onNavigateToHome = {
-                                    backStack.clear()
-                                    backStack.add(Routes.Home)
-                                },
-                                authViewModel = authViewModel
-                            )
+                        is Routes.SignUp -> {
+                            NavEntry(key) {
+                                SignUpScreen(
+                                    onNavigateToSignIn = {
+                                        backStack.removeLastOrNull()
+                                        backStack.add(Routes.SignIn)
+                                    },
+                                    onNavigateToHome = {
+                                        backStack.clear()
+                                        backStack.add(Routes.Home)
+                                    },
+                                    authViewModel = authViewModel,
+                                )
+                            }
                         }
 
-                        is Routes.Home -> NavEntry(key) {
-                            Home(backStack, homeViewModel, scannerDocumentViewModel)
+                        is Routes.Home -> {
+                            NavEntry(key) {
+                                Home(backStack, homeViewModel, scannerDocumentViewModel)
+                            }
                         }
 
-                        is Routes.ScanDocument -> NavEntry(key) {
-                            ScannerDocument(viewModel = scannerDocumentViewModel)
+                        is Routes.ScanDocument -> {
+                            NavEntry(key) {
+                                ScannerDocument(viewModel = scannerDocumentViewModel)
+                            }
                         }
 
-                        is Routes.ScanQrCode -> NavEntry(key) {
-                            ScannerQrCode(viewModel = scannerQrCodeViewModel)
+                        is Routes.ScanQrCode -> {
+                            NavEntry(key) {
+                                ScannerQrCode(viewModel = scannerQrCodeViewModel)
+                            }
                         }
 
-                        is Routes.SelectViewDocument -> NavEntry(key) {
-                            SelectDocumentViewer(backStack, scannerDocumentViewModel)
+                        is Routes.SelectViewDocument -> {
+                            NavEntry(key) {
+                                SelectDocumentViewer(backStack, scannerDocumentViewModel)
+                            }
                         }
 
-                        is Routes.ViewDocument -> NavEntry(key) {
-                            ViewDocumentPdf(key.filePath)
+                        is Routes.ViewDocument -> {
+                            NavEntry(key) {
+                                ViewDocumentPdf(key.filePath)
+                            }
                         }
 
-                        is Routes.MergePdf -> NavEntry(key) {
-                            MergePdfScreen(mergeDocumentViewModel)
+                        is Routes.MergePdf -> {
+                            NavEntry(key) {
+                                MergePdfScreen(mergeDocumentViewModel)
+                            }
                         }
 
-                        is Routes.SplitPdf -> NavEntry(key) {
-                            SplitPdfScreen(splitPdfViewModel)
+                        is Routes.SplitPdf -> {
+                            NavEntry(key) {
+                                SplitPdfScreen(splitPdfViewModel)
+                            }
                         }
 
-                        is Routes.ProtectPdf -> NavEntry(key) {
-                            ProtectPdfScreen(protectPdfViewModel)
+                        is Routes.ProtectPdf -> {
+                            NavEntry(key) {
+                                ProtectPdfScreen(protectPdfViewModel)
+                            }
                         }
 
-                        is Routes.CompressPdf -> NavEntry(key) {
-                            CompressPdfScreen(compressPdfViewModel = compressPdfViewModel)
+                        is Routes.CompressPdf -> {
+                            NavEntry(key) {
+                                CompressPdfScreen(compressPdfViewModel = compressPdfViewModel)
+                            }
                         }
 
-                        is Routes.WatermarkPdf -> NavEntry(key) {
-                            WatermarkPdfScreen(watermarkPdfViewModel = watermarkPdfViewModel)
+                        is Routes.WatermarkPdf -> {
+                            NavEntry(key) {
+                                WatermarkPdfScreen(watermarkPdfViewModel = watermarkPdfViewModel)
+                            }
                         }
 
-                        is Routes.AllTools -> NavEntry(key) {
-                            AllToolsScreen(backStack)
+                        is Routes.AllTools -> {
+                            NavEntry(key) {
+                                AllToolsScreen(backStack)
+                            }
                         }
 
-                        is Routes.Account -> NavEntry(key) {
-                            AccountScreen(
-                                backStack = backStack,
-                                viewModel = accountViewModel,
-                                onSignOut = {
-                                    authViewModel.signOut()
-                                }
-                            )
+                        is Routes.Account -> {
+                            NavEntry(key) {
+                                AccountScreen(
+                                    backStack = backStack,
+                                    viewModel = accountViewModel,
+                                    isLoggedIn = authState is AuthState.Success,
+                                    onSignIn = { backStack.add(Routes.Welcome) },
+                                    onSignOut = {
+                                        authViewModel.signOut()
+                                    },
+                                )
+                            }
                         }
 
-                        is Routes.PrivacyPolicyTerms -> NavEntry(key) {
-                            PrivacyPolicyTermsScreen()
+                        is Routes.PrivacyPolicyTerms -> {
+                            NavEntry(key) {
+                                PrivacyPolicyTermsScreen()
+                            }
                         }
-
 
                         else -> {
                             error("Unknown route: $key")
                         }
                     }
-                }
+                },
             )
         }
     }

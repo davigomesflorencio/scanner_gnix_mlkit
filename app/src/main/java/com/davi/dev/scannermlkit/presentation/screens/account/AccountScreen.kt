@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.Brightness4
 import androidx.compose.material.icons.filled.Brightness7
@@ -50,20 +51,23 @@ import com.davi.dev.scannermlkit.presentation.screens.viewModel.ThemeMode
 fun AccountScreen(
     viewModel: AccountViewModel,
     backStack: NavBackStack<NavKey>,
-    onSignOut: () -> Unit
+    isLoggedIn: Boolean,
+    onSignIn: () -> Unit,
+    onSignOut: () -> Unit,
 ) {
     LazyColumn(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {
             Text(
                 text = "Account & Settings",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 16.dp)
+                modifier = Modifier.padding(bottom = 16.dp),
             )
         }
 
@@ -71,26 +75,27 @@ fun AccountScreen(
         item {
             SectionTitle(title = "Theme")
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
+                modifier =
+                    Modifier
+                        .fillMaxWidth(),
             ) {
                 ThemeOption(
                     title = "Light",
                     icon = Icons.Default.Brightness7,
                     selected = viewModel.themeMode == ThemeMode.LIGHT,
-                    onClick = { viewModel.setTheme(ThemeMode.LIGHT) }
+                    onClick = { viewModel.setTheme(ThemeMode.LIGHT) },
                 )
                 ThemeOption(
                     title = "Dark",
                     icon = Icons.Default.Brightness4,
                     selected = viewModel.themeMode == ThemeMode.DARK,
-                    onClick = { viewModel.setTheme(ThemeMode.DARK) }
+                    onClick = { viewModel.setTheme(ThemeMode.DARK) },
                 )
                 ThemeOption(
                     title = "System Default",
                     icon = Icons.Default.BrightnessAuto,
                     selected = viewModel.themeMode == ThemeMode.SYSTEM,
-                    onClick = { viewModel.setTheme(ThemeMode.SYSTEM) }
+                    onClick = { viewModel.setTheme(ThemeMode.SYSTEM) },
                 )
             }
         }
@@ -101,29 +106,31 @@ fun AccountScreen(
         item {
             SectionTitle(title = "Primary Color")
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
+                modifier =
+                    Modifier
+                        .fillMaxWidth(),
             ) {
                 LazyRow(
-                    modifier = Modifier
-                        .padding(vertical = 16.dp, horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(15.dp)
+                    modifier =
+                        Modifier
+                            .padding(vertical = 16.dp, horizontal = 16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(15.dp),
                 ) {
                     viewModel.colorOptions.forEach { colorOption ->
                         item {
                             Column(
                                 verticalArrangement = Arrangement.Center,
-                                horizontalAlignment = Alignment.CenterHorizontally
+                                horizontalAlignment = Alignment.CenterHorizontally,
                             ) {
                                 ColorCircle(
                                     color = colorOption.color,
                                     selected = viewModel.selectedColor == colorOption,
-                                    onClick = { viewModel.setColor(colorOption) }
+                                    onClick = { viewModel.setColor(colorOption) },
                                 )
                                 Text(
                                     colorOption.name,
                                     textAlign = TextAlign.Center,
-                                    style = MaterialTheme.typography.bodyMedium
+                                    style = MaterialTheme.typography.bodyMedium,
                                 )
                             }
                         }
@@ -138,49 +145,70 @@ fun AccountScreen(
         item {
             SectionTitle(title = "App Info")
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
+                modifier =
+                    Modifier
+                        .fillMaxWidth(),
             ) {
                 ListItem(
                     headlineContent = { Text("Version") },
                     supportingContent = { Text(viewModel.appVersion) },
-                    leadingContent = { Icon(Icons.Default.Info, contentDescription = null) }
+                    leadingContent = { Icon(Icons.Default.Info, contentDescription = null) },
                 )
                 ListItem(
                     headlineContent = { Text("Support") },
                     supportingContent = { Text(viewModel.supportEmail) },
                     leadingContent = { Icon(Icons.Default.Support, contentDescription = null) },
-                    modifier = Modifier.clickable { /* Handle support click */ }
+                    modifier = Modifier.clickable { /* Handle support click */ },
                 )
                 ListItem(
                     headlineContent = { Text("Privacy Policy & Terms of Use") },
                     leadingContent = { Icon(Icons.Default.Info, contentDescription = null) },
-                    modifier = Modifier.clickable { backStack.add(Routes.PrivacyPolicyTerms) }
+                    modifier = Modifier.clickable { backStack.add(Routes.PrivacyPolicyTerms) },
                 )
             }
         }
 
         item { HorizontalDivider() }
 
-        // Sign Out Section
+        // Sign In / Sign Out Section (login is optional)
         item {
-            ListItem(
-                headlineContent = {
-                    Text(
-                        "Sign Out",
-                        color = MaterialTheme.colorScheme.error,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                },
-                leadingContent = {
-                    Icon(
-                        Icons.AutoMirrored.Filled.Logout,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error
-                    )
-                },
-                modifier = Modifier.clickable { onSignOut() }
-            )
+            if (isLoggedIn) {
+                ListItem(
+                    headlineContent = {
+                        Text(
+                            "Sign Out",
+                            color = MaterialTheme.colorScheme.error,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    },
+                    leadingContent = {
+                        Icon(
+                            Icons.AutoMirrored.Filled.Logout,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.error,
+                        )
+                    },
+                    modifier = Modifier.clickable { onSignOut() },
+                )
+            } else {
+                ListItem(
+                    headlineContent = {
+                        Text(
+                            "Sign In",
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    },
+                    leadingContent = {
+                        Icon(
+                            Icons.AutoMirrored.Filled.Login,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                    },
+                    modifier = Modifier.clickable { onSignIn() },
+                )
+            }
         }
     }
 }
@@ -192,7 +220,7 @@ fun SectionTitle(title: String) {
         style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.primary,
         fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(vertical = 8.dp)
+        modifier = Modifier.padding(vertical = 8.dp),
     )
 }
 
@@ -201,20 +229,20 @@ fun ThemeOption(
     title: String,
     icon: ImageVector,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     ListItem(
         headlineContent = {
             Text(
                 title,
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
         },
         leadingContent = { Icon(icon, contentDescription = null) },
         trailingContent = {
             RadioButton(selected = selected, onClick = null)
         },
-        modifier = Modifier.clickable { onClick() }
+        modifier = Modifier.clickable { onClick() },
     )
 }
 
@@ -223,31 +251,32 @@ fun ThemeOption(
 fun ColorCircle(
     color: Color,
     selected: Boolean,
-    onClick: () -> Unit
+    onClick: () -> Unit,
 ) {
     Box(
-        modifier = Modifier
-            .size(68.dp)
-            .clip(
-                if (selected) {
-                    RoundedPolygon(MaterialShapes.Sunny).toShape(0)
-                } else {
-                    CircleShape
-                }
-            )
-            .background(color)
-            .clickable { onClick() }
-            .padding(4.dp),
-        contentAlignment = Alignment.Center
+        modifier =
+            Modifier
+                .size(68.dp)
+                .clip(
+                    if (selected) {
+                        RoundedPolygon(MaterialShapes.Sunny).toShape(0)
+                    } else {
+                        CircleShape
+                    },
+                ).background(color)
+                .clickable { onClick() }
+                .padding(4.dp),
+        contentAlignment = Alignment.Center,
     ) {
         if (selected) {
             Icon(
                 Icons.Default.Check,
                 contentDescription = "Check",
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(Color.White.copy(alpha = 0.5f))
+                modifier =
+                    Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(Color.White.copy(alpha = 0.5f)),
             )
         }
     }
