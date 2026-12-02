@@ -1,8 +1,5 @@
 package com.davi.dev.scannermlkit.presentation.screens.history
 
-import android.content.ClipData
-import android.content.Context
-import android.content.Intent
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,19 +18,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.content.FileProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -42,20 +34,35 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.date.DateUtil.formatDate
+import com.davi.dev.scannermlkit.presentation.components.PdfOptionsButton
+import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.navigation.Routes
 import com.davi.dev.scannermlkit.presentation.screens.home.ImagePdfPreview
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.HistoryViewModel
+import com.davi.dev.scannermlkit.presentation.screens.viewModel.HomeViewModel
 import java.io.File
 
 @Composable
 fun HistoryScreen(
     backStack: NavBackStack<NavKey>,
+    homeViewModel: HomeViewModel,
     viewModel: HistoryViewModel = viewModel(),
 ) {
     val documents = viewModel.documents.collectAsLazyPagingItems()
 
+    val feedback = LocalFeedback.current
+
     // New files may have been created since the last visit.
     LaunchedEffect(Unit) { documents.refresh() }
+
+    // Rename and delete report through the Home view model; a success changes the listed files.
+    LaunchedEffect(Unit) {
+        homeViewModel.saveStatus.collect { message ->
+            feedback.show(message.text, message.type)
+            if (message.type == MessageType.Success) documents.refresh()
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         if (documents.loadState.refresh is LoadState.NotLoading && documents.itemCount == 0) {
@@ -72,7 +79,7 @@ fun HistoryScreen(
                     key = documents.itemKey { it.path },
                 ) { index ->
                     documents[index]?.let { file ->
-                        HistoryItem(file) { backStack.add(Routes.ViewDocument(file.path)) }
+                        HistoryItem(file, homeViewModel) { backStack.add(Routes.ViewDocument(file.path)) }
                     }
                 }
                 if (documents.loadState.append is LoadState.Loading) {
@@ -91,10 +98,9 @@ fun HistoryScreen(
 @Composable
 private fun HistoryItem(
     file: File,
+    homeViewModel: HomeViewModel,
     onClick: () -> Unit,
 ) {
-    val context = LocalContext.current
-    val chooserTitle = stringResource(R.string.export_pdf)
     Card(
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
         shape = RoundedCornerShape(30.dp),
@@ -114,30 +120,9 @@ private fun HistoryItem(
                     color = MaterialTheme.colorScheme.primary,
                 )
             }
-            IconButton(onClick = { sharePdf(context, file, chooserTitle) }) {
-                Icon(
-                    painterResource(R.drawable.ic_share),
-                    contentDescription = stringResource(R.string.share_doc),
-                )
-            }
+            PdfOptionsButton(file, homeViewModel, showTools = false)
         }
     }
-}
-
-private fun sharePdf(
-    context: Context,
-    file: File,
-    chooserTitle: String,
-) {
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.provider", file)
-    val intent =
-        Intent(Intent.ACTION_SEND).apply {
-            putExtra(Intent.EXTRA_STREAM, uri)
-            type = "application/pdf"
-            clipData = ClipData.newUri(context.contentResolver, file.name, uri)
-            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        }
-    context.startActivity(Intent.createChooser(intent, chooserTitle))
 }
 
 // Output names are set by each operation; a renamed file falls back to the generic label.
