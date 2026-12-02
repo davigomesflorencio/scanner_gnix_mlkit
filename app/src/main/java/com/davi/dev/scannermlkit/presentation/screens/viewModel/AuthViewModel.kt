@@ -12,24 +12,17 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.BuildConfig
 import com.davi.dev.scannermlkit.R
-import com.davi.dev.scannermlkit.supabase
+import com.davi.dev.scannermlkit.data.repository.SupabaseAuthRepository
+import com.davi.dev.scannermlkit.domain.repository.AuthRepository
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenParsingException
-import io.github.jan.supabase.auth.auth
 import io.github.jan.supabase.auth.exception.AuthRestException
-import io.github.jan.supabase.auth.providers.Google
-import io.github.jan.supabase.auth.providers.builtin.Email
-import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.exceptions.RestException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
 import java.security.MessageDigest
 import java.util.UUID
 
@@ -47,8 +40,9 @@ sealed class AuthState {
     ) : AuthState()
 }
 
-class AuthViewModel(
+class AuthViewModel @JvmOverloads constructor(
     application: Application,
+    private val auth: AuthRepository = SupabaseAuthRepository(),
 ) : AndroidViewModel(application) {
     private val _authState = MutableStateFlow<AuthState>(AuthState.Idle)
     val authState: StateFlow<AuthState> = _authState.asStateFlow()
@@ -57,19 +51,12 @@ class AuthViewModel(
         checkSession()
     }
 
-    // Google sign-in stores the profile photo in the user metadata.
-    fun currentAvatarUrl(): String? = supabase.auth
-        .currentUserOrNull()
-        ?.userMetadata
-        ?.let { it["avatar_url"] ?: it["picture"] }
-        ?.jsonPrimitive
-        ?.contentOrNull
+    fun currentAvatarUrl(): String? = auth.avatarUrl()
 
     fun checkSession() {
         viewModelScope.launch {
             try {
-                val session = supabase.auth.currentSessionOrNull()
-                if (session != null) {
+                if (auth.hasSession()) {
                     _authState.value = AuthState.Success
                 }
             } catch (e: Exception) {
@@ -81,7 +68,7 @@ class AuthViewModel(
     fun signOut() {
         viewModelScope.launch {
             try {
-                supabase.auth.signOut()
+                auth.signOut()
                 _authState.value = AuthState.Idle
             } catch (e: Exception) {
                 Log.e("AuthViewModel", "Error signing out", e)
@@ -96,10 +83,7 @@ class AuthViewModel(
         viewModelScope.launch {
             _authState.value = AuthState.Loading
             try {
-                supabase.auth.signInWith(Email) {
-                    this.email = email.trim()
-                    this.password = password
-                }
+                auth.signInWithEmail(email, password)
                 _authState.value = AuthState.Success
             } catch (e: AuthRestException) {
                 Log.e("AuthViewModel", "AuthRestException during sign in: ${e.error} - ${e.description}", e)
@@ -128,14 +112,7 @@ class AuthViewModel(
         viewModelScope.launch {
             _authState.value = AuthState.Loading
             try {
-                supabase.auth.signUpWith(Email) {
-                    this.email = email.trim()
-                    this.password = password
-                    data =
-                        buildJsonObject {
-                            put("full_name", name)
-                        }
-                }
+                auth.signUp(name, email, password)
                 _authState.value = AuthState.AccountCreateSuccess
             } catch (e: AuthRestException) {
                 Log.e("AuthViewModel", "AuthRestException during sign up: ${e.error} - ${e.description}", e)
@@ -193,11 +170,7 @@ class AuthViewModel(
                     GoogleIdTokenCredential
                         .createFrom(result.credential.data)
                 val googleIdToken = googleIdTokenCredential.idToken
-                supabase.auth.signInWith(IDToken) {
-                    idToken = googleIdToken
-                    provider = Google
-                    nonce = rawNonce
-                }
+                auth.signInWithGoogleToken(googleIdToken, rawNonce)
 
                 _authState.value = AuthState.Success
             } catch (e: NoCredentialException) {
