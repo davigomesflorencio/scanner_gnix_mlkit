@@ -74,12 +74,6 @@ fun PDFItem(
     var showRenameDialog by remember { mutableStateOf(false) }
     var newFileName by remember { mutableStateOf(file.nameWithoutExtension) }
 
-    LaunchedEffect(Unit) {
-        homeViewModel.saveStatus.collect { message ->
-            feedback.show(message.text, message.type)
-        }
-    }
-
     Card(
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
         shape = RoundedCornerShape(30.dp),

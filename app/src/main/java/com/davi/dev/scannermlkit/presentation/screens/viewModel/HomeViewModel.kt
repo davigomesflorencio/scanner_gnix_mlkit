@@ -105,13 +105,14 @@ class HomeViewModel(
 
     fun deleteFile(file: File) {
         viewModelScope.launch(Dispatchers.IO) {
-            if (file.exists()) {
-                val deleted = file.delete()
-                if (deleted) {
-                    withContext(Dispatchers.Main) {
-                        _files.value = _files.value.filter { it.absolutePath != file.absolutePath }
-                    }
+            val app = getApplication<Application>()
+            if (file.exists() && file.delete()) {
+                withContext(Dispatchers.Main) {
+                    _files.value = _files.value.filter { it.absolutePath != file.absolutePath }
                 }
+                _saveStatus.emit(UiMessage(app.getString(R.string.file_deleted), MessageType.Success))
+            } else {
+                _saveStatus.emit(UiMessage(app.getString(R.string.delete_failed), MessageType.Error))
             }
         }
     }
@@ -121,22 +122,27 @@ class HomeViewModel(
         newName: String,
     ) {
         viewModelScope.launch(Dispatchers.IO) {
-            if (oldFile.exists()) {
-                val newFileExtension = if (newName.endsWith(".pdf", ignoreCase = true)) "" else ".pdf"
-                val newFile = File(oldFile.parent, newName + newFileExtension)
-                if (oldFile.renameTo(newFile)) {
-                    withContext(Dispatchers.Main) {
-                        _files.value =
-                            _files.value.map { currentFile ->
-                                if (currentFile.absolutePath == oldFile.absolutePath) newFile else currentFile
-                            }
-                    }
-                } else {
-                    // Log an error if rename fails
-                    // In a real app, you might want to show a Toast or update a UI state here
-                    println("Failed to rename file: ${oldFile.name} to $newName")
+            val app = getApplication<Application>()
+            val name = newName.trim().let { if (it.endsWith(".pdf", ignoreCase = true)) it else "$it.pdf" }
+            val newFile = File(oldFile.parentFile, name)
+            val error =
+                when {
+                    name.any { it in INVALID_NAME_CHARS } -> app.getString(R.string.rename_invalid_name)
+                    newFile.exists() && newFile.absolutePath != oldFile.absolutePath -> app.getString(R.string.rename_exists, name)
+                    !oldFile.renameTo(newFile) -> app.getString(R.string.rename_failed)
+                    else -> null
                 }
+            if (error != null) {
+                _saveStatus.emit(UiMessage(error, MessageType.Error))
+                return@launch
             }
+            withContext(Dispatchers.Main) {
+                _files.value =
+                    _files.value.map { currentFile ->
+                        if (currentFile.absolutePath == oldFile.absolutePath) newFile else currentFile
+                    }
+            }
+            _saveStatus.emit(UiMessage(app.getString(R.string.renamed_to, name), MessageType.Success))
         }
     }
 
@@ -245,3 +251,5 @@ class HomeViewModel(
         _isSearchActive.value = active
     }
 }
+
+private const val INVALID_NAME_CHARS = "/\\:*?\"<>|"

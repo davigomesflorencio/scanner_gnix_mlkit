@@ -202,4 +202,10 @@
     <string name="op_watermark">Watermark</string>
     <string name="op_sign">Sign</string>
     <string name="op_pdf">PDF</string>
+    <string name="file_deleted">File deleted</string>
+    <string name="delete_failed">Could not delete the file.</string>
+    <string name="renamed_to">Renamed to %1$s</string>
+    <string name="rename_invalid_name">The name contains invalid characters.</string>
+    <string name="rename_exists">A file named %1$s already exists.</string>
+    <string name="rename_failed">Could not rename the file.</string>
 </resources>
