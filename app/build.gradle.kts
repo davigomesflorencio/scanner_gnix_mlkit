@@ -1,11 +1,13 @@
 import com.android.build.gradle.internal.cxx.configure.gradleLocalProperties
 import java.io.FileInputStream
 import java.util.Properties
+import org.gradle.testing.jacoco.plugins.JacocoTaskExtension
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.jetbrains.kotlin.serialization)
+    jacoco
 }
 
 val keystoreProperties = Properties()
@@ -84,7 +86,6 @@ android {
             buildConfigField("String", "googleClientId", "\"$googleClientId\"")
         }
         debug {
-            enableUnitTestCoverage = true
             signingConfig = signingConfigs.getByName("debug")
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -103,6 +104,8 @@ android {
     testOptions {
         // PdfManager logs through android.util.Log, which does not exist on the JVM
         unitTests.isReturnDefaultValues = true
+        // view models read string resources
+        unitTests.isIncludeAndroidResources = true
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -188,10 +191,37 @@ dependencies {
     implementation(libs.androidx.compose.ui.text.google.fonts)
 
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.core)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+// Robolectric loads the app classes in its own class loader; without these options JaCoCo skips them and reports 0%
+tasks.withType<Test>().configureEach {
+    extensions.configure<JacocoTaskExtension> {
+        isIncludeNoLocationClasses = true
+        excludes = listOf("jdk.internal.*")
+    }
+}
+
+// ./gradlew :app:jacocoTestReport -> app/build/reports/jacoco/jacocoTestReport/html/index.html
+tasks.register<JacocoReport>("jacocoTestReport") {
+    dependsOn("testDebugUnitTest")
+    reports {
+        xml.required = true
+        html.required = true
+    }
+    classDirectories.setFrom(
+        fileTree(layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")) {
+            // generated code that has no logic worth measuring
+            exclude("**/R.class", "**/R$*.class", "**/BuildConfig.*", "**/ComposableSingletons*", "**/*\$\$*")
+        },
+    )
+    sourceDirectories.setFrom("src/main/java")
+    executionData.setFrom(layout.buildDirectory.file("jacoco/testDebugUnitTest.exec"))
 }
