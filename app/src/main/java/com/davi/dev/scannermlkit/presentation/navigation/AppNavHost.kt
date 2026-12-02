@@ -30,6 +30,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavEntry
@@ -47,6 +48,7 @@ import com.davi.dev.scannermlkit.presentation.screens.allTools.AllToolsScreen
 import com.davi.dev.scannermlkit.presentation.screens.compressPdf.CompressPdfScreen
 import com.davi.dev.scannermlkit.presentation.screens.history.HistoryScreen
 import com.davi.dev.scannermlkit.presentation.screens.home.Home
+import com.davi.dev.scannermlkit.presentation.screens.home.PdfAction
 import com.davi.dev.scannermlkit.presentation.screens.legal.PrivacyPolicyTermsScreen
 import com.davi.dev.scannermlkit.presentation.screens.mergePdf.MergePdfScreen
 import com.davi.dev.scannermlkit.presentation.screens.protectPdf.ProtectPdfScreen
@@ -269,7 +271,30 @@ fun AppNavHost(
 
                             is Routes.Home -> {
                                 NavEntry(key) {
-                                    Home(backStack, homeViewModel, scannerDocumentViewModel)
+                                    Home(backStack, homeViewModel, scannerDocumentViewModel) { action, file ->
+                                        val uri = file.toUri()
+                                        when (action) {
+                                            PdfAction.Split -> {
+                                                splitPdfViewModel.selectPdf(uri)
+                                                backStack.add(Routes.SplitPdf)
+                                            }
+
+                                            PdfAction.Merge -> {
+                                                mergeDocumentViewModel.addFileUri(uri)
+                                                backStack.add(Routes.MergePdf)
+                                            }
+
+                                            PdfAction.Protect -> {
+                                                protectPdfViewModel.selectPdf(uri)
+                                                backStack.add(Routes.ProtectPdf)
+                                            }
+
+                                            PdfAction.Compress -> {
+                                                compressPdfViewModel.selectPdf(uri)
+                                                backStack.add(Routes.CompressPdf)
+                                            }
+                                        }
+                                    }
                                 }
                             }
 

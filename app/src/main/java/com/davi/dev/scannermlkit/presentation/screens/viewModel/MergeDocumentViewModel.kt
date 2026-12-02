@@ -27,7 +27,7 @@ class MergeDocumentViewModel(
     val mergeStatus: SharedFlow<UiMessage> = _mergeStatus
 
     fun addFileUri(uri: Uri) {
-        _pdfFilesUri.value += uri
+        if (uri !in _pdfFilesUri.value) _pdfFilesUri.value += uri
     }
 
     fun removeFileUri(uri: Uri) {

@@ -34,6 +34,7 @@ import com.davi.dev.scannermlkit.presentation.screens.viewModel.HomeViewModel
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ScannerDocumentViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.File
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 @Composable
@@ -41,6 +42,7 @@ fun Home(
     backStack: NavBackStack<NavKey>,
     homeViewModel: HomeViewModel = viewModel(),
     scannerDocumentViewModel: ScannerDocumentViewModel = viewModel(),
+    onPdfAction: (PdfAction, File) -> Unit = { _, _ -> },
 ) {
     val context = LocalContext.current
     val pdfFiles by homeViewModel.filteredFiles.collectAsState()
@@ -143,6 +145,7 @@ fun Home(
                     homeViewModel = homeViewModel,
                     navBackStack = backStack,
                     file = file,
+                    onPdfAction = onPdfAction,
                 )
             }
         }

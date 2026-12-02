@@ -10,7 +10,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Print
@@ -60,6 +62,7 @@ fun PDFItem(
     homeViewModel: HomeViewModel,
     navBackStack: NavBackStack<NavKey>,
     file: File,
+    onPdfAction: (PdfAction, File) -> Unit = { _, _ -> },
 ) {
     val feedback = LocalFeedback.current
     val resources = LocalResources.current
@@ -69,7 +72,7 @@ fun PDFItem(
     val formattedDate = remember(file) { formatDate(file.lastModified()) }
 
     var showBottomSheet by remember { mutableStateOf(false) }
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var newFileName by remember { mutableStateOf(file.nameWithoutExtension) }
@@ -139,6 +142,7 @@ fun PDFItem(
                 modifier =
                 Modifier
                     .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
                     .padding(bottom = 24.dp, start = 8.dp, end = 8.dp),
             ) {
                 Card(
@@ -212,25 +216,41 @@ fun PDFItem(
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.split_pdf)) },
                     leadingContent = { Icon(painterResource(R.drawable.ic_split), contentDescription = null) },
-                    modifier = Modifier.clickable { showBottomSheet = false },
+                    modifier =
+                    Modifier.clickable {
+                        showBottomSheet = false
+                        onPdfAction(PdfAction.Split, file)
+                    },
                 )
 
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.merge_pdf)) },
                     leadingContent = { Icon(painterResource(R.drawable.ic_combine), contentDescription = null) },
-                    modifier = Modifier.clickable { showBottomSheet = false },
+                    modifier =
+                    Modifier.clickable {
+                        showBottomSheet = false
+                        onPdfAction(PdfAction.Merge, file)
+                    },
                 )
 
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.protect_pdf)) },
                     leadingContent = { Icon(painterResource(R.drawable.ic_protected), contentDescription = null) },
-                    modifier = Modifier.clickable { showBottomSheet = false },
+                    modifier =
+                    Modifier.clickable {
+                        showBottomSheet = false
+                        onPdfAction(PdfAction.Protect, file)
+                    },
                 )
 
                 ListItem(
                     headlineContent = { Text(stringResource(R.string.compress_pdf)) },
                     leadingContent = { Icon(painterResource(R.drawable.ic_wand), contentDescription = null) },
-                    modifier = Modifier.clickable { showBottomSheet = false },
+                    modifier =
+                    Modifier.clickable {
+                        showBottomSheet = false
+                        onPdfAction(PdfAction.Compress, file)
+                    },
                 )
 
                 HorizontalDivider()
