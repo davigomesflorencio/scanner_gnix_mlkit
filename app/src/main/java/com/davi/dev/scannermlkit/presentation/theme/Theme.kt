@@ -3,6 +3,7 @@ package com.davi.dev.scannermlkit.presentation.theme
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.Shapes
@@ -13,6 +14,8 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ThemeMode
@@ -95,6 +98,28 @@ private val darkScheme =
         surfaceContainerHighest = surfaceContainerHighestDark,
     )
 
+// The base schemes are neutral; every accent-related role is derived from the user's color so text, containers and buttons share one hue.
+private fun ColorScheme.withAccent(accent: Color, dark: Boolean): ColorScheme {
+    val primary = if (dark) lerp(accent, Color.White, 0.35f) else accent
+    val container = lerp(accent, surface, if (dark) 0.7f else 0.85f)
+    val muted = lerp(primary, outline, 0.6f)
+    return copy(
+        primary = primary,
+        onPrimary = if (primary.luminance() > 0.5f) Color.Black else Color.White,
+        primaryContainer = container,
+        onPrimaryContainer = onSurface,
+        secondary = muted,
+        onSecondary = if (muted.luminance() > 0.5f) Color.Black else Color.White,
+        secondaryContainer = surfaceContainerHigh,
+        onSecondaryContainer = onSurface,
+        tertiary = muted,
+        onTertiary = if (muted.luminance() > 0.5f) Color.Black else Color.White,
+        tertiaryContainer = surfaceContainerHigh,
+        onTertiaryContainer = onSurface,
+        inversePrimary = lerp(accent, Color.White, 0.5f),
+    )
+}
+
 @Immutable
 data class ColorFamily(
     val color: Color,
@@ -135,7 +160,7 @@ fun ScannermlkitTheme(
         }
 
     if (selectedColor != null) {
-        colorScheme = colorScheme.copy(primary = selectedColor)
+        colorScheme = colorScheme.withAccent(selectedColor, darkTheme)
     }
 
     val shapes = Shapes(largeIncreased = RoundedCornerShape(36.0.dp))
