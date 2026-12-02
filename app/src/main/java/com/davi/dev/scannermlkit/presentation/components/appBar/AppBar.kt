@@ -110,11 +110,6 @@ fun AppBar(
                             contentDescription = null,
                             modifier = Modifier.size(32.dp),
                         )
-                        Text(
-                            "Scanner MLKIT",
-                            style = MaterialTheme.typography.titleLarge,
-                            modifier = Modifier.padding(start = 8.dp),
-                        )
                     }
                 } else {
                     Card(
