@@ -124,7 +124,7 @@ class HomeViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val app = getApplication<Application>()
             val name = newName.trim().let { if (it.endsWith(".pdf", ignoreCase = true)) it else "$it.pdf" }
-            val newFile = File(oldFile.parentFile, name)
+            val newFile = oldFile.resolveSibling(name)
             val error =
                 when {
                     name.any { it in INVALID_NAME_CHARS } -> app.getString(R.string.rename_invalid_name)
