@@ -21,6 +21,7 @@ import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
@@ -82,6 +83,7 @@ fun AppNavHost(
     val backStack = rememberNavBackStack(Routes.Splash)
     val activity = LocalActivity.current
     val authState by authViewModel.authState.collectAsState()
+    val avatarUrl = remember(authState) { authViewModel.currentAvatarUrl() }
 
     val options =
         GmsDocumentScannerOptions
@@ -106,6 +108,7 @@ fun AppNavHost(
                 AppBar(
                     backStack = backStack,
                     homeViewModel = homeViewModel,
+                    avatarUrl = avatarUrl,
                 )
             }
         },
