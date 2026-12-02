@@ -54,7 +54,6 @@ fun AllToolsScreen(backStack: NavBackStack<NavKey>) {
             .fillMaxSize()
             .padding(16.dp),
     ) {
-
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             contentPadding = PaddingValues(8.dp),
