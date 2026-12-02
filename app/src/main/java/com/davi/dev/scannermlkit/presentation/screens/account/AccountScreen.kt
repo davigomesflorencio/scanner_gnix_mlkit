@@ -57,9 +57,9 @@ fun AccountScreen(
 ) {
     LazyColumn(
         modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(16.dp),
+        Modifier
+            .fillMaxSize()
+            .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {
@@ -76,8 +76,8 @@ fun AccountScreen(
             SectionTitle(title = "Theme")
             Card(
                 modifier =
-                    Modifier
-                        .fillMaxWidth(),
+                Modifier
+                    .fillMaxWidth(),
             ) {
                 ThemeOption(
                     title = "Light",
@@ -107,13 +107,13 @@ fun AccountScreen(
             SectionTitle(title = "Primary Color")
             Card(
                 modifier =
-                    Modifier
-                        .fillMaxWidth(),
+                Modifier
+                    .fillMaxWidth(),
             ) {
                 LazyRow(
                     modifier =
-                        Modifier
-                            .padding(vertical = 16.dp, horizontal = 16.dp),
+                    Modifier
+                        .padding(vertical = 16.dp, horizontal = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(15.dp),
                 ) {
                     viewModel.colorOptions.forEach { colorOption ->
@@ -146,8 +146,8 @@ fun AccountScreen(
             SectionTitle(title = "App Info")
             Card(
                 modifier =
-                    Modifier
-                        .fillMaxWidth(),
+                Modifier
+                    .fillMaxWidth(),
             ) {
                 ListItem(
                     headlineContent = { Text("Version") },
@@ -255,17 +255,17 @@ fun ColorCircle(
 ) {
     Box(
         modifier =
-            Modifier
-                .size(68.dp)
-                .clip(
-                    if (selected) {
-                        RoundedPolygon(MaterialShapes.Sunny).toShape(0)
-                    } else {
-                        CircleShape
-                    },
-                ).background(color)
-                .clickable { onClick() }
-                .padding(4.dp),
+        Modifier
+            .size(68.dp)
+            .clip(
+                if (selected) {
+                    RoundedPolygon(MaterialShapes.Sunny).toShape(0)
+                } else {
+                    CircleShape
+                },
+            ).background(color)
+            .clickable { onClick() }
+            .padding(4.dp),
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
@@ -273,10 +273,10 @@ fun ColorCircle(
                 Icons.Default.Check,
                 contentDescription = "Check",
                 modifier =
-                    Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(Color.White.copy(alpha = 0.5f)),
+                Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.5f)),
             )
         }
     }

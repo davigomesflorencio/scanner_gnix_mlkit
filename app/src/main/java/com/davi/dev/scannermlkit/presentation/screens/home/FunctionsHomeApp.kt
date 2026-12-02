@@ -42,14 +42,15 @@ import kotlinx.coroutines.delay
 @Composable
 fun FunctionsHomeApp(
     backStack: NavBackStack<NavKey>,
-    scannerDocumentViewModel: ScannerDocumentViewModel
+    scannerDocumentViewModel: ScannerDocumentViewModel,
 ) {
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
-        it?.let { uri ->
-            scannerDocumentViewModel.setUri(uri)
-            backStack.add(Routes.SelectViewDocument)
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) {
+            it?.let { uri ->
+                scannerDocumentViewModel.setUri(uri)
+                backStack.add(Routes.SelectViewDocument)
+            }
         }
-    }
 
     val visibleItems = rememberSaveable { mutableStateOf(false) }
 
@@ -57,23 +58,24 @@ fun FunctionsHomeApp(
         delay(100) // Small delay to start the animation
         visibleItems.value = true
     }
-    if (!visibleItems.value)
+    if (!visibleItems.value) {
         CustomContainedLoadingIndicator()
-    else
+    } else {
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 90.dp),
-            modifier = Modifier.padding(vertical = 10.dp)
+            modifier = Modifier.padding(vertical = 10.dp),
         ) {
             itemsIndexed(UseCaseOptions.entries.toTypedArray()) { index, it ->
                 AnimatedVisibility(
                     visible = visibleItems.value,
-                    enter = fadeIn(animationSpec = tween(durationMillis = 500, delayMillis = index * 50)) +
-                            scaleIn(animationSpec = tween(durationMillis = 500, delayMillis = index * 50))
+                    enter =
+                    fadeIn(animationSpec = tween(durationMillis = 500, delayMillis = index * 50)) +
+                        scaleIn(animationSpec = tween(durationMillis = 500, delayMillis = index * 50)),
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
-                        modifier = Modifier.padding(vertical = 5.dp)
+                        modifier = Modifier.padding(vertical = 5.dp),
                     ) {
                         Button(
                             onClick = {
@@ -85,26 +87,28 @@ fun FunctionsHomeApp(
                             },
                             elevation = ButtonDefaults.buttonElevation(2.dp),
                             shape = RoundedPolygon(MaterialShapes.Cookie6Sided).toShape(0),
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = it.backgroundColor
+                            colors =
+                            ButtonDefaults.buttonColors(
+                                containerColor = it.backgroundColor,
                             ),
-                            modifier = Modifier.size(74.dp)
+                            modifier = Modifier.size(74.dp),
                         ) {
                             Icon(
                                 painterResource(it.icon),
                                 contentDescription = it.title,
                                 tint = it.color,
-                                modifier = Modifier.size(58.dp)
+                                modifier = Modifier.size(58.dp),
                             )
                         }
 
                         Text(
-                            it.title, style = MaterialTheme.typography.titleSmall,
-                            modifier = Modifier.padding(top = 6.dp)
+                            it.title,
+                            style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.padding(top = 6.dp),
                         )
-
                     }
                 }
             }
         }
+    }
 }

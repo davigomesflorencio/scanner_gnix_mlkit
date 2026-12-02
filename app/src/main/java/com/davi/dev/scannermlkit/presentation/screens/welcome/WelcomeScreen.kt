@@ -41,18 +41,18 @@ fun WelcomeScreen(
     onNavigateToHome: () -> Unit,
     onNavigateToSignIn: () -> Unit = {},
     onNavigateToSignUp: () -> Unit = {},
-    authViewModel: AuthViewModel = viewModel()
+    authViewModel: AuthViewModel = viewModel(),
 ) {
     val context = LocalContext.current
     val authState by authViewModel.authState.collectAsState()
 
     val composition by rememberLottieComposition(
-        LottieCompositionSpec.Asset("welcome.json")
+        LottieCompositionSpec.Asset("welcome.json"),
     )
 
     val progress by animateLottieCompositionAsState(
         composition = composition,
-        iterations = LottieConstants.IterateForever
+        iterations = LottieConstants.IterateForever,
     )
 
     LaunchedEffect(authState) {
@@ -64,19 +64,20 @@ fun WelcomeScreen(
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxSize()
-            .padding(8.dp)
+            .padding(8.dp),
     ) {
         LottieAnimation(
             composition = composition,
-            progress = { progress }
+            progress = { progress },
         )
         Spacer(Modifier.height(26.dp))
         Text(
             "Let's you in",
             style = MaterialTheme.typography.titleLarge,
-            fontSize = 52.sp
+            fontSize = 52.sp,
         )
 
         Spacer(Modifier.height(50.dp))
@@ -85,14 +86,14 @@ fun WelcomeScreen(
             isLoading = authState is AuthState.Loading,
             onClick = {
                 authViewModel.signInWithGoogle(context)
-            }
+            },
         )
 
         if (authState is AuthState.Error) {
             Text(
                 text = (authState as AuthState.Error).message,
                 color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 8.dp)
+                modifier = Modifier.padding(top = 8.dp),
             )
         }
 
@@ -100,25 +101,25 @@ fun WelcomeScreen(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.fillMaxWidth(.8f)
+            modifier = Modifier.fillMaxWidth(.8f),
         ) {
             Spacer(
                 Modifier
                     .height(1.dp)
                     .weight(.45f)
-                    .background(Color.Gray)
+                    .background(Color.Gray),
             )
             Text(
                 "or",
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(.1f)
+                modifier = Modifier.weight(.1f),
             )
             Spacer(
                 Modifier
                     .height(1.dp)
                     .weight(.45f)
-                    .background(Color.Gray)
+                    .background(Color.Gray),
             )
         }
 
@@ -126,7 +127,7 @@ fun WelcomeScreen(
         Button(
             onClick = onNavigateToSignIn,
             shape = RoundedCornerShape(30.dp),
-            modifier = Modifier.fillMaxWidth(.8f)
+            modifier = Modifier.fillMaxWidth(.8f),
         ) {
             Text(
                 "Sign with password",
@@ -138,14 +139,13 @@ fun WelcomeScreen(
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
-
             Text(
                 "Don't have an account? ",
                 textAlign = TextAlign.Center,
                 style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier
+                modifier = Modifier,
             )
 
             Text(
@@ -154,8 +154,9 @@ fun WelcomeScreen(
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.primary,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .clickable { onNavigateToSignUp() }
+                modifier =
+                Modifier
+                    .clickable { onNavigateToSignUp() },
             )
         }
     }

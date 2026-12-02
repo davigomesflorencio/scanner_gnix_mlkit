@@ -60,7 +60,10 @@ import java.io.FileOutputStream
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NativePdfViewer(uri: Uri, navBackStack: NavBackStack<NavKey>) {
+fun NativePdfViewer(
+    uri: Uri,
+    navBackStack: NavBackStack<NavKey>,
+) {
     val context = LocalContext.current
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -73,13 +76,14 @@ fun NativePdfViewer(uri: Uri, navBackStack: NavBackStack<NavKey>) {
 
     LaunchedEffect(uri) {
         withContext(Dispatchers.IO) {
-            val isLocked = try {
-                context.contentResolver.openInputStream(uri)?.use {
-                    PdfManager.isPdfEncrypted(it)
-                } ?: false
-            } catch (_: Exception) {
-                false
-            }
+            val isLocked =
+                try {
+                    context.contentResolver.openInputStream(uri)?.use {
+                        PdfManager.isPdfEncrypted(it)
+                    } ?: false
+                } catch (_: Exception) {
+                    false
+                }
 
             if (isLocked) {
                 isEncrypted = true
@@ -91,16 +95,17 @@ fun NativePdfViewer(uri: Uri, navBackStack: NavBackStack<NavKey>) {
         }
     }
 
-    val rendererResource = remember(currentUri) {
-        currentUri?.let {
-            try {
-                val pfd = context.contentResolver.openFileDescriptor(it, "r")
-                pfd?.let { fd -> PdfRenderer(fd) }
-            } catch (_: Exception) {
-                null
+    val rendererResource =
+        remember(currentUri) {
+            currentUri?.let {
+                try {
+                    val pfd = context.contentResolver.openFileDescriptor(it, "r")
+                    pfd?.let { fd -> PdfRenderer(fd) }
+                } catch (_: Exception) {
+                    null
+                }
             }
         }
-    }
 
     var maxWidthDp by remember { mutableStateOf(0.dp) }
 
@@ -128,7 +133,7 @@ fun NativePdfViewer(uri: Uri, navBackStack: NavBackStack<NavKey>) {
                         onValueChange = { password = it },
                         label = { Text("Password") },
                         visualTransformation = PasswordVisualTransformation(),
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             },
@@ -136,11 +141,12 @@ fun NativePdfViewer(uri: Uri, navBackStack: NavBackStack<NavKey>) {
                 Button(onClick = {
                     scope.launch(Dispatchers.IO) {
                         val tempFile = File(context.cacheDir, "decrypted_temp.pdf")
-                        val success = context.contentResolver.openInputStream(uri)?.use { input ->
-                            FileOutputStream(tempFile).use { output ->
-                                PdfManager.decryptPdf(input, output, password)
-                            }
-                        } ?: false
+                        val success =
+                            context.contentResolver.openInputStream(uri)?.use { input ->
+                                FileOutputStream(tempFile).use { output ->
+                                    PdfManager.decryptPdf(input, output, password)
+                                }
+                            } ?: false
 
                         if (success) {
                             withContext(Dispatchers.Main) {
@@ -161,7 +167,7 @@ fun NativePdfViewer(uri: Uri, navBackStack: NavBackStack<NavKey>) {
                 TextButton(onClick = { showPasswordDialog = false }) {
                     Text("Cancel")
                 }
-            }
+            },
         )
     }
 
@@ -202,18 +208,20 @@ fun NativePdfViewer(uri: Uri, navBackStack: NavBackStack<NavKey>) {
                             val pdfH = page.height.toFloat()
                             page.close()
 
-                            val viewSize = with(density) {
-                                val maxWidthPxValue = maxWidthDp.toPx()
-                                val displayedHeightPx = maxWidthPxValue * (pdfH / pdfW)
-                                Size(maxWidthPxValue, displayedHeightPx)
-                            }
+                            val viewSize =
+                                with(density) {
+                                    val maxWidthPxValue = maxWidthDp.toPx()
+                                    val displayedHeightPx = maxWidthPxValue * (pdfH / pdfW)
+                                    Size(maxWidthPxValue, displayedHeightPx)
+                                }
 
-                            val result = PdfBoxManager.saveWithPdfBox(
-                                context = context,
-                                originalFile = originalFile,
-                                paths = firstPageSignatures,
-                                viewSize = viewSize
-                            )
+                            val result =
+                                PdfBoxManager.saveWithPdfBox(
+                                    context = context,
+                                    originalFile = originalFile,
+                                    paths = firstPageSignatures,
+                                    viewSize = viewSize,
+                                )
 
                             withContext(Dispatchers.Main) {
                                 when (result) {
@@ -230,15 +238,16 @@ fun NativePdfViewer(uri: Uri, navBackStack: NavBackStack<NavKey>) {
                             }
                         }
                     },
-                    action2 = { showBottomSheet = true }
+                    action2 = { showBottomSheet = true },
                 )
             }
-        }
+        },
     ) { padding ->
         BoxWithConstraints(
-            modifier = Modifier
+            modifier =
+            Modifier
                 .padding(padding)
-                .fillMaxSize()
+                .fillMaxSize(),
         ) {
             maxWidthDp = maxWidth
             val maxHeightDp = maxHeight
@@ -251,7 +260,7 @@ fun NativePdfViewer(uri: Uri, navBackStack: NavBackStack<NavKey>) {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     items(rendererResource.pageCount) { pageIdx ->
                         val pageSignatures = signaturesOnPage.getOrDefault(pageIdx, emptyList())
@@ -268,10 +277,11 @@ fun NativePdfViewer(uri: Uri, navBackStack: NavBackStack<NavKey>) {
                             },
                             onUpdateSignature = { updatedSignature ->
                                 val currentList = signaturesOnPage[pageIdx] ?: emptyList()
-                                signaturesOnPage[pageIdx] = currentList.map {
-                                    if (it.path == updatedSignature.path) updatedSignature else it
-                                }
-                            }
+                                signaturesOnPage[pageIdx] =
+                                    currentList.map {
+                                        if (it.path == updatedSignature.path) updatedSignature else it
+                                    }
+                            },
                         )
                     }
                     item {
@@ -280,14 +290,14 @@ fun NativePdfViewer(uri: Uri, navBackStack: NavBackStack<NavKey>) {
                 }
                 Box(
                     modifier = Modifier.align(Alignment.BottomStart),
-                    contentAlignment = Alignment.Center
+                    contentAlignment = Alignment.Center,
                 ) {
                     Card(modifier = Modifier.padding(10.dp)) {
                         Text(
                             "${currentPageIndex + 1} / ${rendererResource.pageCount}",
                             style = MaterialTheme.typography.bodyMedium,
                             color = Color.White,
-                            modifier = Modifier.padding(10.dp)
+                            modifier = Modifier.padding(10.dp),
                         )
                     }
                 }
@@ -303,11 +313,17 @@ fun NativePdfViewer(uri: Uri, navBackStack: NavBackStack<NavKey>) {
 
             if (showBottomSheet) {
                 ModalBottomSheet(
-                    onDismissRequest = { scope.launch { sheetState.hide(); showBottomSheet = false } }, // Ensure dismiss also hides it
+                    onDismissRequest = {
+                        scope.launch {
+                            sheetState.hide()
+                            showBottomSheet = false
+                        }
+                    }, // Ensure dismiss also hides it
                     sheetState = sheetState,
                 ) {
                     // Use a Box or Column to constrain the SignaturePadScreen height if needed
-                    Box(modifier = Modifier.height(450.dp)) { // Adjust height as needed for SignaturePadScreen content
+                    Box(modifier = Modifier.height(450.dp)) {
+                        // Adjust height as needed for SignaturePadScreen content
                         SignaturePadScreen(
                             onSignatureConfirmed = { signatureData ->
                                 val pageIndex = currentPageIndex
@@ -318,7 +334,7 @@ fun NativePdfViewer(uri: Uri, navBackStack: NavBackStack<NavKey>) {
                                     sheetState.hide()
                                     showBottomSheet = false
                                 }
-                            }
+                            },
                         )
                     }
                 }

@@ -15,19 +15,21 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun PrivacyPolicyTermsScreen() {
     LazyColumn(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxSize()
-            .padding(16.dp)
+            .padding(16.dp),
     ) {
         item {
             Text(
                 text = "Privacy Policy",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 16.dp)
+                modifier = Modifier.padding(bottom = 16.dp),
             )
             Text(
-                text = """
+                text =
+                """
                     Your privacy is important to us. It is Scanner MLKit's policy to respect your privacy regarding any information we may collect from you across our website, and other sites we own and operate.
 
                     We only ask for personal information when we truly need it to provide a service to you. We collect it by fair and lawful means, with your knowledge and consent. We also let you know why we’re collecting it and how it will be used.
@@ -44,17 +46,18 @@ fun PrivacyPolicyTermsScreen() {
 
                     This policy is effective as of 1 January 2024.
                 """.trimIndent(),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(modifier = Modifier.height(32.dp))
             Text(
                 text = "Terms of Use",
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 16.dp)
+                modifier = Modifier.padding(bottom = 16.dp),
             )
             Text(
-                text = """
+                text =
+                """
                     By accessing and using the Scanner MLKit mobile application (the "App"), you agree to be bound by these Terms of Use. If you do not agree to these Terms of Use, you may not access or use the App.
 
                     1. Use of the App\n\t\t\t\t\t\t\tYou must be at least 13 years old to use the App. You are responsible for maintaining the confidentiality of your account and password and for restricting access to your device. You agree to accept responsibility for all activities that occur under your account or password.
@@ -73,7 +76,7 @@ fun PrivacyPolicyTermsScreen() {
 
                     Contact Us: If you have any questions about these Terms, please contact us at support@scannermlkit.com.
                 """.trimIndent(),
-                style = MaterialTheme.typography.bodyMedium
+                style = MaterialTheme.typography.bodyMedium,
             )
         }
     }

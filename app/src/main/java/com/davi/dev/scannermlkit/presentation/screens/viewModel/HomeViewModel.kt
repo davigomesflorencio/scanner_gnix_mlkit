@@ -36,36 +36,45 @@ import java.io.FileOutputStream
 
 val Context.dataStore by preferencesDataStore(name = "user_preferences")
 
-class HomeViewModel(application: Application) : AndroidViewModel(application) {
+class HomeViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val _searchQuery = MutableStateFlow("")
     val searchQuery = _searchQuery.asStateFlow()
 
     private val _isSearchActive = MutableStateFlow(false)
     val isSearchActive = _isSearchActive.asStateFlow()
 
+    @Suppress("ktlint:standard:backing-property-naming")
     private val _files = MutableStateFlow<List<File>>(emptyList())
 
-    val filteredFiles = combine(_files, _searchQuery) { files, query ->
-        if (query.isEmpty()) files
-        else files.filter { it.name.contains(query, ignoreCase = true) }
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = emptyList()
-    )
+    val filteredFiles =
+        combine(_files, _searchQuery) { files, query ->
+            if (query.isEmpty()) {
+                files
+            } else {
+                files.filter { it.name.contains(query, ignoreCase = true) }
+            }
+        }.stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList(),
+        )
 
     private val _saveStatus = MutableSharedFlow<String>()
     val saveStatus: SharedFlow<String> = _saveStatus.asSharedFlow()
 
-    private val TOOLTIP_SHOWN_KEY = booleanPreferencesKey("has_shown_home_tooltip")
+    private val tooltipShownKey = booleanPreferencesKey("has_shown_home_tooltip")
 
-    val hasShownTooltip = application.dataStore.data.map { preferences ->
-        preferences[TOOLTIP_SHOWN_KEY] ?: false
-    }.stateIn(
-        scope = viewModelScope,
-        started = SharingStarted.WhileSubscribed(5000),
-        initialValue = false
-    )
+    val hasShownTooltip =
+        application.dataStore.data
+            .map { preferences ->
+                preferences[tooltipShownKey] ?: false
+            }.stateIn(
+                scope = viewModelScope,
+                started = SharingStarted.WhileSubscribed(5000),
+                initialValue = false,
+            )
 
     init {
         loadFiles()
@@ -74,7 +83,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun markTooltipAsShown() {
         viewModelScope.launch(Dispatchers.IO) {
             getApplication<Application>().dataStore.edit { preferences ->
-                preferences[TOOLTIP_SHOWN_KEY] = true
+                preferences[tooltipShownKey] = true
             }
         }
     }
@@ -82,9 +91,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     fun loadFiles() {
         viewModelScope.launch(Dispatchers.IO) {
             val filesDir = getApplication<Application>().filesDir
-            val pdfFiles = filesDir.listFiles { file ->
-                file.name.endsWith(".pdf")
-            }?.sortedByDescending { it.lastModified() } ?: emptyList()
+            val pdfFiles =
+                filesDir
+                    .listFiles { file ->
+                        file.name.endsWith(".pdf")
+                    }?.sortedByDescending { it.lastModified() } ?: emptyList()
             _files.value = pdfFiles
         }
     }
@@ -102,79 +113,94 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun renameFile(oldFile: File, newName: String) {
+    fun renameFile(
+        oldFile: File,
+        newName: String,
+    ) {
         viewModelScope.launch(Dispatchers.IO) {
             if (oldFile.exists()) {
                 val newFileExtension = if (newName.endsWith(".pdf", ignoreCase = true)) "" else ".pdf"
                 val newFile = File(oldFile.parent, newName + newFileExtension)
                 if (oldFile.renameTo(newFile)) {
                     withContext(Dispatchers.Main) {
-                        _files.value = _files.value.map { currentFile ->
-                            if (currentFile.absolutePath == oldFile.absolutePath) newFile else currentFile
-                        }
+                        _files.value =
+                            _files.value.map { currentFile ->
+                                if (currentFile.absolutePath == oldFile.absolutePath) newFile else currentFile
+                            }
                     }
                 } else {
                     // Log an error if rename fails
                     // In a real app, you might want to show a Toast or update a UI state here
-                    println("Failed to rename file: ${oldFile.name} to ${newName}")
+                    println("Failed to rename file: ${oldFile.name} to $newName")
                 }
             }
         }
     }
 
-    fun printPdf(context: Context, file: File) {
+    fun printPdf(
+        context: Context,
+        file: File,
+    ) {
         val printManager = context.getSystemService(Context.PRINT_SERVICE) as PrintManager
         val jobName = "${file.name} Document"
 
-        val pda = object : PrintDocumentAdapter() {
-            override fun onWrite(
-                pages: Array<out PageRange>?,
-                destination: ParcelFileDescriptor?,
-                cancellationSignal: CancellationSignal?,
-                callback: WriteResultCallback?
-            ) {
-                try {
-                    FileInputStream(file.absolutePath).use { input ->
-                        FileOutputStream(destination?.fileDescriptor).use { output ->
-                            input.copyTo(output)
+        val pda =
+            object : PrintDocumentAdapter() {
+                override fun onWrite(
+                    pages: Array<out PageRange>?,
+                    destination: ParcelFileDescriptor?,
+                    cancellationSignal: CancellationSignal?,
+                    callback: WriteResultCallback?,
+                ) {
+                    try {
+                        FileInputStream(file.absolutePath).use { input ->
+                            FileOutputStream(destination?.fileDescriptor).use { output ->
+                                input.copyTo(output)
+                            }
                         }
+                        callback?.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+                    } catch (e: Exception) {
+                        callback?.onWriteFailed(e.message)
                     }
-                    callback?.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
-                } catch (e: Exception) {
-                    callback?.onWriteFailed(e.message)
-                }
-            }
-
-            override fun onLayout(
-                oldAttributes: PrintAttributes?,
-                newAttributes: PrintAttributes?,
-                cancellationSignal: CancellationSignal?,
-                callback: LayoutResultCallback?,
-                extras: Bundle?
-            ) {
-                if (cancellationSignal?.isCanceled == true) {
-                    callback?.onLayoutCancelled()
-                    return
                 }
 
-                val info = PrintDocumentInfo.Builder(jobName)
-                    .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
-                    .build()
-                callback?.onLayoutFinished(info, true)
+                override fun onLayout(
+                    oldAttributes: PrintAttributes?,
+                    newAttributes: PrintAttributes?,
+                    cancellationSignal: CancellationSignal?,
+                    callback: LayoutResultCallback?,
+                    extras: Bundle?,
+                ) {
+                    if (cancellationSignal?.isCanceled == true) {
+                        callback?.onLayoutCancelled()
+                        return
+                    }
+
+                    val info =
+                        PrintDocumentInfo
+                            .Builder(jobName)
+                            .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
+                            .build()
+                    callback?.onLayoutFinished(info, true)
+                }
             }
-        }
 
         printManager.print(jobName, pda, null)
     }
 
-    fun savePdfToDownloads(context: Context, sourceFile: File, newFileName: String) {
+    fun savePdfToDownloads(
+        context: Context,
+        sourceFile: File,
+        newFileName: String,
+    ) {
         viewModelScope.launch(Dispatchers.IO) {
             val resolver = context.contentResolver
-            val contentValues = ContentValues().apply {
-                put(MediaStore.MediaColumns.DISPLAY_NAME, newFileName)
-                put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
-            }
+            val contentValues =
+                ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, newFileName)
+                    put(MediaStore.MediaColumns.MIME_TYPE, "application/pdf")
+                    put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS)
+                }
 
             var success = false
             val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, contentValues)

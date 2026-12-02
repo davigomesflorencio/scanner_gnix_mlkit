@@ -18,7 +18,6 @@ import kotlinx.io.IOException
 class UserPreferencesRepositoryImpl(
     private val dataStore: DataStore<Preferences>,
 ) : UserPreferencesRepository {
-
     private object Keys {
         val themeColorIndex = intPreferencesKey("theme_color_index")
         val themeMode = stringPreferencesKey("theme_mode")
@@ -30,21 +29,20 @@ class UserPreferencesRepositoryImpl(
     private inline val Preferences.themeColorIndex
         get() = this[Keys.themeColorIndex] ?: 0
 
-    override val userPreferences: Flow<UserPreferences> = dataStore.data
-        .catch {
-            if (it is IOException) {
-                emit(emptyPreferences())
-            } else {
-                throw it
-            }
-        }
-        .map { preferences ->
-            UserPreferences(
-                themeMode = preferences.themeMode.toString(),
-                themeColorIndex = preferences.themeColorIndex,
-            )
-        }
-        .distinctUntilChanged()
+    override val userPreferences: Flow<UserPreferences> =
+        dataStore.data
+            .catch {
+                if (it is IOException) {
+                    emit(emptyPreferences())
+                } else {
+                    throw it
+                }
+            }.map { preferences ->
+                UserPreferences(
+                    themeMode = preferences.themeMode.toString(),
+                    themeColorIndex = preferences.themeColorIndex,
+                )
+            }.distinctUntilChanged()
 
     override suspend fun updateThemeMode(themeMode: ThemeMode) {
         dataStore.edit { preferences ->
@@ -58,20 +56,19 @@ class UserPreferencesRepositoryImpl(
         }
     }
 
-    override val theme: Flow<ThemeMode> = dataStore.data
-        .catch {
-            if (it is IOException) {
-                emit(emptyPreferences())
-            } else {
-                throw it
-            }
-        }
-        .map {
-            when (it[Keys.themeMode]) {
-                "LIGHT" -> ThemeMode.LIGHT
-                "DARK" -> ThemeMode.DARK
-                else -> ThemeMode.SYSTEM
-            }
-        }
-        .distinctUntilChanged()
+    override val theme: Flow<ThemeMode> =
+        dataStore.data
+            .catch {
+                if (it is IOException) {
+                    emit(emptyPreferences())
+                } else {
+                    throw it
+                }
+            }.map {
+                when (it[Keys.themeMode]) {
+                    "LIGHT" -> ThemeMode.LIGHT
+                    "DARK" -> ThemeMode.DARK
+                    else -> ThemeMode.SYSTEM
+                }
+            }.distinctUntilChanged()
 }

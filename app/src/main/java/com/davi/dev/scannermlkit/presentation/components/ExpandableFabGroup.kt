@@ -34,7 +34,7 @@ fun ExpandableFabGroup(
 ) {
     val size = SplitButtonDefaults.MediumContainerHeight
     Row(
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         SplitButtonLayout(
             leadingButton = {
@@ -44,12 +44,12 @@ fun ExpandableFabGroup(
                     modifier = Modifier.heightIn(size),
                     shapes = SplitButtonDefaults.leadingButtonShapesFor(size),
                     contentPadding = SplitButtonDefaults.leadingButtonContentPaddingFor(size),
-
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onPrimaryContainer)
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.onPrimaryContainer),
                 ) {
                     Icon(
-                        Icons.Default.Check, contentDescription = "Check",
-                        modifier = Modifier.size(SplitButtonDefaults.leadingButtonIconSizeFor(size))
+                        Icons.Default.Check,
+                        contentDescription = "Check",
+                        modifier = Modifier.size(SplitButtonDefaults.leadingButtonIconSizeFor(size)),
                     )
                 }
             },
@@ -58,7 +58,7 @@ fun ExpandableFabGroup(
                 // Icon-only trailing button should have a tooltip for a11y.
                 TooltipBox(
                     positionProvider =
-                        TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+                    TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
                     tooltip = { PlainTooltip { Text(description) } },
                     state = rememberTooltipState(),
                 ) {
@@ -67,16 +67,16 @@ fun ExpandableFabGroup(
                         modifier = Modifier.heightIn(size),
                         shapes = SplitButtonDefaults.trailingButtonShapesFor(size),
                         contentPadding = SplitButtonDefaults.trailingButtonContentPaddingFor(size),
-                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)
-
+                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
                     ) {
                         Icon(
-                            imageVector = Icons.Default.Draw, contentDescription = "Sign PDF",
-                            modifier = Modifier.size(SplitButtonDefaults.trailingButtonIconSizeFor(size))
+                            imageVector = Icons.Default.Draw,
+                            contentDescription = "Sign PDF",
+                            modifier = Modifier.size(SplitButtonDefaults.trailingButtonIconSizeFor(size)),
                         )
                     }
                 }
-            }
+            },
         )
     }
 }
@@ -86,7 +86,7 @@ fun ExpandableFabGroup(
 fun PreviewGroupButton() {
     ScannermlkitTheme {
         ExpandableFabGroup(
-            expand = false
+            expand = false,
         )
     }
 }

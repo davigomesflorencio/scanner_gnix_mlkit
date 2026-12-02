@@ -6,11 +6,9 @@ plugins {
 }
 
 spotless {
-    // only files changed against main are checked, so legacy code does not block PRs
-    ratchetFrom("origin/main")
     kotlin {
         target("app/src/**/*.kt")
-        ktlint()
+        ktlint().editorConfigOverride(mapOf("ktlint_standard_max-line-length" to "disabled"))
     }
 }
 

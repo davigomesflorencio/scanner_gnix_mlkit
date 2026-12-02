@@ -39,19 +39,18 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WatermarkPdfScreen(
-    watermarkPdfViewModel: WatermarkPdfViewModel = viewModel()
-) {
+fun WatermarkPdfScreen(watermarkPdfViewModel: WatermarkPdfViewModel = viewModel()) {
     val context = LocalContext.current
     val selectedPdfUri by watermarkPdfViewModel.pdfFileUri.collectAsState()
 
     var watermarkText by remember { mutableStateOf("") }
 
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        uri?.let {
-            watermarkPdfViewModel.setFileUri(it)
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            uri?.let {
+                watermarkPdfViewModel.setFileUri(it)
+            }
         }
-    }
 
     LaunchedEffect(Unit) {
         watermarkPdfViewModel.watermarkStatus.collect { message ->
@@ -60,7 +59,8 @@ fun WatermarkPdfScreen(
     }
 
     Column(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxSize()
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -72,9 +72,10 @@ fun WatermarkPdfScreen(
 
         Button(
             onClick = { launcher.launch("application/pdf") },
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxWidth()
-                .padding(top = 20.dp)
+                .padding(top = 20.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.FileUpload, contentDescription = null)
@@ -94,7 +95,7 @@ fun WatermarkPdfScreen(
                 onValueChange = { watermarkText = it },
                 label = { Text("Watermark Text") },
                 leadingIcon = { Icon(Icons.AutoMirrored.Default.TextSnippet, contentDescription = null) },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             Spacer(modifier = Modifier.height(24.dp))
@@ -103,9 +104,9 @@ fun WatermarkPdfScreen(
                 enabled = watermarkText.isNotBlank(),
                 onClick = {
                     val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-                    watermarkPdfViewModel.addWatermark(watermarkText, "watermarked_${timestamp}")
+                    watermarkPdfViewModel.addWatermark(watermarkText, "watermarked_$timestamp")
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Add Watermark")
             }

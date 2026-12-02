@@ -38,7 +38,7 @@ import kotlinx.coroutines.launch
 fun Home(
     backStack: NavBackStack<NavKey>,
     homeViewModel: HomeViewModel = viewModel(),
-    scannerDocumentViewModel: ScannerDocumentViewModel = viewModel()
+    scannerDocumentViewModel: ScannerDocumentViewModel = viewModel(),
 ) {
     val context = LocalContext.current
     val pdfFiles by homeViewModel.filteredFiles.collectAsState()
@@ -62,7 +62,7 @@ fun Home(
     }
 
     Column(
-        modifier = Modifier.fillMaxSize()
+        modifier = Modifier.fillMaxSize(),
     ) {
         UpdateChecker(context = context)
 
@@ -79,11 +79,11 @@ fun Home(
                                 scope.launch {
                                     recentsTooltipState.show()
                                 }
-                            }
+                            },
                         ) {
                             Text("Next")
                         }
-                    }
+                    },
                 ) {
                     Text("Scan documents, read QR Codes and handle your PDFs using these tools.")
                 }
@@ -98,7 +98,7 @@ fun Home(
 
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.padding(16.dp)
+            modifier = Modifier.padding(16.dp),
         ) {
             item {
                 TooltipBox(
@@ -112,11 +112,11 @@ fun Home(
                                     onClick = {
                                         recentsTooltipState.dismiss()
                                         homeViewModel.markTooltipAsShown()
-                                    }
+                                    },
                                 ) {
                                     Text("Got it")
                                 }
-                            }
+                            },
                         ) {
                             Text("Here you can find the PDFs you've scanned or modified recently.")
                         }
@@ -129,7 +129,7 @@ fun Home(
                     Text(
                         if (isSearchActive || searchQuery.isNotEmpty()) "Search results" else "Recents",
                         style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.inversePrimary
+                        color = MaterialTheme.colorScheme.inversePrimary,
                     )
                 }
             }

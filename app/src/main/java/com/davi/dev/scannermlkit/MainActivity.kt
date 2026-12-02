@@ -33,18 +33,18 @@ import io.github.jan.supabase.createSupabaseClient
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
-val supabase = run {
-    val url = BuildConfig.supabaseUrl
-    val key = BuildConfig.supabaseKey
-    require(url.isNotEmpty()) { "SUPABASE_URL is missing from local.properties" }
-    require(key.isNotEmpty()) { "SUPABASE_KEY is missing from local.properties" }
-    createSupabaseClient(supabaseUrl = url, supabaseKey = key) {
-        install(Auth)
+val supabase =
+    run {
+        val url = BuildConfig.supabaseUrl
+        val key = BuildConfig.supabaseKey
+        require(url.isNotEmpty()) { "SUPABASE_URL is missing from local.properties" }
+        require(key.isNotEmpty()) { "SUPABASE_KEY is missing from local.properties" }
+        createSupabaseClient(supabaseUrl = url, supabaseKey = key) {
+            install(Auth)
+        }
     }
-}
 
 class MainActivity : ComponentActivity() {
-
     private val userPreferencesRepository by lazy {
         UserPreferencesRepositoryImpl(dataStore)
     }
@@ -71,7 +71,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -79,11 +78,11 @@ class MainActivity : ComponentActivity() {
         setContent {
             ScannermlkitTheme(
                 themeMode = accountViewModel.themeMode,
-                selectedColor = accountViewModel.selectedColor.color
+                selectedColor = accountViewModel.selectedColor.color,
             ) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
-                    color = MaterialTheme.colorScheme.surface
+                    color = MaterialTheme.colorScheme.surface,
                 ) {
                     AppNavHost(
                         scannerQrCodeViewModel = scannerQrCodeViewModel,
@@ -95,7 +94,7 @@ class MainActivity : ComponentActivity() {
                         watermarkPdfViewModel = watermarkPdfViewModel,
                         homeViewModel = homeViewModel,
                         authViewModel = authViewModel,
-                        accountViewModel = accountViewModel
+                        accountViewModel = accountViewModel,
                     )
                 }
             }

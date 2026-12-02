@@ -7,8 +7,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-class ScannerQrCodeViewModel(application: Application) : AndroidViewModel(application) {
-
+class ScannerQrCodeViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val _qrCodeData = MutableStateFlow<String?>("")
     val qrCodeData: StateFlow<String?> = _qrCodeData.asStateFlow()
 
@@ -18,7 +19,12 @@ class ScannerQrCodeViewModel(application: Application) : AndroidViewModel(applic
     private val _imageDimensions = MutableStateFlow<Pair<Int, Int>?>(null)
     val imageDimensions: StateFlow<Pair<Int, Int>?> = _imageDimensions.asStateFlow()
 
-    fun onQrCodeScanned(data: String, boundingBox: Rect?, imageWidth: Int, imageHeight: Int) {
+    fun onQrCodeScanned(
+        data: String,
+        boundingBox: Rect?,
+        imageWidth: Int,
+        imageHeight: Int,
+    ) {
         _qrCodeData.value = data
         _barcodeBoundingBox.value = boundingBox
         _imageDimensions.value = Pair(imageWidth, imageHeight)

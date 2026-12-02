@@ -12,17 +12,22 @@ import com.tom_roush.pdfbox.pdmodel.common.PDRectangle
 import java.io.File
 
 sealed class PdfSaveResult {
-    data class Success(val file: File) : PdfSaveResult()
-    data class Error(val message: String, val exception: Throwable? = null) : PdfSaveResult()
+    data class Success(
+        val file: File,
+    ) : PdfSaveResult()
+
+    data class Error(
+        val message: String,
+        val exception: Throwable? = null,
+    ) : PdfSaveResult()
 }
 
 object PdfBoxManager {
-
     fun saveWithPdfBox(
         context: Context,
         originalFile: File,
         paths: List<SignatureData>,
-        viewSize: Size
+        viewSize: Size,
     ): PdfSaveResult {
         if (viewSize.width <= 0f || viewSize.height <= 0f) {
             return PdfSaveResult.Error("Invalid view size")
@@ -50,7 +55,7 @@ object PdfBoxManager {
                 page,
                 PDPageContentStream.AppendMode.APPEND,
                 true,
-                true
+                true,
             ).use { contentStream ->
 
                 paths.forEach { item ->
@@ -59,8 +64,11 @@ object PdfBoxManager {
                     contentStream.setLineWidth(5f * scaleY * item.scale)
 
                     renderPathOnContentStream(
-                        contentStream, item,
-                        page.mediaBox, scaleX, scaleY
+                        contentStream,
+                        item,
+                        page.mediaBox,
+                        scaleX,
+                        scaleY,
                     )
                 }
             }
@@ -68,7 +76,6 @@ object PdfBoxManager {
             val outputFile = File(context.filesDir, "output_${System.currentTimeMillis()}.pdf")
             document.save(outputFile)
             PdfSaveResult.Success(outputFile)
-
         } catch (e: Exception) {
             e.printStackTrace()
             PdfSaveResult.Error("Error processing PDF", e)
@@ -82,11 +89,11 @@ object PdfBoxManager {
         sigData: SignatureData,
         pageSize: PDRectangle,
         scaleX: Float,
-        scaleY: Float
+        scaleY: Float,
     ) {
         val pathMeasure = PathMeasure(sigData.path.asAndroidPath(), false)
         val pos = FloatArray(2) // Stores [x, y]
-        val precision = 1f      // Defines the "smoothness" (1 pixel interval)
+        val precision = 1f // Defines the "smoothness" (1 pixel interval)
 
         do {
             val length = pathMeasure.length
@@ -122,7 +129,6 @@ object PdfBoxManager {
             val finalX = (pos[0] * sigData.scale + sigData.offsetX - (sigData.width / 7f * sigData.scale)) * scaleX
             val finalY = pageSize.height - ((pos[1] * sigData.scale + sigData.offsetY - (sigData.height / 6.5f * sigData.scale)) * scaleY)
 //            contentStream.lineTo(finalX, finalY)
-
         } while (pathMeasure.nextContour()) // Goes to the next contour if any
 
         contentStream.stroke()

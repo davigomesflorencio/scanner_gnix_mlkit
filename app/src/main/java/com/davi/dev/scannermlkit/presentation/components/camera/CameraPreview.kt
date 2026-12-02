@@ -36,20 +36,23 @@ fun CameraPreview(viewModel: ScannerQrCodeViewModel) {
             cameraProviderFuture.addListener({
                 val cameraProvider = cameraProviderFuture.get()
                 val barcodeAnalyzer = BarcodeAnalizer(viewModel)
-                val imageAnalysis = ImageAnalysis.Builder()
-                    .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
-                    .build()
-                    .also {
-                        it.setAnalyzer(ContextCompat.getMainExecutor(context), barcodeAnalyzer)
-                    }
+                val imageAnalysis =
+                    ImageAnalysis
+                        .Builder()
+                        .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
+                        .build()
+                        .also {
+                            it.setAnalyzer(ContextCompat.getMainExecutor(context), barcodeAnalyzer)
+                        }
 
-                preview = Preview.Builder().build().also {
-                    it.surfaceProvider = previewView.surfaceProvider
-                }
+                preview =
+                    Preview.Builder().build().also {
+                        it.surfaceProvider = previewView.surfaceProvider
+                    }
 
                 cameraProvider.unbindAll()
                 cameraProvider.bindToLifecycle(lifecycleOwner, cameraSelector, preview, imageAnalysis)
             }, ContextCompat.getMainExecutor(context))
-        }
+        },
     )
 }

@@ -14,8 +14,9 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileOutputStream
 
-class SplitPdfViewModel(application: Application) : AndroidViewModel(application) {
-
+class SplitPdfViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val _selectedPdfUri = MutableStateFlow<Uri?>(null)
     val selectedPdfUri: StateFlow<Uri?> = _selectedPdfUri
 
@@ -40,7 +41,11 @@ class SplitPdfViewModel(application: Application) : AndroidViewModel(application
         }
     }
 
-    fun splitPdf(fileName: String, startPage: Int, endPage: Int) {
+    fun splitPdf(
+        fileName: String,
+        startPage: Int,
+        endPage: Int,
+    ) {
         val uri = _selectedPdfUri.value ?: return
 
         viewModelScope.launch(Dispatchers.IO) {

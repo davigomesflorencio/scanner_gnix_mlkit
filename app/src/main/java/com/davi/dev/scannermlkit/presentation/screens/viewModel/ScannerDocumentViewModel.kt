@@ -14,11 +14,13 @@ import kotlinx.coroutines.flow.StateFlow
 import java.io.File
 import java.io.FileOutputStream
 
-class ScannerDocumentViewModel(application: Application) : AndroidViewModel(application) {
-
+class ScannerDocumentViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val contentResolver = application.applicationContext.contentResolver
     private val filesDir = application.applicationContext.filesDir
 
+    @Suppress("ktlint:standard:backing-property-naming")
     private val _imageUris = MutableStateFlow<List<Uri>>(emptyList())
 
     private val _pdfFile = MutableStateFlow<File?>(null)
@@ -38,7 +40,10 @@ class ScannerDocumentViewModel(application: Application) : AndroidViewModel(appl
         _pdfFile.value = null
     }
 
-    fun handleScanResult(resultCode: Int, data: Intent?) {
+    fun handleScanResult(
+        resultCode: Int,
+        data: Intent?,
+    ) {
         if (resultCode == Activity.RESULT_OK) {
             val result = GmsDocumentScanningResult.fromActivityResultIntent(data)
             _imageUris.value = result?.pages?.map { xi -> xi.imageUri } ?: emptyList()
@@ -55,12 +60,16 @@ class ScannerDocumentViewModel(application: Application) : AndroidViewModel(appl
         }
     }
 
-    fun startScan(scanner: GmsDocumentScanner, activity: Activity, scannerLauncher: ActivityResultLauncher<IntentSenderRequest>) {
-        scanner.getStartScanIntent(activity)
+    fun startScan(
+        scanner: GmsDocumentScanner,
+        activity: Activity,
+        scannerLauncher: ActivityResultLauncher<IntentSenderRequest>,
+    ) {
+        scanner
+            .getStartScanIntent(activity)
             .addOnFailureListener { ix ->
                 _errorMessage.value = ix.message
-            }
-            .addOnSuccessListener { intent ->
+            }.addOnSuccessListener { intent ->
                 scannerLauncher.launch(IntentSenderRequest.Builder(intent).build())
             }
     }

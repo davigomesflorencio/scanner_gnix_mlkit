@@ -30,34 +30,35 @@ fun ViewDocumentPdf(filePath: String) {
     val file = File(filePath)
 
     val composition by rememberLottieComposition(
-        LottieCompositionSpec.Asset("no_history.json")
+        LottieCompositionSpec.Asset("no_history.json"),
     )
 
     val progress by animateLottieCompositionAsState(
         composition = composition,
-        iterations = LottieConstants.IterateForever
+        iterations = LottieConstants.IterateForever,
     )
     if (file.exists()) {
-        val uri: Uri = FileProvider.getUriForFile(
-            context,
-            "${context.packageName}.provider", // Deve ser igual ao 'authorities' no Manifest
-            file
-        )
+        val uri: Uri =
+            FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.provider", // Deve ser igual ao 'authorities' no Manifest
+                file,
+            )
         ViewPage(uri)
     } else {
         Column(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize(),
         ) {
             LottieAnimation(
                 composition = composition,
-                progress = { progress }
+                progress = { progress },
             )
             Spacer(Modifier.height(26.dp))
             Text(
                 "File not found",
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
             )
         }
     }
@@ -66,7 +67,7 @@ fun ViewDocumentPdf(filePath: String) {
 @Preview
 @Composable
 fun PreviewViewDocumentPdf() {
-    ScannermlkitTheme() {
+    ScannermlkitTheme {
         ViewDocumentPdf("filePath")
     }
 }

@@ -51,13 +51,12 @@ import com.davi.dev.scannermlkit.presentation.navigation.Routes
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.HomeViewModel
 import java.io.File
 
-
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PDFItem(
     homeViewModel: HomeViewModel,
     navBackStack: NavBackStack<NavKey>,
-    file: File
+    file: File,
 ) {
     val context = LocalContext.current
     val authority = "${context.packageName}.provider"
@@ -79,27 +78,29 @@ fun PDFItem(
     Card(
         elevation = CardDefaults.elevatedCardElevation(defaultElevation = 3.dp),
         shape = RoundedCornerShape(30.dp),
-        modifier = Modifier
+        modifier =
+        Modifier
             .clickable {
                 navBackStack.add(Routes.ViewDocument(file.path))
-            }
-            .fillMaxWidth()
+            }.fillMaxWidth()
             .padding(4.dp),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(8.dp)
+            modifier = Modifier.padding(8.dp),
         ) {
             ImagePdfPreview(
                 file = file,
-                modifier = Modifier
-                    .size(75.dp)
+                modifier =
+                Modifier
+                    .size(75.dp),
             )
 
             Column(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .padding(horizontal = 6.dp)
-                    .fillMaxWidth(.7f)
+                    .fillMaxWidth(.7f),
             ) {
                 Text(
                     text = file.name,
@@ -114,22 +115,22 @@ fun PDFItem(
 
             Row(
                 horizontalArrangement = Arrangement.spacedBy(1.dp),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 // Button to share PDF
                 IconButton(onClick = {
-                    val shareIntent = Intent().apply {
-                        action = Intent.ACTION_SEND
-                        putExtra(Intent.EXTRA_STREAM, pdfUri)
-                        type = "application/pdf"
-                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    }
+                    val shareIntent =
+                        Intent().apply {
+                            action = Intent.ACTION_SEND
+                            putExtra(Intent.EXTRA_STREAM, pdfUri)
+                            type = "application/pdf"
+                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        }
                     context.startActivity(Intent.createChooser(shareIntent, "Export PDF"))
-
                 }) {
                     Icon(
                         painterResource(R.drawable.ic_share),
-                        contentDescription = "Share doc"
+                        contentDescription = "Share doc",
                     )
                 }
 
@@ -139,10 +140,9 @@ fun PDFItem(
                 }) {
                     Icon(
                         painterResource(R.drawable.ic_ellipsis_vertical),
-                        contentDescription = "Options doc"
+                        contentDescription = "Options doc",
                     )
                 }
-
             }
         }
     }
@@ -150,33 +150,37 @@ fun PDFItem(
     if (showBottomSheet) {
         ModalBottomSheet(
             onDismissRequest = { showBottomSheet = false },
-            sheetState = sheetState
+            sheetState = sheetState,
         ) {
             Column(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 24.dp, start = 8.dp, end = 8.dp)
+                    .padding(bottom = 24.dp, start = 8.dp, end = 8.dp),
             ) {
                 Card(
                     shape = RoundedCornerShape(30.dp),
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .fillMaxWidth()
-                        .padding(8.dp)
+                        .padding(8.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(8.dp)
+                        modifier = Modifier.padding(8.dp),
                     ) {
                         ImagePdfPreview(
                             file = file,
-                            modifier = Modifier
-                                .size(75.dp)
+                            modifier =
+                            Modifier
+                                .size(75.dp),
                         )
 
                         Column(
-                            modifier = Modifier
+                            modifier =
+                            Modifier
                                 .padding(horizontal = 6.dp)
-                                .fillMaxWidth()
+                                .fillMaxWidth(),
                         ) {
                             Text(
                                 text = file.name,
@@ -196,25 +200,28 @@ fun PDFItem(
                 ListItem(
                     headlineContent = { Text("Save to device") },
                     leadingContent = { Icon(Icons.Default.Save, contentDescription = null) },
-                    modifier = Modifier.clickable {
+                    modifier =
+                    Modifier.clickable {
                         homeViewModel.savePdfToDownloads(context, file, file.name)
                         showBottomSheet = false
-                    }
+                    },
                 )
 
                 ListItem(
                     headlineContent = { Text("Export") },
                     leadingContent = { Icon(painterResource(R.drawable.ic_share), contentDescription = null) },
-                    modifier = Modifier.clickable {
+                    modifier =
+                    Modifier.clickable {
                         showBottomSheet = false
-                        val shareIntent = Intent().apply {
-                            action = Intent.ACTION_SEND
-                            putExtra(Intent.EXTRA_STREAM, pdfUri)
-                            type = "application/pdf"
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        }
+                        val shareIntent =
+                            Intent().apply {
+                                action = Intent.ACTION_SEND
+                                putExtra(Intent.EXTRA_STREAM, pdfUri)
+                                type = "application/pdf"
+                                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                            }
                         context.startActivity(Intent.createChooser(shareIntent, "Export PDF"))
-                    }
+                    },
                 )
 
                 HorizontalDivider()
@@ -222,25 +229,25 @@ fun PDFItem(
                 ListItem(
                     headlineContent = { Text("Split PDF") },
                     leadingContent = { Icon(painterResource(R.drawable.ic_split), contentDescription = null) },
-                    modifier = Modifier.clickable { showBottomSheet = false }
+                    modifier = Modifier.clickable { showBottomSheet = false },
                 )
 
                 ListItem(
                     headlineContent = { Text("Merge PDF") },
                     leadingContent = { Icon(painterResource(R.drawable.ic_combine), contentDescription = null) },
-                    modifier = Modifier.clickable { showBottomSheet = false }
+                    modifier = Modifier.clickable { showBottomSheet = false },
                 )
 
                 ListItem(
                     headlineContent = { Text("Protect PDF") },
                     leadingContent = { Icon(painterResource(R.drawable.ic_protected), contentDescription = null) },
-                    modifier = Modifier.clickable { showBottomSheet = false }
+                    modifier = Modifier.clickable { showBottomSheet = false },
                 )
 
                 ListItem(
                     headlineContent = { Text("Compress PDF") },
                     leadingContent = { Icon(painterResource(R.drawable.ic_wand), contentDescription = null) },
-                    modifier = Modifier.clickable { showBottomSheet = false }
+                    modifier = Modifier.clickable { showBottomSheet = false },
                 )
 
                 HorizontalDivider()
@@ -248,40 +255,43 @@ fun PDFItem(
                 ListItem(
                     headlineContent = { Text("Rename") },
                     leadingContent = { Icon(painterResource(R.drawable.ic_file_pen), contentDescription = null) },
-                    modifier = Modifier.clickable {
+                    modifier =
+                    Modifier.clickable {
                         showBottomSheet = false
                         newFileName = file.nameWithoutExtension // Initialize with current name
                         showRenameDialog = true
-                    }
+                    },
                 )
 
                 ListItem(
                     headlineContent = { Text("Print") },
                     leadingContent = { Icon(Icons.Default.Print, contentDescription = null) },
-                    modifier = Modifier.clickable {
+                    modifier =
+                    Modifier.clickable {
                         showBottomSheet = false
                         homeViewModel.printPdf(context, file)
-                    }
+                    },
                 )
 
                 ListItem(
                     headlineContent = {
                         Text(
                             "Delete",
-                            color = MaterialTheme.colorScheme.error
+                            color = MaterialTheme.colorScheme.error,
                         )
                     },
                     leadingContent = {
                         Icon(
                             Icons.Default.Delete,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error
+                            tint = MaterialTheme.colorScheme.error,
                         )
                     },
-                    modifier = Modifier.clickable {
+                    modifier =
+                    Modifier.clickable {
                         showBottomSheet = false
                         showDeleteDialog = true
-                    }
+                    },
                 )
             }
         }
@@ -297,7 +307,7 @@ fun PDFItem(
                     onClick = {
                         homeViewModel.deleteFile(file)
                         showDeleteDialog = false
-                    }
+                    },
                 ) {
                     Text("Delete")
                 }
@@ -306,7 +316,7 @@ fun PDFItem(
                 TextButton(onClick = { showDeleteDialog = false }) {
                     Text("Cancel")
                 }
-            }
+            },
         )
     }
 
@@ -320,7 +330,7 @@ fun PDFItem(
                     onValueChange = { newFileName = it },
                     label = { Text("New File Name") },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
             },
             confirmButton = {
@@ -330,7 +340,7 @@ fun PDFItem(
                             homeViewModel.renameFile(file, newFileName)
                             showRenameDialog = false
                         }
-                    }
+                    },
                 ) {
                     Text("Rename")
                 }
@@ -339,7 +349,7 @@ fun PDFItem(
                 TextButton(onClick = { showRenameDialog = false }) {
                     Text("Cancel")
                 }
-            }
+            },
         )
     }
 }

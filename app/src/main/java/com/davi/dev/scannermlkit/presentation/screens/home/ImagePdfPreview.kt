@@ -26,48 +26,53 @@ import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun ImagePdfPreview(file: File, modifier: Modifier = Modifier) {
-    val bitmap = remember(file) {
-        try {
-            val fileDescriptor =
-                ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-            val pdfRenderer = PdfRenderer(fileDescriptor)
-            val page = pdfRenderer.openPage(0)
-            val bitmap = createBitmap(page.width, page.height)
-            page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-            page.close()
-            pdfRenderer.close()
-            fileDescriptor.close()
-            bitmap
-        } catch (e: Exception) {
-            e.printStackTrace()
-            null
+fun ImagePdfPreview(
+    file: File,
+    modifier: Modifier = Modifier,
+) {
+    val bitmap =
+        remember(file) {
+            try {
+                val fileDescriptor =
+                    ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+                val pdfRenderer = PdfRenderer(fileDescriptor)
+                val page = pdfRenderer.openPage(0)
+                val bitmap = createBitmap(page.width, page.height)
+                page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
+                page.close()
+                pdfRenderer.close()
+                fileDescriptor.close()
+                bitmap
+            } catch (e: Exception) {
+                e.printStackTrace()
+                null
+            }
         }
-    }
-
 
     Box(
-        modifier = modifier
+        modifier =
+        modifier
             .size(70.dp)
-            .clip(RoundedPolygon(MaterialShapes.Square).toShape(0))
+            .clip(RoundedPolygon(MaterialShapes.Square).toShape(0)),
     ) {
         if (bitmap != null) {
             Image(
                 bitmap = bitmap.asImageBitmap(),
                 contentScale = ContentScale.FillBounds,
                 contentDescription = "PDF preview of ${file.name}",
-                modifier = Modifier
+                modifier =
+                Modifier
                     .aspectRatio(1f)
-                    .background(Color.White)
+                    .background(Color.White),
             )
         } else {
             Box(
-                modifier = Modifier
+                modifier =
+                Modifier
                     .aspectRatio(1f)
                     .fillMaxWidth()
-                    .background(Color.White)
+                    .background(Color.White),
             )
-
         }
     }
 }

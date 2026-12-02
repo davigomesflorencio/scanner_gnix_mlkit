@@ -3,9 +3,7 @@ package com.davi.dev.scannermlkit.presentation.navigation
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
-
 object Routes {
-
     @Serializable
     data object Splash : NavKey
 
@@ -34,7 +32,9 @@ object Routes {
     data object SelectViewDocument : NavKey
 
     @Serializable
-    data class ViewDocument(val filePath: String) : NavKey
+    data class ViewDocument(
+        val filePath: String,
+    ) : NavKey
 
     @Serializable
     data object MergePdf : NavKey

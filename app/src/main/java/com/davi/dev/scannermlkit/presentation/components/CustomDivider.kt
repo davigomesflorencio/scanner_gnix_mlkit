@@ -17,6 +17,6 @@ fun CustomDivider() {
             .fillMaxWidth()
             .height(1.dp)
             .padding(horizontal = 10.dp)
-            .background(Color.Gray.copy(alpha = 0.7f))
+            .background(Color.Gray.copy(alpha = 0.7f)),
     )
 }

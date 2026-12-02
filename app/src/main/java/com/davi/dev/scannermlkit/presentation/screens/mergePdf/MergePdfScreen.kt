@@ -64,22 +64,22 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 16.dp)
+            .padding(horizontal = 16.dp),
     ) {
         LazyColumn(
             verticalArrangement = Arrangement.spacedBy(16.dp),
-            modifier = Modifier.padding(bottom = 120.dp)
+            modifier = Modifier.padding(bottom = 120.dp),
         ) {
             item {
                 CardIntroduction(
                     title = "Merge PDF",
-                    description = "The \"Merge PDF\" feature allows you to combine multiple PDF files into a single document. You can select two or more PDFs and arrange them in the desired order to create a new consolidated PDF file."
+                    description = "The \"Merge PDF\" feature allows you to combine multiple PDF files into a single document. You can select two or more PDFs and arrange them in the desired order to create a new consolidated PDF file.",
                 )
             }
             item {
                 Text(
                     "${pdfFilesUri.size}  selected files to be Merged",
-                    style = MaterialTheme.typography.titleMedium
+                    style = MaterialTheme.typography.titleMedium,
                 )
             }
             item {
@@ -89,7 +89,7 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
                 Text(
                     "File Name",
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
                 )
             }
             item {
@@ -97,13 +97,13 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
                     state = stateTextField,
                     label = { Text("File Name") },
                     lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 2),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
             items(pdfFilesUri) { uri ->
                 PDFItemMerged(
                     uri = uri,
-                    onRemove = { mergeDocumentViewModel.removeFileUri(uri) }
+                    onRemove = { mergeDocumentViewModel.removeFileUri(uri) },
                 )
             }
         }
@@ -115,13 +115,13 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
-                .padding(bottom = 80.dp)
+                .padding(bottom = 80.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.Add, contentDescription = "Add")
                 Text(
                     "Add More Files",
-                    style = MaterialTheme.typography.titleLarge
+                    style = MaterialTheme.typography.titleLarge,
                 )
             }
         }
@@ -139,11 +139,11 @@ fun MergePdfScreen(mergeDocumentViewModel: MergeDocumentViewModel) {
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .padding(bottom = 20.dp),
-            enabled = pdfFilesUri.size >= 2 // Optional: enable only if there are at least 2 files
+            enabled = pdfFilesUri.size >= 2, // Optional: enable only if there are at least 2 files
         ) {
             Text(
                 "Merge",
-                style = MaterialTheme.typography.titleLarge
+                style = MaterialTheme.typography.titleLarge,
             )
         }
     }

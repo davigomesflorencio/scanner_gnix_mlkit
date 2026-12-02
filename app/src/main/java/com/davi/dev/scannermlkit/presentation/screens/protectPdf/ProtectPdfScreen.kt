@@ -43,9 +43,7 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ProtectPdfScreen(
-    protectPdfViewModel: ProtectPdfViewModel = viewModel()
-) {
+fun ProtectPdfScreen(protectPdfViewModel: ProtectPdfViewModel = viewModel()) {
     val context = LocalContext.current
     val selectedPdfUri by protectPdfViewModel.selectedPdfUri.collectAsState()
 
@@ -53,11 +51,12 @@ fun ProtectPdfScreen(
     var confirmPassword by remember { mutableStateOf("") }
     var passwordMatchError by remember { mutableStateOf(false) }
 
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        uri?.let {
-            protectPdfViewModel.selectPdf(it)
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            uri?.let {
+                protectPdfViewModel.selectPdf(it)
+            }
         }
-    }
 
     LaunchedEffect(Unit) {
         protectPdfViewModel.splitStatus.collect { message ->
@@ -65,26 +64,28 @@ fun ProtectPdfScreen(
         }
     }
 
-
     Column(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxSize()
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CardIntroduction(
             title = "Protect PDF",
-            description = "Set a password to protect your scan. This " +
-                    "password will be required if you or the person " +
-                    "you provide the scanned document wants to " +
-                    "access the file. If you forget the password, then " +
-                    "this file will not be accessible forever.",
+            description =
+            "Set a password to protect your scan. This " +
+                "password will be required if you or the person " +
+                "you provide the scanned document wants to " +
+                "access the file. If you forget the password, then " +
+                "this file will not be accessible forever.",
         )
         Button(
             onClick = { launcher.launch("application/pdf") },
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxWidth()
-                .padding(top = 20.dp)
+                .padding(top = 20.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.FileUpload, contentDescription = null)
@@ -93,7 +94,6 @@ fun ProtectPdfScreen(
         }
 
         if (selectedPdfUri != null) {
-
             Spacer(Modifier.height(8.dp))
 
             PDFSimpleItem(selectedPdfUri!!)
@@ -110,7 +110,7 @@ fun ProtectPdfScreen(
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = "Lock Icon") },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             )
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -126,7 +126,7 @@ fun ProtectPdfScreen(
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                 leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = "Lock Icon") },
                 modifier = Modifier.fillMaxWidth(),
-                isError = passwordMatchError
+                isError = passwordMatchError,
             )
 
             if (passwordMatchError) {
@@ -134,9 +134,10 @@ fun ProtectPdfScreen(
                     text = "Passwords do not match",
                     color = MaterialTheme.colorScheme.error,
                     style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier
+                    modifier =
+                    Modifier
                         .fillMaxWidth()
-                        .padding(start = 16.dp, top = 4.dp)
+                        .padding(start = 16.dp, top = 4.dp),
                 )
             }
 
@@ -150,7 +151,7 @@ fun ProtectPdfScreen(
                         // Example: onProtectClick(password)
                         val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
 
-                        protectPdfViewModel.protectPdf("protect_${timestamp}.pdf", password, confirmPassword)
+                        protectPdfViewModel.protectPdf("protect_$timestamp.pdf", password, confirmPassword)
                         passwordMatchError = false
                         // Clear the fields after success, if desired
                         // password = ""
@@ -159,7 +160,7 @@ fun ProtectPdfScreen(
                         passwordMatchError = true
                     }
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Protect PDF")
             }

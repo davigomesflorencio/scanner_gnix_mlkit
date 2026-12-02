@@ -44,18 +44,17 @@ import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun CompressPdfScreen(
-    compressPdfViewModel: CompressPdfViewModel = viewModel()
-) {
+fun CompressPdfScreen(compressPdfViewModel: CompressPdfViewModel = viewModel()) {
     val context = LocalContext.current
     val selectedPdfUri by compressPdfViewModel.selectedPdfUri.collectAsState()
     val compressionLevel by compressPdfViewModel.compressionLevel.collectAsState()
 
-    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        uri?.let {
-            compressPdfViewModel.selectPdf(it)
+    val launcher =
+        rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            uri?.let {
+                compressPdfViewModel.selectPdf(it)
+            }
         }
-    }
 
     LaunchedEffect(Unit) {
         compressPdfViewModel.status.collect { message ->
@@ -64,7 +63,8 @@ fun CompressPdfScreen(
     }
 
     Column(
-        modifier = Modifier
+        modifier =
+        Modifier
             .fillMaxSize()
             .padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -76,9 +76,10 @@ fun CompressPdfScreen(
 
         Button(
             onClick = { launcher.launch("application/pdf") },
-            modifier = Modifier
+            modifier =
+            Modifier
                 .fillMaxWidth()
-                .padding(top = 20.dp)
+                .padding(top = 20.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Default.FileUpload, contentDescription = null)
@@ -96,7 +97,7 @@ fun CompressPdfScreen(
             Text(
                 text = "Compression Level",
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.align(Alignment.Start)
+                modifier = Modifier.align(Alignment.Start),
             )
 
             Column(Modifier.selectableGroup()) {
@@ -108,19 +109,18 @@ fun CompressPdfScreen(
                             .selectable(
                                 selected = (level == compressionLevel),
                                 onClick = { compressPdfViewModel.setCompressionLevel(level) },
-                                role = Role.RadioButton
-                            )
-                            .padding(horizontal = 16.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                                role = Role.RadioButton,
+                            ).padding(horizontal = 16.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(
                             selected = (level == compressionLevel),
-                            onClick = null // null recommended for accessibility with selectable modifier
+                            onClick = null, // null recommended for accessibility with selectable modifier
                         )
                         Text(
                             text = level.label,
                             style = MaterialTheme.typography.bodyLarge,
-                            modifier = Modifier.padding(start = 16.dp)
+                            modifier = Modifier.padding(start = 16.dp),
                         )
                     }
                 }
@@ -131,9 +131,9 @@ fun CompressPdfScreen(
             Button(
                 onClick = {
                     val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-                    compressPdfViewModel.compressPdf("compressed_${timestamp}.pdf")
+                    compressPdfViewModel.compressPdf("compressed_$timestamp.pdf")
                 },
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Text("Compress PDF")
             }
@@ -141,23 +141,25 @@ fun CompressPdfScreen(
             Spacer(modifier = Modifier.height(16.dp))
 
             Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant
+                colors =
+                CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 ),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(
                         text = "Information:",
-                        style = MaterialTheme.typography.titleSmall
+                        style = MaterialTheme.typography.titleSmall,
                     )
                     Text(
-                        text = when (compressionLevel) {
+                        text =
+                        when (compressionLevel) {
                             CompressionLevel.LOW -> "Low compression: Maintains better quality, but the file size is larger."
                             CompressionLevel.MEDIUM -> "Medium compression: Balance between quality and file size."
                             CompressionLevel.HIGH -> "High compression: Smallest possible file size, but quality may be reduced."
                         },
-                        style = MaterialTheme.typography.bodySmall
+                        style = MaterialTheme.typography.bodySmall,
                     )
                 }
             }
