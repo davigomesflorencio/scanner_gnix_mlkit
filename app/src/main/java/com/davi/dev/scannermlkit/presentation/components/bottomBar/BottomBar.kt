@@ -9,9 +9,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -21,8 +25,11 @@ import com.davi.dev.scannermlkit.presentation.navigation.Destination
 
 @Composable
 fun BottomBar(backStack: NavBackStack<NavKey>) {
+    // White on the pink indicator in dark mode, a darker tone in light mode.
+    val selectedIconColor =
+        if (MaterialTheme.colorScheme.background.luminance() < 0.5f) Color.White else MaterialTheme.colorScheme.onBackground
     NavigationBar(
-        containerColor = MaterialTheme.colorScheme.primary,
+        containerColor = MaterialTheme.colorScheme.background,
         tonalElevation = 2.dp,
         windowInsets = WindowInsets(0),
         modifier =
@@ -45,6 +52,15 @@ fun BottomBar(backStack: NavBackStack<NavKey>) {
                         modifier = Modifier.size(24.dp),
                     )
                 },
+                label = {
+                    Text(destination.label, style = MaterialTheme.typography.labelMedium)
+                },
+                colors =
+                NavigationBarItemDefaults.colors(
+                    selectedIconColor = selectedIconColor,
+                    selectedTextColor = MaterialTheme.colorScheme.onBackground,
+                    indicatorColor = MaterialTheme.colorScheme.primary,
+                ),
             )
         }
     }
