@@ -1,6 +1,5 @@
 package com.davi.dev.scannermlkit.presentation.screens.splitPdf
 
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
@@ -40,13 +39,19 @@ import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.CustomDivider
 import com.davi.dev.scannermlkit.presentation.components.PDFSimpleItem
+import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.SplitPdfViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 @Composable
-fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
+fun SplitPdfScreen(
+    viewModel: SplitPdfViewModel,
+    onSuccess: () -> Unit = {},
+) {
+    val feedback = LocalFeedback.current
     val resources = LocalResources.current
     val context = LocalContext.current
     val selectedPdfUri by viewModel.selectedPdfUri.collectAsState()
@@ -68,7 +73,8 @@ fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
 
     LaunchedEffect(Unit) {
         viewModel.splitStatus.collect { message ->
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            feedback.show(message.text, message.type)
+            if (message.type == MessageType.Success) onSuccess()
         }
     }
 
@@ -162,9 +168,9 @@ fun SplitPdfScreen(viewModel: SplitPdfViewModel) {
                     val fileName = fileNameState.text.toString()
 
                     if (start < 1 || end > pageCount || start > end) {
-                        Toast.makeText(context, resources.getString(R.string.invalid_page_range, pageCount), Toast.LENGTH_SHORT).show()
+                        feedback.show(resources.getString(R.string.invalid_page_range, pageCount), MessageType.Info)
                     } else if (fileName.isBlank()) {
-                        Toast.makeText(context, resources.getString(R.string.enter_name_for_file), Toast.LENGTH_SHORT).show()
+                        feedback.show(resources.getString(R.string.enter_name_for_file), MessageType.Info)
                     } else {
                         viewModel.splitPdf(fileName, start, end)
                     }

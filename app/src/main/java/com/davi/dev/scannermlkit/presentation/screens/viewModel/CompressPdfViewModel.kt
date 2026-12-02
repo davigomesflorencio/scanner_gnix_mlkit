@@ -7,6 +7,8 @@ import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.enums.CompressionLevel
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
+import com.davi.dev.scannermlkit.presentation.components.feedback.UiMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,8 +24,8 @@ class CompressPdfViewModel(
     private val _selectedPdfUri = MutableStateFlow<Uri?>(null)
     val selectedPdfUri: StateFlow<Uri?> = _selectedPdfUri
 
-    private val _status = MutableSharedFlow<String>()
-    val status: SharedFlow<String> = _status
+    private val _status = MutableSharedFlow<UiMessage>()
+    val status: SharedFlow<UiMessage> = _status
 
     private val _compressionLevel = MutableStateFlow(CompressionLevel.MEDIUM)
     val compressionLevel: StateFlow<CompressionLevel> = _compressionLevel
@@ -50,13 +52,13 @@ class CompressPdfViewModel(
                     FileOutputStream(outputFile).use { outputStream ->
                         PdfManager.compressPdf(inputStream, outputStream, _compressionLevel.value.level)
                     }
-                    _status.emit(getApplication<Application>().getString(R.string.pdf_compressed, outputFile.name))
+                    _status.emit(UiMessage(getApplication<Application>().getString(R.string.pdf_compressed, outputFile.name), MessageType.Success))
                     _selectedPdfUri.value = null
                 } ?: run {
-                    _status.emit(getApplication<Application>().getString(R.string.could_not_open_file))
+                    _status.emit(UiMessage(getApplication<Application>().getString(R.string.could_not_open_file), MessageType.Error))
                 }
             } catch (e: Exception) {
-                _status.emit(getApplication<Application>().getString(R.string.error_compressing_pdf, e.message))
+                _status.emit(UiMessage(getApplication<Application>().getString(R.string.error_compressing_pdf, e.message), MessageType.Error))
             }
         }
     }

@@ -6,6 +6,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
+import com.davi.dev.scannermlkit.presentation.components.feedback.UiMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -24,8 +26,8 @@ class SplitPdfViewModel(
     private val _pageCount = MutableStateFlow(0)
     val pageCount: StateFlow<Int> = _pageCount
 
-    private val _splitStatus = MutableSharedFlow<String>()
-    val splitStatus: SharedFlow<String> = _splitStatus
+    private val _splitStatus = MutableSharedFlow<UiMessage>()
+    val splitStatus: SharedFlow<UiMessage> = _splitStatus
 
     fun selectPdf(uri: Uri) {
         _selectedPdfUri.value = uri
@@ -37,7 +39,7 @@ class SplitPdfViewModel(
                 }
             } catch (e: Exception) {
                 _pageCount.value = 0
-                _splitStatus.emit(getApplication<Application>().getString(R.string.error_reading_pdf, e.message))
+                _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.error_reading_pdf, e.message), MessageType.Error))
             }
         }
     }
@@ -59,12 +61,12 @@ class SplitPdfViewModel(
                     FileOutputStream(outputFile).use { outputStream ->
                         PdfManager.splitPdf(inputStream, outputStream, startPage, endPage)
                     }
-                    _splitStatus.emit(getApplication<Application>().getString(R.string.pdf_split, outputFile.name))
+                    _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.pdf_split, outputFile.name), MessageType.Success))
                 } ?: run {
-                    _splitStatus.emit(getApplication<Application>().getString(R.string.could_not_open_file))
+                    _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.could_not_open_file), MessageType.Error))
                 }
             } catch (e: Exception) {
-                _splitStatus.emit(getApplication<Application>().getString(R.string.error_splitting_pdf, e.message))
+                _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.error_splitting_pdf, e.message), MessageType.Error))
             }
         }
     }

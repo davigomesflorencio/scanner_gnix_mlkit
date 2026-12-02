@@ -3,7 +3,6 @@ package com.davi.dev.scannermlkit.presentation.screens.scannerDocument
 import android.content.Intent
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
-import android.widget.Toast
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,11 +35,14 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.CustomDivider
+import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.screens.allPdf.PDFPage
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ScannerDocumentViewModel
 
 @Composable
 fun ScannerDocument(viewModel: ScannerDocumentViewModel) {
+    val feedback = LocalFeedback.current
     val resources = LocalResources.current
     val context = LocalContext.current
     val pdfFile by viewModel.pdfFile.collectAsState()
@@ -62,7 +64,7 @@ fun ScannerDocument(viewModel: ScannerDocumentViewModel) {
 
     LaunchedEffect(errorMessage) {
         errorMessage?.let { message ->
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            feedback.show(message, MessageType.Error)
             viewModel.clearErrorMessage()
         }
     }

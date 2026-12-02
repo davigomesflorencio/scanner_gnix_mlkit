@@ -6,6 +6,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
+import com.davi.dev.scannermlkit.presentation.components.feedback.UiMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,8 +23,8 @@ class MergeDocumentViewModel(
     private val _pdfFilesUri = MutableStateFlow<List<Uri>>(emptyList())
     val pdfFilesUri: StateFlow<List<Uri>> = _pdfFilesUri
 
-    private val _mergeStatus = MutableSharedFlow<String>()
-    val mergeStatus: SharedFlow<String> = _mergeStatus
+    private val _mergeStatus = MutableSharedFlow<UiMessage>()
+    val mergeStatus: SharedFlow<UiMessage> = _mergeStatus
 
     fun addFileUri(uri: Uri) {
         _pdfFilesUri.value += uri
@@ -49,13 +51,13 @@ class MergeDocumentViewModel(
                     FileOutputStream(outputFile).use { outputStream ->
                         PdfManager.mergePdfs(inputStreams, outputStream)
                     }
-                    _mergeStatus.emit(getApplication<Application>().getString(R.string.pdf_created_in, outputFile.absolutePath))
+                    _mergeStatus.emit(UiMessage(getApplication<Application>().getString(R.string.pdf_created_in, outputFile.name), MessageType.Success))
                 } else {
-                    _mergeStatus.emit(getApplication<Application>().getString(R.string.no_file_could_be_opened))
+                    _mergeStatus.emit(UiMessage(getApplication<Application>().getString(R.string.no_file_could_be_opened), MessageType.Error))
                 }
                 cleanPdfs()
             } catch (e: Exception) {
-                _mergeStatus.emit(getApplication<Application>().getString(R.string.error_merging_pdfs, e.message))
+                _mergeStatus.emit(UiMessage(getApplication<Application>().getString(R.string.error_merging_pdfs, e.message), MessageType.Error))
             } finally {
                 inputStreams.forEach { runCatching { it.close() } }
             }

@@ -1,7 +1,6 @@
 package com.davi.dev.scannermlkit.presentation.screens.home
 
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,6 +48,8 @@ import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.date.DateUtil.formatDate
+import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.navigation.Routes
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.HomeViewModel
 import java.io.File
@@ -60,6 +61,7 @@ fun PDFItem(
     navBackStack: NavBackStack<NavKey>,
     file: File,
 ) {
+    val feedback = LocalFeedback.current
     val resources = LocalResources.current
     val context = LocalContext.current
     val authority = "${context.packageName}.provider"
@@ -74,7 +76,7 @@ fun PDFItem(
 
     LaunchedEffect(Unit) {
         homeViewModel.saveStatus.collect { message ->
-            Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+            feedback.show(message.text, message.type)
         }
     }
 

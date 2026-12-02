@@ -6,6 +6,8 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
+import com.davi.dev.scannermlkit.presentation.components.feedback.UiMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -21,8 +23,8 @@ class WatermarkPdfViewModel(
     private val _pdfFileUri = MutableStateFlow<Uri?>(null)
     val pdfFileUri: StateFlow<Uri?> = _pdfFileUri
 
-    private val _watermarkStatus = MutableSharedFlow<String>()
-    val watermarkStatus: SharedFlow<String> = _watermarkStatus
+    private val _watermarkStatus = MutableSharedFlow<UiMessage>()
+    val watermarkStatus: SharedFlow<UiMessage> = _watermarkStatus
 
     fun setFileUri(uri: Uri) {
         _pdfFileUri.value = uri
@@ -51,16 +53,16 @@ class WatermarkPdfViewModel(
                         }
 
                     if (success) {
-                        _watermarkStatus.emit(getApplication<Application>().getString(R.string.watermark_added, outputFile.absolutePath))
+                        _watermarkStatus.emit(UiMessage(getApplication<Application>().getString(R.string.watermark_added, outputFile.name), MessageType.Success))
                         _pdfFileUri.value = null
                     } else {
-                        _watermarkStatus.emit(getApplication<Application>().getString(R.string.watermark_failed))
+                        _watermarkStatus.emit(UiMessage(getApplication<Application>().getString(R.string.watermark_failed), MessageType.Error))
                     }
                 } else {
-                    _watermarkStatus.emit(getApplication<Application>().getString(R.string.could_not_open_file_short))
+                    _watermarkStatus.emit(UiMessage(getApplication<Application>().getString(R.string.could_not_open_file_short), MessageType.Error))
                 }
             } catch (e: Exception) {
-                _watermarkStatus.emit(getApplication<Application>().getString(R.string.error_generic, e.message))
+                _watermarkStatus.emit(UiMessage(getApplication<Application>().getString(R.string.error_generic, e.message), MessageType.Error))
             }
         }
     }

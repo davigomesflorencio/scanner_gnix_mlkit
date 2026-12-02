@@ -3,7 +3,6 @@ package com.davi.dev.scannermlkit.presentation.screens.viewDocumentPdf
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
 import android.util.Log
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -42,6 +41,8 @@ import androidx.compose.ui.unit.dp
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
 import com.davi.dev.scannermlkit.presentation.components.CustomCircularProgress
+import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.screens.allPdf.PDFPage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -52,6 +53,7 @@ import java.io.FileOutputStream
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ViewPage(uri: Uri) {
+    val feedback = LocalFeedback.current
     val resources = LocalResources.current
     val context = LocalContext.current
 
@@ -139,7 +141,7 @@ fun ViewPage(uri: Uri) {
                             }
                         } else {
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(context, resources.getString(R.string.incorrect_password), Toast.LENGTH_SHORT).show()
+                                feedback.show(resources.getString(R.string.incorrect_password), MessageType.Error)
                             }
                         }
                     }

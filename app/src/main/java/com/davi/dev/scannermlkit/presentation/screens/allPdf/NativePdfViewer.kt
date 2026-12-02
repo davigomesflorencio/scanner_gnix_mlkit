@@ -2,7 +2,6 @@ package com.davi.dev.scannermlkit.presentation.screens.allPdf
 
 import android.graphics.pdf.PdfRenderer
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -53,6 +52,8 @@ import com.davi.dev.scannermlkit.domain.pdf.PdfManager
 import com.davi.dev.scannermlkit.domain.pdf.PdfSaveResult
 import com.davi.dev.scannermlkit.presentation.components.CustomCircularProgress
 import com.davi.dev.scannermlkit.presentation.components.ExpandableFabGroup
+import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.navigation.Routes
 import com.davi.dev.scannermlkit.presentation.screens.signaturepad.SignaturePadScreen
 import kotlinx.coroutines.Dispatchers
@@ -67,6 +68,7 @@ fun NativePdfViewer(
     uri: Uri,
     navBackStack: NavBackStack<NavKey>,
 ) {
+    val feedback = LocalFeedback.current
     val resources = LocalResources.current
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -159,7 +161,7 @@ fun NativePdfViewer(
                             }
                         } else {
                             withContext(Dispatchers.Main) {
-                                Toast.makeText(context, resources.getString(R.string.incorrect_password), Toast.LENGTH_SHORT).show()
+                                feedback.show(resources.getString(R.string.incorrect_password), MessageType.Error)
                             }
                         }
                     }
@@ -185,7 +187,7 @@ fun NativePdfViewer(
                             val firstPageSignatures = signaturesOnPage[0] ?: emptyList()
                             if (firstPageSignatures.isEmpty()) {
                                 withContext(Dispatchers.Main) {
-                                    Toast.makeText(context, resources.getString(R.string.no_signature_first_page), Toast.LENGTH_SHORT).show()
+                                    feedback.show(resources.getString(R.string.no_signature_first_page), MessageType.Info)
                                 }
                                 return@launch
                             }
@@ -201,7 +203,7 @@ fun NativePdfViewer(
                                 }
                             } catch (e: Exception) {
                                 withContext(Dispatchers.Main) {
-                                    Toast.makeText(context, resources.getString(R.string.error_preparing_file, e.message), Toast.LENGTH_SHORT).show()
+                                    feedback.show(resources.getString(R.string.error_preparing_file, e.message), MessageType.Error)
                                 }
                                 return@launch
                             }
@@ -230,13 +232,13 @@ fun NativePdfViewer(
                             withContext(Dispatchers.Main) {
                                 when (result) {
                                     is PdfSaveResult.Success -> {
-                                        Toast.makeText(context, resources.getString(R.string.saved_successfully), Toast.LENGTH_LONG).show()
-                                        navBackStack.removeLastOrNull()
-                                        navBackStack.add(Routes.ViewDocument(result.file.path))
+                                        feedback.show(resources.getString(R.string.saved_successfully), MessageType.Success)
+                                        navBackStack.clear()
+                                        navBackStack.add(Routes.Home)
                                     }
 
                                     is PdfSaveResult.Error -> {
-                                        Toast.makeText(context, resources.getString(R.string.error_saving, result.message), Toast.LENGTH_SHORT).show()
+                                        feedback.show(resources.getString(R.string.error_saving, result.message), MessageType.Error)
                                     }
                                 }
                             }
