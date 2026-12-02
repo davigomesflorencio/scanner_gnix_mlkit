@@ -63,25 +63,6 @@ android {
                 storeFile = file(storeFilePath)
             }
         }
-
-        getByName("debug") {
-            keyAlias = System.getenv("RELEASE_KEY_ALIAS")
-                ?: keystoreProperties["keyAlias"] as? String
-
-            keyPassword = System.getenv("RELEASE_KEY_PASSWORD")
-                ?: keystoreProperties["keyPassword"] as? String
-
-            storePassword = System.getenv("RELEASE_STORE_PASSWORD")
-                ?: keystoreProperties["storePassword"] as? String
-
-            // O arquivo JKS no GitHub Actions será decodificado na raiz do app/
-            val storeFilePath = System.getenv("RELEASE_STORE_FILE")
-                ?: keystoreProperties["storeFile"] as? String
-
-            if (storeFilePath != null) {
-                storeFile = file(storeFilePath)
-            }
-        }
     }
 
     buildTypes {
@@ -148,9 +129,9 @@ dependencies {
 
     implementation(libs.androidx.compose.material.icons.extended)
 
-    implementation("androidx.compose.material3:material3:1.4.0")
-    implementation("androidx.compose.material3:material3-window-size-class:1.4.0")
-    implementation("androidx.compose.material3:material3-adaptive-navigation-suite:1.5.0-alpha14")
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.material3.window.size.class1)
+    implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
 
     implementation(libs.accompanist.permissions)
 
