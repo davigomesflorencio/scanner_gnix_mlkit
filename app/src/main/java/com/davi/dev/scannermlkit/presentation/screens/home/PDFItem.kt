@@ -122,22 +122,22 @@ fun PDFItem(
                 horizontalArrangement = Arrangement.spacedBy(1.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                // Button to share PDF
-                IconButton(onClick = {
-                    val shareIntent =
-                        Intent().apply {
-                            action = Intent.ACTION_SEND
-                            putExtra(Intent.EXTRA_STREAM, pdfUri)
-                            type = "application/pdf"
-                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                        }
-                    context.startActivity(Intent.createChooser(shareIntent, resources.getString(R.string.export_pdf)))
-                }) {
-                    Icon(
-                        painterResource(R.drawable.ic_share),
-                        contentDescription = stringResource(R.string.share_doc),
-                    )
-                }
+//                // Button to share PDF
+//                IconButton(onClick = {
+//                    val shareIntent =
+//                        Intent().apply {
+//                            action = Intent.ACTION_SEND
+//                            putExtra(Intent.EXTRA_STREAM, pdfUri)
+//                            type = "application/pdf"
+//                            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+//                        }
+//                    context.startActivity(Intent.createChooser(shareIntent, resources.getString(R.string.export_pdf)))
+//                }) {
+//                    Icon(
+//                        painterResource(R.drawable.ic_share),
+//                        contentDescription = stringResource(R.string.share_doc),
+//                    )
+//                }
 
                 // Button to open PDF options
                 IconButton(onClick = {

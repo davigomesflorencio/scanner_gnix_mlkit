@@ -45,6 +45,7 @@ import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
 import com.davi.dev.scannermlkit.presentation.screens.account.AccountScreen
 import com.davi.dev.scannermlkit.presentation.screens.allTools.AllToolsScreen
 import com.davi.dev.scannermlkit.presentation.screens.compressPdf.CompressPdfScreen
+import com.davi.dev.scannermlkit.presentation.screens.history.HistoryScreen
 import com.davi.dev.scannermlkit.presentation.screens.home.Home
 import com.davi.dev.scannermlkit.presentation.screens.legal.PrivacyPolicyTermsScreen
 import com.davi.dev.scannermlkit.presentation.screens.mergePdf.MergePdfScreen
@@ -138,7 +139,7 @@ fun AppNavHost(
                 }
             },
             bottomBar = {
-                if (backStack.last() in listOf(Routes.Home, Routes.ScanDocument, Routes.Account)) {
+                if (backStack.last() in listOf(Routes.Home, Routes.History, Routes.ScanDocument, Routes.Account)) {
                     BottomBar(backStack)
                 }
             },
@@ -287,6 +288,12 @@ fun AppNavHost(
                             is Routes.SelectViewDocument -> {
                                 NavEntry(key) {
                                     SelectDocumentViewer(backStack, scannerDocumentViewModel)
+                                }
+                            }
+
+                            is Routes.History -> {
+                                NavEntry(key) {
+                                    HistoryScreen(backStack)
                                 }
                             }
 

@@ -191,4 +191,15 @@
     <string name="feedback_success_title">Success</string>
     <string name="feedback_error_title">Something went wrong</string>
     <string name="feedback_info_title">Notice</string>
+    <string name="nav_history">History</string>
+    <string name="history_title">Created documents</string>
+    <string name="history_empty">No documents created yet.</string>
+    <string name="op_scan">Scan</string>
+    <string name="op_merge">Merge</string>
+    <string name="op_split">Split</string>
+    <string name="op_protect">Protect</string>
+    <string name="op_compress">Compress</string>
+    <string name="op_watermark">Watermark</string>
+    <string name="op_sign">Sign</string>
+    <string name="op_pdf">PDF</string>
 </resources>
