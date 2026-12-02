@@ -1,5 +1,6 @@
 package com.davi.dev.scannermlkit.presentation.screens.history
 
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import androidx.annotation.StringRes
@@ -133,6 +134,7 @@ private fun sharePdf(
         Intent(Intent.ACTION_SEND).apply {
             putExtra(Intent.EXTRA_STREAM, uri)
             type = "application/pdf"
+            clipData = ClipData.newUri(context.contentResolver, file.name, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
     context.startActivity(Intent.createChooser(intent, chooserTitle))
