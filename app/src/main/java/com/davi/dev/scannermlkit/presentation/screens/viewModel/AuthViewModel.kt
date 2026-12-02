@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.security.MessageDigest
 import java.util.UUID
@@ -54,6 +56,14 @@ class AuthViewModel(
     init {
         checkSession()
     }
+
+    // Google sign-in stores the profile photo in the user metadata.
+    fun currentAvatarUrl(): String? = supabase.auth
+        .currentUserOrNull()
+        ?.userMetadata
+        ?.let { it["avatar_url"] ?: it["picture"] }
+        ?.jsonPrimitive
+        ?.contentOrNull
 
     fun checkSession() {
         viewModelScope.launch {

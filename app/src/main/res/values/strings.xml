@@ -187,4 +187,5 @@
     <string name="server_auth_failed_detail">Server authentication failed: %1$s</string>
     <string name="server_auth_failed">Server authentication failed</string>
     <string name="unknown_error">An unknown error occurred</string>
+    <string name="profile">Profile</string>
 </resources>
