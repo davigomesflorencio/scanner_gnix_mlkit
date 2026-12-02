@@ -23,6 +23,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.davi.dev.scannermlkit.presentation.navigation.Destination
+import com.davi.dev.scannermlkit.presentation.navigation.navigateToTopLevel
 
 @Composable
 fun BottomBar(backStack: NavBackStack<NavKey>) {
@@ -44,7 +45,7 @@ fun BottomBar(backStack: NavBackStack<NavKey>) {
                 selected = backStack.last() == destination.route,
                 onClick =
                 dropUnlessResumed {
-                    backStack.add(destination.route)
+                    backStack.navigateToTopLevel(destination.route)
                 },
                 icon = {
                     Icon(

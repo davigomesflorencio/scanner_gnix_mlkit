@@ -40,6 +40,7 @@ import androidx.navigation3.runtime.NavKey
 import coil3.compose.AsyncImage
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.navigation.Routes
+import com.davi.dev.scannermlkit.presentation.navigation.navigateToTopLevel
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -175,13 +176,13 @@ fun AppBar(
                     }
                 }
                 if (searchQuery.isEmpty() && backStack.last() != Routes.Account) {
-                    IconButton(onClick = dropUnlessResumed { backStack.add(Routes.Account) }) {
+                    IconButton(onClick = dropUnlessResumed { backStack.navigateToTopLevel(Routes.Account) }) {
                         Icon(
                             Icons.Default.Settings,
                             contentDescription = stringResource(R.string.settings),
                         )
                     }
-                    IconButton(onClick = dropUnlessResumed { backStack.add(Routes.Account) }) {
+                    IconButton(onClick = dropUnlessResumed { backStack.navigateToTopLevel(Routes.Account) }) {
                         if (avatarUrl != null) {
                             AsyncImage(
                                 model = avatarUrl,
