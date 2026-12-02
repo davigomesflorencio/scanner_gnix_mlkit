@@ -1,7 +1,6 @@
-<div>
-<img src="screenshots/panel.jpeg" alt="drawing" style="width:auto;"/>
-
-</div>
+<p align="center">
+  <img src="screenshots/banner.png" alt="Scanner MLKit - Scan. Edit. Share your PDFs." width="100%"/>
+</p>
 
 # Scanner ML Kit
 
@@ -22,10 +21,29 @@ As principais funcionalidades incluem:
 
 ## Preview
 
-<div>
-<img src="screenshots/1.jpg" alt="drawing" style="width:300px;"/>
-<img src="screenshots/5.jpg" alt="drawing" style="width:300px;"/>
-</div>
+<table>
+<tr>
+  <td align="center"><img src="screenshots/playstore/01_scanner-mlkit.png" width="200" alt="Home"/><br/><sub>Home</sub></td>
+  <td align="center"><img src="screenshots/playstore/02_all-tools.png" width="200" alt="Ferramentas"/><br/><sub>Ferramentas</sub></td>
+  <td align="center"><img src="screenshots/playstore/03_merge.png" width="200" alt="Mesclar PDFs"/><br/><sub>Mesclar PDFs</sub></td>
+  <td align="center"><img src="screenshots/playstore/04_split.png" width="200" alt="Dividir PDF"/><br/><sub>Dividir PDF</sub></td>
+</tr>
+<tr>
+  <td align="center"><img src="screenshots/playstore/05_protect.png" width="200" alt="Proteger PDF"/><br/><sub>Proteger PDF</sub></td>
+  <td align="center"><img src="screenshots/playstore/06_compress.png" width="200" alt="Comprimir PDF"/><br/><sub>Comprimir PDF</sub></td>
+  <td align="center"><img src="screenshots/playstore/07_history.png" width="200" alt="Histórico"/><br/><sub>Histórico</sub></td>
+  <td align="center"><img src="screenshots/playstore/08_dark-themes.png" width="200" alt="Temas escuros"/><br/><sub>Temas escuros</sub></td>
+</tr>
+</table>
+
+## Vídeo
+
+<p>
+  <a href="video/scanner-mlkit-promo_youtube_1920x1080.mp4"><img src="screenshots/playstore/01_scanner-mlkit.png" width="160" alt="Vídeo promocional"/></a>
+</p>
+
+*   [Vídeo promocional (16:9, 1920x1080)](video/scanner-mlkit-promo_youtube_1920x1080.mp4)
+*   [Vídeo vertical (9:16, 1080x1920)](video/scanner-mlkit-promo_shorts_1080x1920.mp4)
 
 ## Tecnologias e Dependências
 
