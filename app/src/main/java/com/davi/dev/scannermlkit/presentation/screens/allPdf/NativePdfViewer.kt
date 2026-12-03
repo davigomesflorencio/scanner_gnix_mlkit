@@ -121,7 +121,7 @@ fun NativePdfViewer(
         }
     }
 
-    val sheetState = rememberModalBottomSheetState()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var showBottomSheet by remember { mutableStateOf(false) }
     var currentPageIndex by remember { mutableIntStateOf(0) }
 
@@ -327,22 +327,18 @@ fun NativePdfViewer(
                     }, // Ensure dismiss also hides it
                     sheetState = sheetState,
                 ) {
-                    // Use a Box or Column to constrain the SignaturePadScreen height if needed
-                    Box(modifier = Modifier.height(450.dp)) {
-                        // Adjust height as needed for SignaturePadScreen content
-                        SignaturePadScreen(
-                            onSignatureConfirmed = { signatureData ->
-                                val pageIndex = currentPageIndex
-                                val currentList = signaturesOnPage[pageIndex] ?: emptyList()
-                                signaturesOnPage[pageIndex] = currentList + signatureData
+                    SignaturePadScreen(
+                        onSignatureConfirmed = { signatureData ->
+                            val pageIndex = currentPageIndex
+                            val currentList = signaturesOnPage[pageIndex] ?: emptyList()
+                            signaturesOnPage[pageIndex] = currentList + signatureData
 
-                                scope.launch {
-                                    sheetState.hide()
-                                    showBottomSheet = false
-                                }
-                            },
-                        )
-                    }
+                            scope.launch {
+                                sheetState.hide()
+                                showBottomSheet = false
+                            }
+                        },
+                    )
                 }
             }
         }
