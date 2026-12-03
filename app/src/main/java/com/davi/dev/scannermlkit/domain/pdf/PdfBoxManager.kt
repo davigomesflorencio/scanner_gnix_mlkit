@@ -75,7 +75,10 @@ object PdfBoxManager {
             }
 
             val outputFile = File(context.filesDir, "output_${System.currentTimeMillis()}.pdf")
-            document.save(outputFile)
+            writePdf(outputFile) {
+                document.save(it)
+                true
+            }
             PdfSaveResult.Success(outputFile)
         } catch (e: Exception) {
             e.printStackTrace()

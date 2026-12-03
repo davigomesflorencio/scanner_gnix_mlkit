@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
+import com.davi.dev.scannermlkit.domain.pdf.writePdf
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.components.feedback.UiMessage
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +16,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
-import java.io.FileOutputStream
 import java.io.InputStream
 
 class MergeDocumentViewModel(
@@ -48,8 +48,9 @@ class MergeDocumentViewModel(
                 // opening can fail when a picked file was deleted or moved, so it has to be inside the try
                 uris.mapNotNullTo(inputStreams) { uri -> context.contentResolver.openInputStream(uri) }
                 if (inputStreams.isNotEmpty()) {
-                    FileOutputStream(outputFile).use { outputStream ->
-                        PdfManager.mergePdfs(inputStreams, outputStream)
+                    writePdf(outputFile) {
+                        PdfManager.mergePdfs(inputStreams, it)
+                        true
                     }
                     _mergeStatus.emit(UiMessage(getApplication<Application>().getString(R.string.pdf_created_in, outputFile.name), MessageType.Success))
                 } else {

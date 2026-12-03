@@ -1,5 +1,6 @@
 package com.davi.dev.scannermlkit.presentation.components
 
+import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.util.Log
@@ -31,59 +32,45 @@ import com.davi.dev.scannermlkit.presentation.screens.home.ImagePdfPreview
 import java.io.File
 import java.io.FileOutputStream
 
+/** A readable file for the picked [uri] (content uris are copied to the cache) and the name to show for it. */
+internal fun pickedPdf(
+    context: Context,
+    uri: Uri,
+): Pair<File, String>? = when (uri.scheme) {
+    "file" -> uri.path?.let(::File)?.let { it to it.name }
+
+    "content" ->
+        try {
+            val name =
+                context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
+                    val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (cursor.moveToFirst() && index != -1) cursor.getString(index) else null
+                } ?: uri.lastPathSegment
+            name?.let {
+                // the name comes from another app, so it must not be able to point outside the cache
+                val copy = File(context.cacheDir, "temp_pdf_${System.currentTimeMillis()}_${it.substringAfterLast('/')}")
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    FileOutputStream(copy).use { output -> input.copyTo(output) }
+                }
+                copy to it
+            }
+        } catch (e: Exception) {
+            Log.e("PDFSimpleItem", "Error processing content Uri to File: $uri", e)
+            null
+        }
+
+    else -> null
+}
+
 @Composable
 fun PDFSimpleItem(uri: Uri) {
     val context = LocalContext.current
-    val contentResolver = context.contentResolver
 
-    val file: File? =
-        remember(uri) {
-            when (uri.scheme) {
-                "file" -> {
-                    uri.path?.let(::File)
-                }
+    val picked = remember(uri) { pickedPdf(context, uri) }
+    val file = picked?.first
 
-                "content" -> {
-                    try {
-                        val fileNameFromUri =
-                            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                                if (cursor.moveToFirst()) {
-                                    val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                                    if (nameIndex != -1) cursor.getString(nameIndex) else null
-                                } else {
-                                    null
-                                }
-                            } ?: uri.lastPathSegment
-
-                        if (fileNameFromUri != null) {
-                            val tempFile = File(context.cacheDir, "temp_pdf_${System.currentTimeMillis()}_$fileNameFromUri")
-                            contentResolver.openInputStream(uri)?.use { inputStream ->
-                                FileOutputStream(tempFile).use { outputStream ->
-                                    inputStream.copyTo(outputStream)
-                                }
-                            }
-                            tempFile
-                        } else {
-                            null
-                        }
-                    } catch (e: Exception) {
-                        Log.e("PDFItemMerged", "Error processing content Uri to File: $uri", e)
-                        null
-                    }
-                }
-
-                else -> {
-                    null
-                }
-            }
-        }
-
-    val unknownFileName = stringResource(R.string.unknown_file_name)
     val unknownDate = stringResource(R.string.unknown_date)
-    val fileName =
-        remember(file, uri) {
-            file?.name ?: uri.lastPathSegment ?: unknownFileName
-        }
+    val fileName = picked?.second ?: uri.lastPathSegment ?: stringResource(R.string.unknown_file_name)
 
     val formattedDate =
         remember(file) {

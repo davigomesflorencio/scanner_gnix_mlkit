@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
+import com.davi.dev.scannermlkit.domain.pdf.writePdf
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.components.feedback.UiMessage
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +16,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
-import java.io.FileOutputStream
 
 class ProtectPdfViewModel(
     application: Application,
@@ -53,14 +53,12 @@ class ProtectPdfViewModel(
                 val outputFile = File(outputDir, if (fileName.endsWith(".pdf")) fileName else "$fileName.pdf")
 
                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                    FileOutputStream(outputFile).use { outputStream ->
-                        val success = PdfManager.protectPdf(inputStream, outputStream, password, confirmPassword)
-                        if (success) {
-                            _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.pdf_protected, outputFile.name), MessageType.Success))
-                            _selectedPdfUri.value = null
-                        } else {
-                            _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.error_protecting_pdf), MessageType.Error))
-                        }
+                    val success = writePdf(outputFile) { PdfManager.protectPdf(inputStream, it, password, confirmPassword) }
+                    if (success) {
+                        _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.pdf_protected, outputFile.name), MessageType.Success))
+                        _selectedPdfUri.value = null
+                    } else {
+                        _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.error_protecting_pdf), MessageType.Error))
                     }
                 } ?: run {
                     _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.could_not_open_file), MessageType.Error))
