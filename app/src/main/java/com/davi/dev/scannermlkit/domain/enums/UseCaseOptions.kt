@@ -62,11 +62,4 @@ enum class UseCaseOptions(
         backgroundColor = Color(0XFFfff1f1),
         route = Routes.SignPDF,
     ),
-    ALLTOOLS(
-        R.string.tool_all_tools,
-        R.drawable.ic_grid_2x2,
-        color = Color(0xFF4d6aff),
-        backgroundColor = Color(0XFFf1f2fe),
-        route = Routes.AllTools,
-    ),
 }

@@ -44,7 +44,6 @@ import com.davi.dev.scannermlkit.presentation.components.feedback.FeedbackHost
 import com.davi.dev.scannermlkit.presentation.components.feedback.FeedbackVisuals
 import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
 import com.davi.dev.scannermlkit.presentation.screens.account.AccountScreen
-import com.davi.dev.scannermlkit.presentation.screens.allTools.AllToolsScreen
 import com.davi.dev.scannermlkit.presentation.screens.compressPdf.CompressPdfScreen
 import com.davi.dev.scannermlkit.presentation.screens.history.HistoryScreen
 import com.davi.dev.scannermlkit.presentation.screens.home.Home
@@ -356,12 +355,6 @@ fun AppNavHost(
                             is Routes.WatermarkPdf -> {
                                 NavEntry(key) {
                                     WatermarkPdfScreen(watermarkPdfViewModel = watermarkPdfViewModel, onSuccess = goHome)
-                                }
-                            }
-
-                            is Routes.AllTools -> {
-                                NavEntry(key) {
-                                    AllToolsScreen(backStack)
                                 }
                             }
 
