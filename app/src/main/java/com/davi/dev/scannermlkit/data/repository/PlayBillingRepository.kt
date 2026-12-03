@@ -27,6 +27,8 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.coroutines.resume
 
@@ -65,21 +67,26 @@ class PlayBillingRepository(
             .enableAutoServiceReconnection()
             .build()
 
-    private suspend fun connect(): Boolean = client.isReady ||
-        withTimeoutOrNull(TIMEOUT_MS) {
-            suspendCancellableCoroutine { continuation ->
-                client.startConnection(
-                    object : BillingClientStateListener {
-                        override fun onBillingSetupFinished(result: BillingResult) {
-                            // called again on automatic reconnections
-                            if (continuation.isActive) continuation.resume(result.responseCode == BillingClient.BillingResponseCode.OK)
-                        }
+    private val connecting = Mutex()
 
-                        override fun onBillingServiceDisconnected() = Unit
-                    },
-                )
-            }
-        } == true
+    // One at a time: a second startConnection while the first is still connecting fails, and Home and the paywall ask together.
+    private suspend fun connect(): Boolean = connecting.withLock {
+        client.isReady ||
+            withTimeoutOrNull(TIMEOUT_MS) {
+                suspendCancellableCoroutine { continuation ->
+                    client.startConnection(
+                        object : BillingClientStateListener {
+                            override fun onBillingSetupFinished(result: BillingResult) {
+                                // called again on automatic reconnections
+                                if (continuation.isActive) continuation.resume(result.responseCode == BillingClient.BillingResponseCode.OK)
+                            }
+
+                            override fun onBillingServiceDisconnected() = Unit
+                        },
+                    )
+                }
+            } == true
+    }
 
     override suspend fun refresh(): Boolean {
         if (!connect()) return premium.value
