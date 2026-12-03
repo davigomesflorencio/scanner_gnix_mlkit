@@ -58,5 +58,8 @@ object Routes {
     data object Account : NavKey
 
     @Serializable
+    data object Paywall : NavKey
+
+    @Serializable
     data object PrivacyPolicyTerms : NavKey
 }

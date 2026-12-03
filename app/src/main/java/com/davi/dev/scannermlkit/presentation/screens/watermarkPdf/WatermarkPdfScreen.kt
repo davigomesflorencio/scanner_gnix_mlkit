@@ -30,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -48,10 +49,12 @@ import java.util.Locale
 fun WatermarkPdfScreen(
     watermarkPdfViewModel: WatermarkPdfViewModel = viewModel(),
     onSuccess: () -> Unit = {},
+    onLimitReached: () -> Unit = {},
 ) {
     val feedback = LocalFeedback.current
     val context = LocalContext.current
     val selectedPdfUri by watermarkPdfViewModel.pdfFileUri.collectAsState()
+    val remainingUses by watermarkPdfViewModel.remainingUses.collectAsState(initial = null)
 
     var watermarkText by remember { mutableStateOf("") }
     var tiled by remember { mutableStateOf(true) }
@@ -70,6 +73,10 @@ fun WatermarkPdfScreen(
         }
     }
 
+    LaunchedEffect(Unit) {
+        watermarkPdfViewModel.limitReached.collect { onLimitReached() }
+    }
+
     Column(
         modifier =
         Modifier
@@ -81,6 +88,15 @@ fun WatermarkPdfScreen(
             title = stringResource(R.string.watermark_pdf),
             description = stringResource(R.string.watermark_description),
         )
+
+        remainingUses?.let {
+            Text(
+                text = pluralStringResource(R.plurals.free_uses_left, it, it),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
 
         Button(
             onClick = { launcher.launch("application/pdf") },
