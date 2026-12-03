@@ -175,6 +175,7 @@
     <string name="email_not_confirmed">Email not confirmed. Check your inbox.</string>
     <string name="sign_in_failed_credentials">Sign in failed: Check your credentials.</string>
     <string name="sign_in_failed_connection">Sign in failed: Check your connection.</string>
+    <string name="no_internet_connection">No internet connection. Check your network and try again.</string>
     <string name="sign_in_error">An error occurred during sign in.</string>
     <string name="email_already_in_use">This email is already in use.</string>
     <string name="account_creation_failed">Account creation failed: %1$s</string>

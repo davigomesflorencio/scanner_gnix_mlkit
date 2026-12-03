@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.IOException
 import java.security.MessageDigest
 import java.util.UUID
 
@@ -97,6 +98,9 @@ class AuthViewModel @JvmOverloads constructor(
             } catch (e: RestException) {
                 Log.e("AuthViewModel", "RestException during sign in", e)
                 _authState.value = AuthState.Error(getApplication<Application>().getString(R.string.sign_in_failed_connection))
+            } catch (e: IOException) {
+                Log.w("AuthViewModel", "No internet connection", e)
+                _authState.value = AuthState.Error(getApplication<Application>().getString(R.string.no_internet_connection))
             } catch (e: Exception) {
                 Log.e("AuthViewModel", "Exception during sign in", e)
                 _authState.value = AuthState.Error(e.message ?: getApplication<Application>().getString(R.string.sign_in_error))
@@ -125,6 +129,9 @@ class AuthViewModel @JvmOverloads constructor(
             } catch (e: RestException) {
                 Log.e("AuthViewModel", "RestException during sign up", e)
                 _authState.value = AuthState.Error(getApplication<Application>().getString(R.string.account_creation_failed_connection))
+            } catch (e: IOException) {
+                Log.w("AuthViewModel", "No internet connection", e)
+                _authState.value = AuthState.Error(getApplication<Application>().getString(R.string.no_internet_connection))
             } catch (e: Exception) {
                 Log.e("AuthViewModel", "Exception during sign up", e)
                 _authState.value = AuthState.Error(e.message ?: getApplication<Application>().getString(R.string.account_creation_error))
@@ -199,6 +206,9 @@ class AuthViewModel @JvmOverloads constructor(
             } catch (e: RestException) {
                 Log.e("AuthViewModel", "RestException", e)
                 _authState.value = AuthState.Error(getApplication<Application>().getString(R.string.server_auth_failed))
+            } catch (e: IOException) {
+                Log.w("AuthViewModel", "No internet connection", e)
+                _authState.value = AuthState.Error(getApplication<Application>().getString(R.string.no_internet_connection))
             } catch (e: Exception) {
                 Log.e("AuthViewModel", "Exception", e)
                 _authState.value = AuthState.Error(e.message ?: getApplication<Application>().getString(R.string.unknown_error))

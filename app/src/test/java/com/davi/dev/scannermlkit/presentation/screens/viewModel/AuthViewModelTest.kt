@@ -93,6 +93,22 @@ class AuthViewModelTest {
     }
 
     @Test
+    fun signInWithEmail_withoutInternetShowsTheOfflineMessageNotTheRawError() {
+        repository.failure = java.io.IOException("HTTP request to https://x.supabase.co failed: Unable to resolve host")
+        val vm = vm()
+        vm.signInWithEmail("a@b.com", "secret")
+        assertEquals(AuthState.Error(app().getString(R.string.no_internet_connection)), vm.authState.value)
+    }
+
+    @Test
+    fun signUp_withoutInternetShowsTheOfflineMessage() {
+        repository.failure = java.io.IOException("offline")
+        val vm = vm()
+        vm.signUp("Ana", "a@b.com", "secret")
+        assertEquals(AuthState.Error(app().getString(R.string.no_internet_connection)), vm.authState.value)
+    }
+
+    @Test
     fun signUp_endsInAccountCreated() {
         val vm = vm()
         vm.signUp("Ana", "a@b.com", "secret")
