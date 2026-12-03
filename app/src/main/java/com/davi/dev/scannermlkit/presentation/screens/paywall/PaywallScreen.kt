@@ -93,7 +93,7 @@ fun PaywallScreen(
                 ) {
                     Text(stringResource(if (plan?.trialDays != null) R.string.start_free_trial else R.string.subscribe))
                 }
-                TextButton(onClick = viewModel::restore) { Text(stringResource(R.string.restore_purchases)) }
+                TextButton(onClick = { viewModel.restore(onLoginRequired) }) { Text(stringResource(R.string.restore_purchases)) }
             }
             message?.let {
                 Text(stringResource(it), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)

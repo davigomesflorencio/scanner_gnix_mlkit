@@ -7,8 +7,7 @@ import com.davi.dev.scannermlkit.app
 import com.davi.dev.scannermlkit.domain.repository.AuthRepository
 import com.davi.dev.scannermlkit.domain.repository.BillingEvent
 import com.davi.dev.scannermlkit.waitUntil
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,9 +16,15 @@ import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 
 private class PaywallAuth(
-    var userId: String?,
+    userId: String?,
 ) : AuthRepository {
-    override val googleUserId: Flow<String?> = flowOf(userId)
+    override val googleUserId = MutableStateFlow(userId)
+
+    var userId: String?
+        get() = googleUserId.value
+        set(value) {
+            googleUserId.value = value
+        }
 
     override suspend fun currentGoogleUserId() = userId
 
@@ -93,10 +98,28 @@ class PaywallViewModelTest {
     @Test
     fun restoreSaysWhenThereIsNothingAndClearsWhenThereIs() {
         val vm = viewModel()
-        vm.restore()
+        vm.restore {}
         waitUntil { vm.message.value == R.string.no_subscription_found }
         billing.owned = true
-        vm.restore()
+        vm.restore {}
         waitUntil { vm.message.value == null && vm.isPremium.value }
+    }
+
+    @Test
+    fun premiumIsHiddenAfterSigningOut() {
+        billing.owned = true
+        val vm = viewModel()
+        waitUntil { vm.isPremium.value }
+        auth.userId = null
+        waitUntil { !vm.isPremium.value }
+    }
+
+    @Test
+    fun restoreAsksForLoginFirst() {
+        auth.userId = null
+        val vm = viewModel()
+        var asked = false
+        vm.restore { asked = true }
+        waitUntil { asked }
     }
 }
