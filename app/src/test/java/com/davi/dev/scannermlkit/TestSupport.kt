@@ -4,13 +4,18 @@ import android.app.Application
 import android.net.Uri
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
+import com.davi.dev.scannermlkit.domain.model.Feature
+import com.davi.dev.scannermlkit.domain.repository.UsageRepository
 import com.itextpdf.kernel.geom.PageSize
 import com.itextpdf.kernel.pdf.PdfDocument
 import com.itextpdf.kernel.pdf.PdfReader
 import com.itextpdf.kernel.pdf.PdfWriter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.junit.Assert.fail
 import org.robolectric.Shadows.shadowOf
@@ -55,5 +60,24 @@ fun waitUntil(
         shadowOf(Looper.getMainLooper()).idle()
         if (System.currentTimeMillis() > end) fail("condition not met in ${timeoutMs}ms")
         Thread.sleep(20)
+    }
+}
+
+/** In-memory [UsageRepository] with the real limits, so view model tests do not touch Room. */
+class FakeUsageRepository(
+    used: Map<Feature, Int> = emptyMap(),
+) : UsageRepository {
+    private val usedByFeature = MutableStateFlow(used)
+    val registered = CopyOnWriteArrayList<Feature>()
+
+    private fun left(feature: Feature) = (feature.freeUses - (usedByFeature.value[feature] ?: 0)).coerceAtLeast(0)
+
+    override fun remaining(feature: Feature): Flow<Int> = usedByFeature.map { left(feature) }
+
+    override suspend fun canUse(feature: Feature) = left(feature) > 0
+
+    override suspend fun registerUse(feature: Feature) {
+        registered += feature
+        usedByFeature.value += feature to ((usedByFeature.value[feature] ?: 0) + 1)
     }
 }

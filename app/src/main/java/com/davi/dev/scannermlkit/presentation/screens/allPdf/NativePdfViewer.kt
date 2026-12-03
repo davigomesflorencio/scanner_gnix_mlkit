@@ -43,9 +43,11 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.davi.dev.scannermlkit.R
+import com.davi.dev.scannermlkit.domain.model.Feature
 import com.davi.dev.scannermlkit.domain.model.SignatureData
 import com.davi.dev.scannermlkit.domain.pdf.PdfBoxManager
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
@@ -56,6 +58,7 @@ import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.navigation.Routes
 import com.davi.dev.scannermlkit.presentation.screens.signaturepad.SignaturePadScreen
+import com.davi.dev.scannermlkit.presentation.screens.viewModel.UsageViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,6 +70,7 @@ import java.io.FileOutputStream
 fun NativePdfViewer(
     uri: Uri,
     navBackStack: NavBackStack<NavKey>,
+    usageViewModel: UsageViewModel = viewModel(),
 ) {
     val feedback = LocalFeedback.current
     val resources = LocalResources.current
@@ -192,6 +196,11 @@ fun NativePdfViewer(
                                 return@launch
                             }
 
+                            if (!usageViewModel.canUse(Feature.SIGNATURE)) {
+                                withContext(Dispatchers.Main) { navBackStack.add(Routes.Paywall) }
+                                return@launch
+                            }
+
                             val uriToProcess = currentUri ?: return@launch
                             val originalFile = File(context.cacheDir, "original_temp_${System.currentTimeMillis()}.pdf")
 
@@ -228,6 +237,8 @@ fun NativePdfViewer(
                                     paths = firstPageSignatures,
                                     viewSize = viewSize,
                                 )
+
+                            if (result is PdfSaveResult.Success) usageViewModel.registerUse(Feature.SIGNATURE)
 
                             withContext(Dispatchers.Main) {
                                 when (result) {

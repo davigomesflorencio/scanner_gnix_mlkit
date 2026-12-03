@@ -16,6 +16,12 @@
     <string name="export_pdf">Export PDF</string>
     <string name="share_doc">Share doc</string>
     <string name="back">Back</string>
+    <string name="paywall_title">Free uses finished</string>
+    <string name="paywall_message">You have used all the free uses of this feature. The Premium plan, with unlimited use, is coming soon.</string>
+    <plurals name="free_uses_left">
+        <item quantity="one">%d free use left</item>
+        <item quantity="other">%d free uses left</item>
+    </plurals>
     <string name="options_doc">Options doc</string>
     <string name="save_to_device">Save to device</string>
     <string name="export">Export</string>

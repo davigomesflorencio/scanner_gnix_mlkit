@@ -2,8 +2,10 @@ package com.davi.dev.scannermlkit.presentation.screens.viewModel
 
 import android.net.Uri
 import com.davi.dev.scannermlkit.Collector
+import com.davi.dev.scannermlkit.FakeUsageRepository
 import com.davi.dev.scannermlkit.app
 import com.davi.dev.scannermlkit.clearPdfs
+import com.davi.dev.scannermlkit.domain.model.Feature
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
 import com.davi.dev.scannermlkit.pdf
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
@@ -24,13 +26,14 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 class WatermarkPdfViewModelTest {
     private val application = app()
+    private val usage = FakeUsageRepository()
     private lateinit var vm: WatermarkPdfViewModel
     private fun out(name: String) = File(application.filesDir, name)
 
     @Before
     fun setUp() {
         application.clearPdfs()
-        vm = WatermarkPdfViewModel(application)
+        vm = WatermarkPdfViewModel(application, usage)
     }
 
     @After
@@ -74,5 +77,55 @@ class WatermarkPdfViewModelTest {
         vm.addWatermark("X", "marked")
         waitUntil { messages.items.isNotEmpty() }
         assertEquals(MessageType.Error, messages.items.first().type)
+    }
+
+    @Test
+    fun addWatermark_spendsOneFreeUseOnSuccess() {
+        vm.setFileUri(application.pdf("a.pdf", 595f).uri())
+        val messages = Collector(vm.watermarkStatus)
+        vm.addWatermark("X", "marked")
+        waitUntil { messages.items.isNotEmpty() }
+        assertEquals(listOf(Feature.WATERMARK), usage.registered)
+    }
+
+    @Test
+    fun addWatermark_doesNotSpendAUseWhenItFails() {
+        vm.setFileUri(out("bad.pdf").also { it.writeText("not a pdf") }.uri())
+        val messages = Collector(vm.watermarkStatus)
+        vm.addWatermark("X", "marked")
+        waitUntil { messages.items.isNotEmpty() }
+        assertTrue(usage.registered.isEmpty())
+    }
+
+    @Test
+    fun addWatermark_isBlockedWhenTheFreeUsesAreOver() {
+        val blocked = FakeUsageRepository(mapOf(Feature.WATERMARK to Feature.WATERMARK.freeUses))
+        val limitedVm = WatermarkPdfViewModel(application, blocked)
+        limitedVm.setFileUri(application.pdf("a.pdf", 595f).uri())
+        val limit = Collector(limitedVm.limitReached)
+        val messages = Collector(limitedVm.watermarkStatus)
+        limitedVm.addWatermark("X", "marked")
+        waitUntil { limit.items.isNotEmpty() }
+        Thread.sleep(200)
+        assertFalse(out("marked.pdf").exists())
+        assertTrue(messages.items.isEmpty())
+        assertTrue(blocked.registered.isEmpty())
+    }
+
+    @Test
+    fun theSecondFreeUseWorksAndTheThirdIsBlocked() {
+        val source = application.pdf("a.pdf", 595f)
+        val messages = Collector(vm.watermarkStatus)
+        val limit = Collector(vm.limitReached)
+        repeat(Feature.WATERMARK.freeUses) { n ->
+            vm.setFileUri(source.uri())
+            vm.addWatermark("X", "marked$n")
+            waitUntil { messages.items.size == n + 1 }
+        }
+        vm.setFileUri(source.uri())
+        vm.addWatermark("X", "marked-over")
+        waitUntil { limit.items.isNotEmpty() }
+        assertFalse(out("marked-over.pdf").exists())
+        assertEquals(Feature.WATERMARK.freeUses, usage.registered.size)
     }
 }

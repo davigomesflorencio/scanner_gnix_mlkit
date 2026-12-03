@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import androidx.navigation3.runtime.NavKey
 import com.davi.dev.scannermlkit.R
+import com.davi.dev.scannermlkit.domain.model.Feature
 import com.davi.dev.scannermlkit.presentation.navigation.Routes
 
 enum class UseCaseOptions(
@@ -12,6 +13,7 @@ enum class UseCaseOptions(
     var color: Color,
     var backgroundColor: Color = Color.White,
     var route: NavKey,
+    val feature: Feature? = null,
 ) {
     SCANCODE(
         R.string.tool_scan_code,
@@ -26,6 +28,7 @@ enum class UseCaseOptions(
         color = Color(0xFFa9715e),
         backgroundColor = Color(0XFFfbf2f1),
         route = Routes.WatermarkPdf,
+        feature = Feature.WATERMARK,
     ),
     SPLITPDF(
         R.string.split_pdf,
@@ -61,5 +64,6 @@ enum class UseCaseOptions(
         color = Color(0xFFfc7e7f),
         backgroundColor = Color(0XFFfff1f1),
         route = Routes.SignPDF,
+        feature = Feature.SIGNATURE,
     ),
 }

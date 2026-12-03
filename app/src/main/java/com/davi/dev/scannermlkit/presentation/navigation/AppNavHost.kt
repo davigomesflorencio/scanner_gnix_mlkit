@@ -50,6 +50,7 @@ import com.davi.dev.scannermlkit.presentation.screens.home.Home
 import com.davi.dev.scannermlkit.presentation.screens.home.PdfAction
 import com.davi.dev.scannermlkit.presentation.screens.legal.PrivacyPolicyTermsScreen
 import com.davi.dev.scannermlkit.presentation.screens.mergePdf.MergePdfScreen
+import com.davi.dev.scannermlkit.presentation.screens.paywall.PaywallScreen
 import com.davi.dev.scannermlkit.presentation.screens.protectPdf.ProtectPdfScreen
 import com.davi.dev.scannermlkit.presentation.screens.scannerDocument.ScannerDocument
 import com.davi.dev.scannermlkit.presentation.screens.scannerQrCode.ScannerQrCode
@@ -354,7 +355,17 @@ fun AppNavHost(
 
                             is Routes.WatermarkPdf -> {
                                 NavEntry(key) {
-                                    WatermarkPdfScreen(watermarkPdfViewModel = watermarkPdfViewModel, onSuccess = goHome)
+                                    WatermarkPdfScreen(
+                                        watermarkPdfViewModel = watermarkPdfViewModel,
+                                        onSuccess = goHome,
+                                        onLimitReached = { backStack.add(Routes.Paywall) },
+                                    )
+                                }
+                            }
+
+                            is Routes.Paywall -> {
+                                NavEntry(key) {
+                                    PaywallScreen(onBack = { backStack.removeLastOrNull() })
                                 }
                             }
 
