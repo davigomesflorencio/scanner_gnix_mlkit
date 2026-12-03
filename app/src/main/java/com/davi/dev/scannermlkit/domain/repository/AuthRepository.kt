@@ -1,7 +1,7 @@
 package com.davi.dev.scannermlkit.domain.repository
 
 interface AuthRepository {
-    fun hasSession(): Boolean
+    suspend fun hasSession(): Boolean
 
     fun avatarUrl(): String?
 
