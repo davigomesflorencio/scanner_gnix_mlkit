@@ -1,6 +1,7 @@
 [versions]
 robolectric = "4.16"
 room = "2.8.5"
+billing = "9.1.0"
 ksp = "2.3.15"
 testCore = "1.7.0"
 paging = "3.3.6"
@@ -60,6 +61,7 @@ app-update-ktx = { module = "com.google.android.play:app-update-ktx", version.re
 androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
 androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
 androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+billing-ktx = { module = "com.android.billingclient:billing-ktx", version.ref = "billing" }
 auth-kt = { module = "io.github.jan-tennert.supabase:auth-kt" }
 postgrest-kt = { module = "io.github.jan-tennert.supabase:postgrest-kt" }
 barcode-scanning = { module = "com.google.mlkit:barcode-scanning", version.ref = "barcodeScanning" }

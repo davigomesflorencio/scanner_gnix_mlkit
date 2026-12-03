@@ -15,3 +15,6 @@
 local.properties
 ./app/release/
 keystore.properties
+# signing keys never go to the repository
+*.jks
+*.keystore
