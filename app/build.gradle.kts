@@ -165,6 +165,7 @@ dependencies {
     implementation(libs.auth.kt)
 
     implementation(libs.postgrest.kt)
+    implementation(libs.billing.ktx)
     implementation(libs.ktor.client.android)
 
     implementation(libs.androidx.credentials)
