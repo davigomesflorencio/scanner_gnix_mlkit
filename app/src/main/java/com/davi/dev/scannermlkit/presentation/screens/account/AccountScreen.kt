@@ -5,13 +5,18 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Login
 import androidx.compose.material.icons.automirrored.filled.Logout
@@ -20,15 +25,16 @@ import androidx.compose.material.icons.filled.Brightness7
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Support
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
@@ -38,8 +44,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import androidx.navigation3.runtime.NavBackStack
@@ -58,157 +64,108 @@ fun AccountScreen(
     onSignOut: () -> Unit,
 ) {
     LazyColumn(
-        modifier =
-        Modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         item {
-            Text(
-                text = stringResource(R.string.account_and_settings),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(bottom = 16.dp),
-            )
-        }
-
-        // Theme Mode Section
-        item {
-            SectionTitle(title = stringResource(R.string.theme))
-            Card(
-                modifier =
-                Modifier
-                    .fillMaxWidth(),
-            ) {
-                ThemeOption(
-                    title = stringResource(R.string.light),
-                    icon = Icons.Default.Brightness7,
-                    selected = viewModel.themeMode == ThemeMode.LIGHT,
-                    onClick = { viewModel.setTheme(ThemeMode.LIGHT) },
-                )
-                ThemeOption(
-                    title = stringResource(R.string.dark),
-                    icon = Icons.Default.Brightness4,
-                    selected = viewModel.themeMode == ThemeMode.DARK,
-                    onClick = { viewModel.setTheme(ThemeMode.DARK) },
-                )
-                ThemeOption(
-                    title = stringResource(R.string.system_default),
-                    icon = Icons.Default.BrightnessAuto,
-                    selected = viewModel.themeMode == ThemeMode.SYSTEM,
-                    onClick = { viewModel.setTheme(ThemeMode.SYSTEM) },
-                )
+            SectionTitle(stringResource(R.string.theme))
+            SettingsCard {
+                val modes =
+                    listOf(
+                        Triple(ThemeMode.LIGHT, R.string.light, Icons.Default.Brightness7),
+                        Triple(ThemeMode.DARK, R.string.dark, Icons.Default.Brightness4),
+                        Triple(ThemeMode.SYSTEM, R.string.theme_system, Icons.Default.BrightnessAuto),
+                    )
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    modes.forEach { (mode, label, icon) ->
+                        ThemeModeTile(
+                            label = stringResource(label),
+                            icon = icon,
+                            selected = viewModel.themeMode == mode,
+                            onClick = { viewModel.setTheme(mode) },
+                            modifier = Modifier.weight(1f),
+                        )
+                    }
+                }
             }
         }
 
-        item { HorizontalDivider() }
-
-        // Theme Color Section
         item {
-            SectionTitle(title = stringResource(R.string.primary_color))
-            Card(
-                modifier =
-                Modifier
-                    .fillMaxWidth(),
-            ) {
-                LazyRow(
-                    modifier =
-                    Modifier
-                        .padding(vertical = 16.dp, horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(15.dp),
+            SectionTitle(stringResource(R.string.primary_color))
+            SettingsCard {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(16.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     viewModel.colorOptions.forEach { colorOption ->
-                        item {
-                            Column(
-                                verticalArrangement = Arrangement.Center,
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                            ) {
-                                ColorCircle(
-                                    color = colorOption.color,
-                                    selected = viewModel.selectedColor == colorOption,
-                                    onClick = { viewModel.setColor(colorOption) },
-                                )
-                                Text(
-                                    stringResource(colorOption.name),
-                                    textAlign = TextAlign.Center,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                )
-                            }
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            ColorCircle(
+                                color = colorOption.color,
+                                selected = viewModel.selectedColor == colorOption,
+                                onClick = { viewModel.setColor(colorOption) },
+                            )
+                            Text(
+                                stringResource(colorOption.name),
+                                style = MaterialTheme.typography.labelSmall,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
                         }
                     }
                 }
             }
         }
 
-        item { HorizontalDivider() }
-
-        // Info Section
         item {
-            SectionTitle(title = stringResource(R.string.app_info))
-            Card(
-                modifier =
-                Modifier
-                    .fillMaxWidth(),
-            ) {
+            SectionTitle(stringResource(R.string.app_info))
+            SettingsCard {
                 ListItem(
+                    colors = transparentListItem(),
                     headlineContent = { Text(stringResource(R.string.version)) },
                     supportingContent = { Text(viewModel.appVersion) },
                     leadingContent = { Icon(Icons.Default.Info, contentDescription = null) },
                 )
                 ListItem(
+                    colors = transparentListItem(),
                     headlineContent = { Text(stringResource(R.string.support)) },
                     supportingContent = { Text(viewModel.supportEmail) },
                     leadingContent = { Icon(Icons.Default.Support, contentDescription = null) },
                     modifier = Modifier.clickable { /* Handle support click */ },
                 )
                 ListItem(
+                    colors = transparentListItem(),
                     headlineContent = { Text(stringResource(R.string.privacy_policy_and_terms)) },
-                    leadingContent = { Icon(Icons.Default.Info, contentDescription = null) },
+                    leadingContent = { Icon(Icons.Default.PrivacyTip, contentDescription = null) },
                     modifier = Modifier.clickable { backStack.add(Routes.PrivacyPolicyTerms) },
                 )
             }
         }
 
-        item { HorizontalDivider() }
-
-        // Sign In / Sign Out Section (login is optional)
+        // Login is optional, so this is a single row instead of a section.
         item {
-            if (isLoggedIn) {
+            Spacer(Modifier.height(8.dp))
+            val tint = if (isLoggedIn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
+            SettingsCard {
                 ListItem(
+                    colors = transparentListItem(),
                     headlineContent = {
                         Text(
-                            stringResource(R.string.sign_out),
-                            color = MaterialTheme.colorScheme.error,
+                            stringResource(if (isLoggedIn) R.string.sign_out else R.string.sign_in),
+                            color = tint,
                             fontWeight = FontWeight.SemiBold,
                         )
                     },
                     leadingContent = {
                         Icon(
-                            Icons.AutoMirrored.Filled.Logout,
+                            if (isLoggedIn) Icons.AutoMirrored.Filled.Logout else Icons.AutoMirrored.Filled.Login,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.error,
+                            tint = tint,
                         )
                     },
-                    modifier = Modifier.clickable { onSignOut() },
-                )
-            } else {
-                ListItem(
-                    headlineContent = {
-                        Text(
-                            stringResource(R.string.sign_in),
-                            color = MaterialTheme.colorScheme.primary,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                    },
-                    leadingContent = {
-                        Icon(
-                            Icons.AutoMirrored.Filled.Login,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                    },
-                    modifier = Modifier.clickable { onSignIn() },
+                    modifier = Modifier.clickable { if (isLoggedIn) onSignOut() else onSignIn() },
                 )
             }
         }
@@ -216,35 +173,55 @@ fun AccountScreen(
 }
 
 @Composable
-fun SectionTitle(title: String) {
-    Text(
-        text = title,
-        style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.primary,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(vertical = 8.dp),
-    )
-}
-
-@Composable
-fun ThemeOption(
-    title: String,
+private fun ThemeModeTile(
+    label: String,
     icon: ImageVector,
     selected: Boolean,
     onClick: () -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    ListItem(
-        headlineContent = {
-            Text(
-                title,
-                style = MaterialTheme.typography.bodyMedium,
-            )
-        },
-        leadingContent = { Icon(icon, contentDescription = null) },
-        trailingContent = {
-            RadioButton(selected = selected, onClick = null)
-        },
-        modifier = Modifier.clickable { onClick() },
+    val container = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
+    val content = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier =
+        modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(container)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(vertical = 12.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = content, modifier = Modifier.size(24.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            color = content,
+            maxLines = 1,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+    }
+}
+
+@Composable
+private fun SettingsCard(content: @Composable () -> Unit) {
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
+        modifier = Modifier.fillMaxWidth(),
+    ) { Column { content() } }
+}
+
+@Composable
+private fun transparentListItem() = ListItemDefaults.colors(containerColor = Color.Transparent)
+
+@Composable
+fun SectionTitle(title: String) {
+    Text(
+        text = title,
+        style = MaterialTheme.typography.titleMedium,
+        color = MaterialTheme.colorScheme.primary,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.padding(start = 8.dp, top = 8.dp, bottom = 8.dp),
     )
 }
 
@@ -258,7 +235,7 @@ fun ColorCircle(
     Box(
         modifier =
         Modifier
-            .size(68.dp)
+            .size(44.dp)
             .clip(
                 if (selected) {
                     RoundedPolygon(MaterialShapes.Sunny).toShape(0)
@@ -266,8 +243,7 @@ fun ColorCircle(
                     CircleShape
                 },
             ).background(color)
-            .clickable { onClick() }
-            .padding(4.dp),
+            .clickable { onClick() },
         contentAlignment = Alignment.Center,
     ) {
         if (selected) {
@@ -276,7 +252,7 @@ fun ColorCircle(
                 contentDescription = stringResource(R.string.check),
                 modifier =
                 Modifier
-                    .size(44.dp)
+                    .size(26.dp)
                     .clip(CircleShape)
                     .background(Color.White.copy(alpha = 0.5f)),
             )
