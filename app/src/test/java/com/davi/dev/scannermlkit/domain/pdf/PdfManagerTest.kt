@@ -84,4 +84,54 @@ class PdfManagerTest {
     fun addWatermark_returnsFalseForInvalidInput() {
         assertFalse(PdfManager.addWatermark(ByteArrayInputStream("not a pdf".toByteArray()), ByteArrayOutputStream(), "x"))
     }
+
+    @Test
+    fun watermarkFontSize_isNowMuchSmallerThanTheOldFixed60() {
+        val widthAtSize1 = 7.5f // roughly "CONFIDENTIAL" in Helvetica
+        val tiled = PdfManager.watermarkFontSize(widthAtSize1, 595f, 842f, tiled = true)
+        assertTrue("tiled font $tiled", tiled in 12f..40f)
+        val single = PdfManager.watermarkFontSize(widthAtSize1, 595f, 842f, tiled = false)
+        assertTrue("single font $single", single in 24f..120f)
+        assertTrue(single > tiled)
+    }
+
+    @Test
+    fun watermarkFontSize_shrinksForALongText() {
+        val short = PdfManager.watermarkFontSize(5f, 595f, 842f, tiled = true)
+        val long = PdfManager.watermarkFontSize(30f, 595f, 842f, tiled = true)
+        assertTrue(long < short)
+    }
+
+    @Test
+    fun watermarkPositions_single_isOneCenteredMark() {
+        assertEquals(listOf(297.5f to 421f), PdfManager.watermarkPositions(595f, 842f, 200f, 30f, tiled = false))
+    }
+
+    @Test
+    fun watermarkPositions_tiled_staysOnThePageAndNeverTouches() {
+        val textWidth = 220f
+        val fontSize = 30f
+        val points = PdfManager.watermarkPositions(595f, 842f, textWidth, fontSize, tiled = true)
+        assertTrue("count ${points.size}", points.size in 4..40) // the old grid drew ~150 per page
+        assertTrue(points.all { (x, y) -> x in 0f..595f && y in 0f..842f })
+        val d = 0.70710678f
+        for (a in points.indices) {
+            for (b in a + 1 until points.size) {
+                val dx = points[b].first - points[a].first
+                val dy = points[b].second - points[a].second
+                val along = Math.abs((dx + dy) * d) // distance along the text direction
+                val across = Math.abs((dy - dx) * d)
+                // Two rotated boxes (textWidth x fontSize) cannot overlap if they are apart along or across the text.
+                assertTrue("marks $a and $b touch", along >= textWidth * 1.2f || across >= fontSize * 2f)
+            }
+        }
+    }
+
+    @Test
+    fun addWatermark_singleMarkAddsLessThanTheTiledPattern() {
+        val source = pdf(595f, 842f)
+        val tiled = run { assertTrue(PdfManager.addWatermark(ByteArrayInputStream(source), it, "CONFIDENTIAL", tiled = true)) }
+        val single = run { assertTrue(PdfManager.addWatermark(ByteArrayInputStream(source), it, "CONFIDENTIAL", tiled = false)) }
+        assertTrue(single.size < tiled.size)
+    }
 }

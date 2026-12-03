@@ -2,6 +2,7 @@ package com.davi.dev.scannermlkit.presentation.screens.watermarkPdf
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,7 +16,9 @@ import androidx.compose.material.icons.filled.FileUpload
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -51,6 +54,7 @@ fun WatermarkPdfScreen(
     val selectedPdfUri by watermarkPdfViewModel.pdfFileUri.collectAsState()
 
     var watermarkText by remember { mutableStateOf("") }
+    var tiled by remember { mutableStateOf(true) }
 
     val launcher =
         rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -106,13 +110,24 @@ fun WatermarkPdfScreen(
                 modifier = Modifier.fillMaxWidth(),
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(8.dp))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(R.string.watermark_repeat), style = MaterialTheme.typography.bodyLarge)
+                Switch(checked = tiled, onCheckedChange = { tiled = it })
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             Button(
                 enabled = watermarkText.isNotBlank(),
                 onClick = {
                     val timestamp = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.getDefault()).format(Date())
-                    watermarkPdfViewModel.addWatermark(watermarkText, "watermarked_$timestamp")
+                    watermarkPdfViewModel.addWatermark(watermarkText, "watermarked_$timestamp", tiled)
                 },
                 modifier = Modifier.fillMaxWidth(),
             ) {

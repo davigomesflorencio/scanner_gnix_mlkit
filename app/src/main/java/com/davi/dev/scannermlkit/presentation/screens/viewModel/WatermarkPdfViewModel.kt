@@ -33,6 +33,7 @@ class WatermarkPdfViewModel(
     fun addWatermark(
         text: String,
         fileName: String,
+        tiled: Boolean = true,
     ) {
         val uri = _pdfFileUri.value ?: return
 
@@ -48,7 +49,7 @@ class WatermarkPdfViewModel(
                     val success =
                         inputStream.use { input ->
                             FileOutputStream(outputFile).use { outputStream ->
-                                PdfManager.addWatermark(input, outputStream, text)
+                                PdfManager.addWatermark(input, outputStream, text, tiled)
                             }
                         }
 
