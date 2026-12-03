@@ -35,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davi.dev.scannermlkit.R
+import com.davi.dev.scannermlkit.domain.model.UseCheck
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.PDFSimpleItem
 import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
@@ -49,7 +50,7 @@ import java.util.Locale
 fun WatermarkPdfScreen(
     watermarkPdfViewModel: WatermarkPdfViewModel = viewModel(),
     onSuccess: () -> Unit = {},
-    onLimitReached: () -> Unit = {},
+    onBlocked: (UseCheck) -> Unit = {},
 ) {
     val feedback = LocalFeedback.current
     val context = LocalContext.current
@@ -74,7 +75,7 @@ fun WatermarkPdfScreen(
     }
 
     LaunchedEffect(Unit) {
-        watermarkPdfViewModel.limitReached.collect { onLimitReached() }
+        watermarkPdfViewModel.blocked.collect { onBlocked(it) }
     }
 
     Column(

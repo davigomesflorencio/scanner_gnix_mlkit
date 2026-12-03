@@ -16,6 +16,9 @@
     <string name="export_pdf">Export PDF</string>
     <string name="share_doc">Share doc</string>
     <string name="back">Back</string>
+    <string name="google_login_required_title">Sign in with Google</string>
+    <string name="google_login_required_message">Watermark and Sign PDF are available to users signed in with Google. Your free uses stay with your account.</string>
+    <string name="usage_check_offline">Could not check your free uses. Check your internet connection and try again.</string>
     <string name="paywall_title">Free uses finished</string>
     <string name="paywall_message">You have used all the free uses of this feature. The Premium plan, with unlimited use, is coming soon.</string>
     <plurals name="free_uses_left">

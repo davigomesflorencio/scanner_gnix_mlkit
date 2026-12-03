@@ -6,6 +6,7 @@ import com.davi.dev.scannermlkit.FakeUsageRepository
 import com.davi.dev.scannermlkit.app
 import com.davi.dev.scannermlkit.clearPdfs
 import com.davi.dev.scannermlkit.domain.model.Feature
+import com.davi.dev.scannermlkit.domain.model.UseCheck
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
 import com.davi.dev.scannermlkit.pdf
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
@@ -102,10 +103,11 @@ class WatermarkPdfViewModelTest {
         val blocked = FakeUsageRepository(mapOf(Feature.WATERMARK to Feature.WATERMARK.freeUses))
         val limitedVm = WatermarkPdfViewModel(application, blocked)
         limitedVm.setFileUri(application.pdf("a.pdf", 595f).uri())
-        val limit = Collector(limitedVm.limitReached)
+        val limit = Collector(limitedVm.blocked)
         val messages = Collector(limitedVm.watermarkStatus)
         limitedVm.addWatermark("X", "marked")
         waitUntil { limit.items.isNotEmpty() }
+        assertEquals(UseCheck.LIMIT_REACHED, limit.items.first())
         Thread.sleep(200)
         assertFalse(out("marked.pdf").exists())
         assertTrue(messages.items.isEmpty())
@@ -113,10 +115,23 @@ class WatermarkPdfViewModelTest {
     }
 
     @Test
+    fun addWatermark_asksForGoogleLoginWhenNobodyIsSignedInWithGoogle() {
+        val loggedOut = FakeUsageRepository(signedInWithGoogle = false)
+        val loggedOutVm = WatermarkPdfViewModel(application, loggedOut)
+        loggedOutVm.setFileUri(application.pdf("a.pdf", 595f).uri())
+        val blocked = Collector(loggedOutVm.blocked)
+        loggedOutVm.addWatermark("X", "marked")
+        waitUntil { blocked.items.isNotEmpty() }
+        assertEquals(UseCheck.LOGIN_REQUIRED, blocked.items.first())
+        assertFalse(out("marked.pdf").exists())
+        assertTrue(loggedOut.registered.isEmpty())
+    }
+
+    @Test
     fun theSecondFreeUseWorksAndTheThirdIsBlocked() {
         val source = application.pdf("a.pdf", 595f)
         val messages = Collector(vm.watermarkStatus)
-        val limit = Collector(vm.limitReached)
+        val limit = Collector(vm.blocked)
         repeat(Feature.WATERMARK.freeUses) { n ->
             vm.setFileUri(source.uri())
             vm.addWatermark("X", "marked$n")

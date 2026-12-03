@@ -8,6 +8,13 @@ import io.github.jan.supabase.auth.providers.Google
 import io.github.jan.supabase.auth.providers.builtin.Email
 import io.github.jan.supabase.auth.providers.builtin.IDToken
 import io.github.jan.supabase.auth.status.SessionStatus
+import io.github.jan.supabase.auth.user.UserInfo
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -24,6 +31,28 @@ class SupabaseAuthRepository(
         withTimeoutOrNull(INIT_TIMEOUT_MS) { auth.awaitInitialization() }
         // RefreshFailure (e.g. offline with an expired token) still has the session stored, so keep the user signed in.
         return auth.sessionStatus.value.let { it is SessionStatus.Authenticated || it is SessionStatus.RefreshFailure }
+    }
+
+    override val googleUserId: Flow<String?> = flow {
+        emitAll(
+            client()
+                .auth.sessionStatus
+                .filter { it !is SessionStatus.Initializing }
+                .map { (it as? SessionStatus.Authenticated)?.session?.user?.googleId() }
+                .distinctUntilChanged(),
+        )
+    }
+
+    override suspend fun currentGoogleUserId(): String? {
+        val auth = client().auth
+        withTimeoutOrNull(INIT_TIMEOUT_MS) { auth.awaitInitialization() }
+        return auth.currentUserOrNull()?.googleId()
+    }
+
+    private fun UserInfo.googleId(): String? {
+        val viaIdentity = identities.orEmpty().any { it.provider == "google" }
+        val viaMetadata = appMetadata?.get("provider")?.jsonPrimitive?.contentOrNull == "google"
+        return id.takeIf { viaIdentity || viaMetadata }
     }
 
     // Google sign-in stores the profile photo in the user metadata.

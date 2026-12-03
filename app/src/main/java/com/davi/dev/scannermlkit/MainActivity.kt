@@ -30,6 +30,7 @@ import com.davi.dev.scannermlkit.presentation.screens.viewModel.WatermarkPdfView
 import com.davi.dev.scannermlkit.presentation.theme.ScannermlkitTheme
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.createSupabaseClient
+import io.github.jan.supabase.postgrest.Postgrest
 
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
@@ -41,6 +42,7 @@ val supabase =
         require(key.isNotEmpty()) { "SUPABASE_KEY is missing from local.properties" }
         createSupabaseClient(supabaseUrl = url, supabaseKey = key) {
             install(Auth)
+            install(Postgrest)
         }
     }
 
