@@ -21,6 +21,10 @@
     <string name="usage_check_offline">Could not check your free uses. Check your internet connection and try again.</string>
     <string name="paywall_title">Free uses finished</string>
     <string name="paywall_message">You have used all the free uses of this feature. Premium gives unlimited watermark and signature.</string>
+    <string name="get_premium">Get Premium</string>
+    <string name="paywall_upgrade_title">Scanner Premium</string>
+    <string name="paywall_upgrade_message">Premium gives unlimited watermark and signature.</string>
+    <string name="profile_premium">Profile, Premium</string>
     <string name="premium_active_title">You are Premium</string>
     <string name="premium_active_message">Watermark and Sign PDF are unlimited.</string>
     <string name="price_per_month">%1$s / month</string>

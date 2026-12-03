@@ -72,6 +72,7 @@ import com.davi.dev.scannermlkit.presentation.screens.viewModel.ProtectPdfViewMo
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ScannerDocumentViewModel
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ScannerQrCodeViewModel
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.SplitPdfViewModel
+import com.davi.dev.scannermlkit.presentation.screens.viewModel.UsageViewModel
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.WatermarkPdfViewModel
 import com.davi.dev.scannermlkit.presentation.screens.watermarkPdf.WatermarkPdfScreen
 import com.davi.dev.scannermlkit.presentation.screens.welcome.WelcomeScreen
@@ -92,10 +93,12 @@ fun AppNavHost(
     homeViewModel: HomeViewModel = viewModel(),
     authViewModel: AuthViewModel = viewModel(),
     accountViewModel: AccountViewModel = viewModel(),
+    usageViewModel: UsageViewModel = viewModel(),
 ) {
     val backStack = rememberNavBackStack(Routes.Splash)
     val activity = LocalActivity.current
     val authState by authViewModel.authState.collectAsState()
+    val isPremium by usageViewModel.isPremium.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val goHome: () -> Unit = {
@@ -141,6 +144,7 @@ fun AppNavHost(
                         homeViewModel = homeViewModel,
                         avatarUrl = avatarUrl,
                         isSignedIn = authState is AuthState.Success,
+                        isPremium = isPremium,
                     )
                 }
             },
@@ -375,6 +379,7 @@ fun AppNavHost(
                             is Routes.Paywall -> {
                                 NavEntry(key) {
                                     PaywallScreen(
+                                        limitReached = key.limitReached,
                                         onBack = { backStack.removeLastOrNull() },
                                         onLoginRequired = { backStack.add(Routes.GoogleLoginRequired) },
                                         onPrivacy = { backStack.add(Routes.PrivacyPolicyTerms) },
@@ -388,6 +393,7 @@ fun AppNavHost(
                                         backStack = backStack,
                                         viewModel = accountViewModel,
                                         isLoggedIn = authState is AuthState.Success,
+                                        isPremium = isPremium,
                                         onSignIn = { backStack.add(Routes.Welcome) },
                                         onSignOut = {
                                             authViewModel.signOut()

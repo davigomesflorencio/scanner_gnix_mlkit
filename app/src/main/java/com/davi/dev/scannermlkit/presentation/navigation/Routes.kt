@@ -58,7 +58,10 @@ object Routes {
     data object Account : NavKey
 
     @Serializable
-    data object Paywall : NavKey
+    data class Paywall(
+        /** True when a blocked free use opened it, false when the user asked for Premium. */
+        val limitReached: Boolean = false,
+    ) : NavKey
 
     @Serializable
     data object GoogleLoginRequired : NavKey

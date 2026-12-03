@@ -2,9 +2,11 @@ package com.davi.dev.scannermlkit.presentation.components.appBar
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -31,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
@@ -60,6 +63,7 @@ fun AppBar(
     homeViewModel: HomeViewModel = viewModel(),
     avatarUrl: String? = null,
     isSignedIn: Boolean = false,
+    isPremium: Boolean = false,
 ) {
     val searchQuery by homeViewModel.searchQuery.collectAsState()
     val isSearchActive by homeViewModel.isSearchActive.collectAsState()
@@ -213,22 +217,46 @@ fun AppBar(
                             }
                         },
                     ) {
-                        if (avatarUrl != null) {
-                            AsyncImage(
-                                model = avatarUrl,
-                                contentDescription = stringResource(R.string.profile),
-                                modifier = Modifier.size(28.dp).clip(CircleShape),
-                            )
-                        } else {
-                            Icon(
-                                Icons.Default.AccountCircle,
-                                contentDescription = stringResource(R.string.profile),
-                                modifier = Modifier.size(28.dp),
-                            )
-                        }
+                        ProfileAvatar(avatarUrl, isPremium)
                     }
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun ProfileAvatar(
+    avatarUrl: String?,
+    isPremium: Boolean,
+) {
+    val description = stringResource(if (isPremium) R.string.profile_premium else R.string.profile)
+    Box {
+        if (avatarUrl != null) {
+            AsyncImage(
+                model = avatarUrl,
+                contentDescription = description,
+                modifier = Modifier.size(28.dp).clip(CircleShape),
+            )
+        } else {
+            Icon(
+                Icons.Default.AccountCircle,
+                contentDescription = description,
+                modifier = Modifier.size(28.dp),
+            )
+        }
+        if (isPremium) {
+            // sits on the top corner of the picture, tilted like a worn crown
+            Image(
+                painter = painterResource(R.drawable.ic_crown),
+                contentDescription = null,
+                modifier =
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 6.dp, y = (-8).dp)
+                    .rotate(25f)
+                    .size(18.dp),
+            )
+        }
     }
 }
