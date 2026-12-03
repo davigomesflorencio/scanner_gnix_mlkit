@@ -21,7 +21,7 @@ class PdfManagerTest {
 
     private fun widths(bytes: ByteArray): List<Float> = PdfDocument(PdfReader(ByteArrayInputStream(bytes))).use { d -> (1..d.numberOfPages).map { d.getPage(it).pageSize.width } }
 
-    private fun run(block: (ByteArrayOutputStream) -> Unit): ByteArray = ByteArrayOutputStream().also(block).toByteArray()
+    private fun output(block: (ByteArrayOutputStream) -> Unit): ByteArray = ByteArrayOutputStream().also(block).toByteArray()
 
     @Test
     fun getPageCount_countsPages() {
@@ -30,13 +30,13 @@ class PdfManagerTest {
 
     @Test
     fun mergePdfs_keepsTheGivenOrder() {
-        val merged = run { PdfManager.mergePdfs(listOf(ByteArrayInputStream(pdf(100f, 200f)), ByteArrayInputStream(pdf(300f))), it) }
+        val merged = output { PdfManager.mergePdfs(listOf(ByteArrayInputStream(pdf(100f, 200f)), ByteArrayInputStream(pdf(300f))), it) }
         assertEquals(listOf(100f, 200f, 300f), widths(merged))
     }
 
     @Test
     fun splitPdf_keepsOnlyTheRequestedRange() {
-        val split = run { PdfManager.splitPdf(ByteArrayInputStream(pdf(100f, 200f, 300f, 400f, 500f)), it, 2, 4) }
+        val split = output { PdfManager.splitPdf(ByteArrayInputStream(pdf(100f, 200f, 300f, 400f, 500f)), it, 2, 4) }
         assertEquals(listOf(200f, 300f, 400f), widths(split))
     }
 
@@ -44,14 +44,14 @@ class PdfManagerTest {
     fun protectPdf_encryptsAndDecryptNeedsTheRightPassword() {
         val source = pdf(100f, 200f)
         // the app uses the same password for user and owner; decrypting needs the owner password
-        val protected = run { assertTrue(PdfManager.protectPdf(ByteArrayInputStream(source), it, "secret", "secret")) }
+        val protected = output { assertTrue(PdfManager.protectPdf(ByteArrayInputStream(source), it, "secret", "secret")) }
         assertFalse(PdfManager.isPdfEncrypted(ByteArrayInputStream(source)))
         assertTrue(PdfManager.isPdfEncrypted(ByteArrayInputStream(protected)))
 
         val wrong = ByteArrayOutputStream()
         assertFalse(PdfManager.decryptPdf(ByteArrayInputStream(protected), wrong, "nope"))
 
-        val decrypted = run { assertTrue(PdfManager.decryptPdf(ByteArrayInputStream(protected), it, "secret")) }
+        val decrypted = output { assertTrue(PdfManager.decryptPdf(ByteArrayInputStream(protected), it, "secret")) }
         assertFalse(PdfManager.isPdfEncrypted(ByteArrayInputStream(decrypted)))
         assertEquals(listOf(100f, 200f), widths(decrypted))
     }
@@ -68,14 +68,14 @@ class PdfManagerTest {
 
     @Test
     fun compressPdf_producesAReadableDocumentWithTheSamePages() {
-        val compressed = run { PdfManager.compressPdf(ByteArrayInputStream(pdf(100f, 200f)), it, 9) }
+        val compressed = output { PdfManager.compressPdf(ByteArrayInputStream(pdf(100f, 200f)), it, 9) }
         assertEquals(listOf(100f, 200f), widths(compressed))
     }
 
     @Test
     fun addWatermark_keepsThePagesAndAddsContent() {
         val source = pdf(595f, 595f)
-        val marked = run { assertTrue(PdfManager.addWatermark(ByteArrayInputStream(source), it, "CONFIDENTIAL")) }
+        val marked = output { assertTrue(PdfManager.addWatermark(ByteArrayInputStream(source), it, "CONFIDENTIAL")) }
         assertEquals(listOf(595f, 595f), widths(marked))
         assertTrue(marked.size > source.size)
     }
@@ -130,8 +130,8 @@ class PdfManagerTest {
     @Test
     fun addWatermark_singleMarkAddsLessThanTheTiledPattern() {
         val source = pdf(595f, 842f)
-        val tiled = run { assertTrue(PdfManager.addWatermark(ByteArrayInputStream(source), it, "CONFIDENTIAL", tiled = true)) }
-        val single = run { assertTrue(PdfManager.addWatermark(ByteArrayInputStream(source), it, "CONFIDENTIAL", tiled = false)) }
+        val tiled = output { assertTrue(PdfManager.addWatermark(ByteArrayInputStream(source), it, "CONFIDENTIAL", tiled = true)) }
+        val single = output { assertTrue(PdfManager.addWatermark(ByteArrayInputStream(source), it, "CONFIDENTIAL", tiled = false)) }
         assertTrue(single.size < tiled.size)
     }
 }
