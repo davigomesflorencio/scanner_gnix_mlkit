@@ -131,7 +131,7 @@ fun AppNavHost(
             modifier = Modifier.fillMaxSize(),
             snackbarHost = { FeedbackHost(snackbarHostState) },
             topBar = {
-                if (backStack.last() !in listOf(Routes.Splash, Routes.Welcome)) {
+                if (backStack.last() !in listOf(Routes.Splash, Routes.Welcome) && backStack.last() !is Routes.ViewDocument) {
                     AppBar(
                         backStack = backStack,
                         homeViewModel = homeViewModel,
@@ -324,7 +324,7 @@ fun AppNavHost(
 
                             is Routes.ViewDocument -> {
                                 NavEntry(key) {
-                                    ViewDocumentPdf(key.filePath)
+                                    ViewDocumentPdf(key.filePath, onBack = { backStack.removeLastOrNull() })
                                 }
                             }
 

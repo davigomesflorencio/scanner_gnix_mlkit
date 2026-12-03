@@ -14,6 +14,7 @@
     <string name="sign_pdf">Sign PDF</string>
     <string name="export_pdf">Export PDF</string>
     <string name="share_doc">Share doc</string>
+    <string name="back">Back</string>
     <string name="options_doc">Options doc</string>
     <string name="save_to_device">Save to device</string>
     <string name="export">Export</string>
