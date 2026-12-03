@@ -1,0 +1,31 @@
+default_platform(:android)
+
+platform :android do
+  desc "Build the release bundle and send it to the Play closed testing track"
+  lane :beta do
+    # "alpha" is the API name of the default closed testing track. ("beta" is OPEN testing.)
+    track = ENV["PLAY_TRACK"].to_s.empty? ? "alpha" : ENV["PLAY_TRACK"]
+
+    # Play rejects a repeated versionCode, so take the highest one on any track and add 1.
+    # Credentials come from GOOGLE_APPLICATION_CREDENTIALS (Application Default Credentials).
+    latest = ["production", "beta", "alpha", "internal", track].uniq.flat_map do |name|
+      google_play_track_version_codes(track: name)
+    end.max.to_i
+    UI.user_error!("No versionCode found on Play; upload the first bundle by hand") if latest.zero?
+    ENV["VERSION_CODE"] = (latest + 1).to_s
+
+    gradle(task: "bundle", build_type: "Release", project_dir: ".")
+
+    upload_to_play_store(
+      track: track,
+      aab: "app/build/outputs/bundle/release/app-release.aab",
+      # An app never published to production only accepts "draft" releases.
+      release_status: ENV["PLAY_RELEASE_STATUS"].to_s.empty? ? "completed" : ENV["PLAY_RELEASE_STATUS"],
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_changelogs: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
+end
