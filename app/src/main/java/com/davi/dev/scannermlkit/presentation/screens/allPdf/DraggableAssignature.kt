@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Expand
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -134,14 +135,14 @@ fun DraggableAssignature(
             modifier =
             Modifier
                 .align(Alignment.TopStart)
-                .offset((-12).dp, (-12).dp)
-                .background(Color.Red, CircleShape)
-                .size(24.dp),
+                .offset((-14).dp, (-14).dp)
+                .background(MaterialTheme.colorScheme.error, CircleShape)
+                .size(28.dp),
         ) {
             Icon(
                 Icons.Default.Delete,
                 contentDescription = stringResource(R.string.delete),
-                tint = Color.White,
+                tint = MaterialTheme.colorScheme.onError,
                 modifier = Modifier.size(16.dp),
             )
         }
@@ -151,9 +152,9 @@ fun DraggableAssignature(
             modifier =
             Modifier
                 .align(Alignment.BottomEnd)
-                .offset(12.dp, 12.dp)
-                .background(Color.Blue, CircleShape)
-                .size(24.dp)
+                .offset(14.dp, 14.dp)
+                .background(MaterialTheme.colorScheme.primary, CircleShape)
+                .size(28.dp)
                 .pointerInput(Unit) {
                     detectDragGestures(
                         onDrag = { change, dragAmount ->
@@ -192,7 +193,7 @@ fun DraggableAssignature(
             Icon(
                 Icons.Default.Expand,
                 contentDescription = stringResource(R.string.expand),
-                tint = Color.White,
+                tint = MaterialTheme.colorScheme.onPrimary,
                 modifier = Modifier.size(16.dp),
             )
         }

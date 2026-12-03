@@ -8,27 +8,30 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,9 +43,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.graphics.shapes.RoundedPolygon
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.model.SignatureData
@@ -59,27 +62,32 @@ fun SignaturePadScreen(
     val selectedColor = viewModel.selectedPathColor
     val recentSignatures = viewModel.recentSignatures
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        // Color selection
+    Column(
+        modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp),
+    ) {
+        Text(
+            text = stringResource(R.string.sign_pdf),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+        )
+
+        Spacer(modifier = Modifier.height(12.dp))
+
         ColorSelectionRow(selectedColor = selectedColor) { color ->
             viewModel.setSelectedColor(color)
         }
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         Box(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .weight(1f)
-                .padding(8.dp),
+            modifier = Modifier.fillMaxWidth().height(220.dp),
+            contentAlignment = Alignment.Center,
         ) {
             Canvas(
                 modifier =
                 Modifier
-                    .fillMaxWidth()
-                    .height(400.dp)
-                    .background(Color.White, RoundedCornerShape(30.dp))
+                    .fillMaxSize()
+                    .background(Color.White, RoundedCornerShape(24.dp))
                     .pointerInput(Unit) {
                         // KEY CHANGED TO Unit
                         detectDragGestures(
@@ -140,34 +148,46 @@ fun SignaturePadScreen(
                     }
                 }
             }
+            if (currentPath.isEmpty && viewModel.currentSignatureData == null) {
+                Text(
+                    text = stringResource(R.string.sign_here),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = Color.Gray,
+                )
+            }
         }
 
         // Controls
         Row(
-            modifier =
-            Modifier
-                .fillMaxWidth()
-                .padding(8.dp),
-            horizontalArrangement = Arrangement.SpaceAround,
+            modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Button(onClick = { viewModel.clearSignature() }) {
-                Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.clear))
+            OutlinedButton(
+                onClick = { viewModel.clearSignature() },
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 8.dp),
+            ) {
+                Icon(Icons.Default.Delete, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.clear))
+                Text(stringResource(R.string.clear), maxLines = 1)
             }
-            Button(onClick = {
-                // Pass current scale/offset from ViewModel if available, otherwise defaults
-                val currentData = viewModel.currentSignatureData
-                viewModel.saveSignature(
-                    scale = currentData?.scale ?: 1f,
-                    offsetX = currentData?.offsetX ?: 0f,
-                    offsetY = currentData?.offsetY ?: 0f,
-                )
-            }) {
-                Icon(Icons.Default.Save, contentDescription = stringResource(R.string.save))
+            FilledTonalButton(
+                onClick = {
+                    // Pass current scale/offset from ViewModel if available, otherwise defaults
+                    val currentData = viewModel.currentSignatureData
+                    viewModel.saveSignature(
+                        scale = currentData?.scale ?: 1f,
+                        offsetX = currentData?.offsetX ?: 0f,
+                        offsetY = currentData?.offsetY ?: 0f,
+                    )
+                },
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(horizontal = 8.dp),
+            ) {
+                Icon(Icons.Default.Save, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.save))
+                Text(stringResource(R.string.save), maxLines = 1)
             }
             Button(
                 onClick = {
@@ -181,10 +201,12 @@ fun SignaturePadScreen(
                     onSignatureConfirmed(finalSignature)
                 },
                 enabled = !currentPath.isEmpty || viewModel.currentSignatureData != null,
+                modifier = Modifier.weight(1.3f),
+                contentPadding = PaddingValues(horizontal = 8.dp),
             ) {
-//                Icon(Icons.Default.Check, contentDescription = "Confirm")
-//                Spacer(modifier = Modifier.width(4.dp))
-                Text(stringResource(R.string.confirm))
+                Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(18.dp))
+                Spacer(modifier = Modifier.width(4.dp))
+                Text(stringResource(R.string.confirm), maxLines = 1)
             }
         }
 
@@ -194,15 +216,12 @@ fun SignaturePadScreen(
         if (recentSignatures.isNotEmpty()) {
             Text(
                 text = stringResource(R.string.recent_signatures),
-                style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.padding(horizontal = 8.dp),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(8.dp))
             LazyRow(
-                modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 8.dp),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 items(recentSignatures) { signature ->
@@ -212,38 +231,46 @@ fun SignaturePadScreen(
                 }
             }
         }
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(16.dp))
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun ColorSelectionRow(
     selectedColor: Color,
     onColorSelected: (Color) -> Unit,
 ) {
-    val colors = listOf(Color.Black, Color.Blue, Color.Red, Color.Green, Color.Magenta, Color.Yellow)
-
     Row(
-        modifier =
-        Modifier
-            .fillMaxWidth()
-            .padding(8.dp),
-        horizontalArrangement = Arrangement.SpaceAround,
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        colors.forEach { color ->
+        SignatureColors.forEach { color ->
+            val selected = color == selectedColor
             Box(
                 modifier =
                 Modifier
-                    .size(50.dp)
-                    .clip(RoundedPolygon(MaterialShapes.Arch).toShape(0))
+                    .size(40.dp)
+                    .clip(CircleShape)
                     .background(color)
-                    .clickable { onColorSelected(color) },
-            )
+                    .border(
+                        width = if (selected) 3.dp else 1.dp,
+                        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                        shape = CircleShape,
+                    ).clickable { onColorSelected(color) },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (selected) {
+                    Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(20.dp))
+                }
+            }
         }
     }
 }
+
+// Ink colors that stay readable on the white page (no yellow).
+private val SignatureColors =
+    listOf(Color.Black, Color(0xFF1E40AF), Color(0xFFDC2626), Color(0xFF15803D), Color(0xFF7E22CE), Color(0xFFEA580C))
 
 @Composable
 fun SignaturePreview(
@@ -254,8 +281,9 @@ fun SignaturePreview(
         modifier =
         Modifier
             .size(80.dp, 60.dp) // Fixed size for preview
-            .border(1.dp, Color.Gray)
+            .clip(RoundedCornerShape(12.dp))
             .background(Color.White)
+            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(12.dp))
             .clickable { onClick(signature) },
         contentAlignment = Alignment.Center,
     ) {
