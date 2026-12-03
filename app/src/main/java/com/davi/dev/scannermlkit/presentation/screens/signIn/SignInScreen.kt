@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Visibility
@@ -35,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -46,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davi.dev.scannermlkit.R
+import com.davi.dev.scannermlkit.presentation.components.GoogleSignInButton
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.AuthState
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.AuthViewModel
 import com.davi.dev.scannermlkit.presentation.theme.ScannermlkitTheme
@@ -61,6 +64,8 @@ fun SignInScreen(
     var rememberMe by remember { mutableStateOf(false) }
     var passwordVisible by remember { mutableStateOf(false) }
 
+    val context = LocalContext.current
+    var googleFlow by remember { mutableStateOf(false) }
     val authState by authViewModel.authState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -190,29 +195,53 @@ fun SignInScreen(
                 )
             }
 
-            Button(
-                onClick = { authViewModel.signInWithEmail(email, password) },
-                modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .align(Alignment.BottomCenter)
-                    .padding(top = 40.dp),
-                contentPadding = PaddingValues(16.dp),
-                enabled = authState !is AuthState.Loading && email.isNotEmpty() && password.isNotEmpty(),
+            Column(
+                modifier = Modifier.fillMaxWidth().align(Alignment.BottomCenter).padding(top = 40.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (authState is AuthState.Loading) {
-                    CircularProgressIndicator(
-                        color = MaterialTheme.colorScheme.onPrimary,
-                        modifier = Modifier.height(24.dp),
-                    )
-                } else {
-                    Text(
-                        text = stringResource(R.string.sign_in),
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.Bold,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
+                Button(
+                    onClick = {
+                        googleFlow = false
+                        authViewModel.signInWithEmail(email, password)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    contentPadding = PaddingValues(16.dp),
+                    enabled = authState !is AuthState.Loading && email.isNotEmpty() && password.isNotEmpty(),
+                ) {
+                    if (authState is AuthState.Loading && !googleFlow) {
+                        CircularProgressIndicator(
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.size(24.dp),
+                            strokeWidth = 2.dp,
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.sign_in),
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
                 }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                Text(
+                    text = stringResource(R.string.or),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                GoogleSignInButton(
+                    isLoading = authState is AuthState.Loading && googleFlow,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        googleFlow = true
+                        authViewModel.signInWithGoogle(context)
+                    },
+                )
             }
         }
     }

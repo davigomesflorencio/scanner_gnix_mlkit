@@ -137,6 +137,7 @@ fun AppNavHost(
                         backStack = backStack,
                         homeViewModel = homeViewModel,
                         avatarUrl = avatarUrl,
+                        isSignedIn = authState is AuthState.Success,
                     )
                 }
             },

@@ -49,6 +49,7 @@ fun AppBar(
     backStack: NavBackStack<NavKey>,
     homeViewModel: HomeViewModel = viewModel(),
     avatarUrl: String? = null,
+    isSignedIn: Boolean = false,
 ) {
     val searchQuery by homeViewModel.searchQuery.collectAsState()
     val isSearchActive by homeViewModel.isSearchActive.collectAsState()
@@ -182,7 +183,14 @@ fun AppBar(
                             contentDescription = stringResource(R.string.settings),
                         )
                     }
-                    IconButton(onClick = dropUnlessResumed { backStack.navigateToTopLevel(Routes.Account) }) {
+                    IconButton(
+                        onClick = dropUnlessResumed {
+                            when {
+                                isSignedIn -> backStack.navigateToTopLevel(Routes.Account)
+                                backStack.last() != Routes.SignIn -> backStack.add(Routes.SignIn)
+                            }
+                        },
+                    ) {
                         if (avatarUrl != null) {
                             AsyncImage(
                                 model = avatarUrl,
