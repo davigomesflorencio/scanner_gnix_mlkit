@@ -28,6 +28,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -42,6 +44,10 @@ import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.navigation.Routes
 import com.davi.dev.scannermlkit.presentation.navigation.navigateToTopLevel
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.HomeViewModel
+
+// Same colors as the app logo, top to bottom (coral, magenta, blue).
+private val LogoGradient =
+    Brush.verticalGradient(listOf(Color(0xFFF2626F), Color(0xFFAD3786), Color(0xFF1CA6DB)))
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -113,13 +119,20 @@ fun AppBar(
             title = {
                 if (searchQuery.isEmpty()) {
                     Row(
-                        horizontalArrangement = Arrangement.Center,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Image(
                             painter = painterResource(id = R.drawable.scanner),
                             contentDescription = null,
                             modifier = Modifier.size(32.dp),
+                        )
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            style = MaterialTheme.typography.titleLarge.copy(brush = LogoGradient),
+                            fontWeight = FontWeight.Bold,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                         )
                     }
                 } else {
