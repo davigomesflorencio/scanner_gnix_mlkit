@@ -11,6 +11,7 @@ import com.davi.dev.scannermlkit.data.repository.SupabaseAuthRepository
 import com.davi.dev.scannermlkit.domain.repository.AuthRepository
 import com.davi.dev.scannermlkit.domain.repository.BillingEvent
 import com.davi.dev.scannermlkit.domain.repository.BillingRepository
+import com.davi.dev.scannermlkit.domain.repository.Plan
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -22,8 +23,8 @@ class PaywallViewModel @JvmOverloads constructor(
 ) : AndroidViewModel(application) {
     val isPremium = billing.isPremium
 
-    private val _price = MutableStateFlow<String?>(null)
-    val price = _price.asStateFlow()
+    private val _plan = MutableStateFlow<Plan?>(null)
+    val plan = _plan.asStateFlow()
 
     private val _loading = MutableStateFlow(true)
     val loading = _loading.asStateFlow()
@@ -44,8 +45,8 @@ class PaywallViewModel @JvmOverloads constructor(
         }
         viewModelScope.launch {
             billing.refresh()
-            _price.value = billing.planPrice()
-            if (_price.value == null) show(R.string.plan_unavailable)
+            _plan.value = billing.plan()
+            if (_plan.value == null) show(R.string.plan_unavailable)
             _loading.value = false
         }
     }

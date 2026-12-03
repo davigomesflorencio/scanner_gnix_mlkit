@@ -9,6 +9,7 @@ import com.davi.dev.scannermlkit.domain.model.Feature
 import com.davi.dev.scannermlkit.domain.model.UseCheck
 import com.davi.dev.scannermlkit.domain.repository.BillingEvent
 import com.davi.dev.scannermlkit.domain.repository.BillingRepository
+import com.davi.dev.scannermlkit.domain.repository.Plan
 import com.davi.dev.scannermlkit.domain.repository.UsageRepository
 import com.itextpdf.kernel.geom.PageSize
 import com.itextpdf.kernel.pdf.PdfDocument
@@ -97,7 +98,7 @@ class FakeUsageRepository(
 
 class FakeBillingRepository(
     var owned: Boolean = false,
-    var price: String? = "R$ 5,00",
+    var offered: Plan? = Plan("R$ 4,99", trialDays = 7),
 ) : BillingRepository {
     private val premium = MutableStateFlow(false)
     override val isPremium: StateFlow<Boolean> = premium
@@ -111,7 +112,7 @@ class FakeBillingRepository(
         return owned
     }
 
-    override suspend fun planPrice() = price
+    override suspend fun plan() = offered
 
     override suspend fun purchase(
         activity: Activity,

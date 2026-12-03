@@ -25,6 +25,13 @@
     <string name="premium_active_message">Watermark and Sign PDF are unlimited.</string>
     <string name="price_per_month">%1$s / month</string>
     <string name="subscribe">Subscribe</string>
+    <plurals name="trial_days_free">
+        <item quantity="one">%d day free</item>
+        <item quantity="other">%d days free</item>
+    </plurals>
+    <string name="then_price_per_month">then %1$s / month</string>
+    <string name="start_free_trial">Start free trial</string>
+    <string name="trial_terms">After the free trial you are charged the monthly price above, and the subscription renews automatically until you cancel it. Cancel in Google Play, under Subscriptions, before the trial ends to avoid being charged.</string>
     <string name="restore_purchases">Restore purchases</string>
     <string name="subscription_terms">The subscription renews automatically every month until you cancel it. Cancel anytime in Google Play, under Subscriptions.</string>
     <string name="purchase_pending">Your payment is being processed. Premium unlocks when it is approved.</string>

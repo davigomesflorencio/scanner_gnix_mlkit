@@ -55,13 +55,13 @@ class PaywallViewModelTest {
     private fun viewModel() = PaywallViewModel(app(), billing, auth).also { vm -> waitUntil { !vm.loading.value } }
 
     @Test
-    fun showsThePriceFromPlay() {
-        assertEquals("R$ 5,00", viewModel().price.value)
+    fun showsThePlanFromPlay() {
+        assertEquals(billing.offered, viewModel().plan.value)
     }
 
     @Test
     fun saysThePlanIsUnavailableWhenPlayHasNoPrice() {
-        billing.price = null
+        billing.offered = null
         assertEquals(R.string.plan_unavailable, viewModel().message.value)
     }
 

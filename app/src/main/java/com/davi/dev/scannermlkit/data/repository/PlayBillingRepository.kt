@@ -17,6 +17,7 @@ import com.android.billingclient.api.queryProductDetails
 import com.android.billingclient.api.queryPurchasesAsync
 import com.davi.dev.scannermlkit.domain.repository.BillingEvent
 import com.davi.dev.scannermlkit.domain.repository.BillingRepository
+import com.davi.dev.scannermlkit.domain.repository.Plan
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -113,18 +114,20 @@ class PlayBillingRepository(
             ?.firstOrNull()
     }
 
-    // The base plan itself has no offer id; any other entry is a promotional offer on top of it.
-    private fun ProductDetails.monthlyOffer() = subscriptionOfferDetails
-        .orEmpty()
-        .filter { it.basePlanId == PREMIUM_BASE_PLAN_ID }
-        .minByOrNull { if (it.offerId == null) 0 else 1 }
+    private fun ProductDetails.monthlyOffer() = chooseOffer(
+        subscriptionOfferDetails
+            .orEmpty()
+            .filter { it.basePlanId == PREMIUM_BASE_PLAN_ID }
+            .map { offer ->
+                Offer(
+                    offer.offerToken,
+                    offer.offerId,
+                    offer.pricingPhases.pricingPhaseList.map { Phase(it.priceAmountMicros, it.formattedPrice, it.billingPeriod) },
+                )
+            },
+    )
 
-    override suspend fun planPrice(): String? = productDetails()
-        ?.monthlyOffer()
-        ?.pricingPhases
-        ?.pricingPhaseList
-        ?.lastOrNull()
-        ?.formattedPrice
+    override suspend fun plan(): Plan? = productDetails()?.monthlyOffer()?.toPlan()
 
     override suspend fun purchase(
         activity: Activity,
@@ -140,7 +143,7 @@ class PlayBillingRepository(
                         BillingFlowParams.ProductDetailsParams
                             .newBuilder()
                             .setProductDetails(details)
-                            .setOfferToken(offer.offerToken)
+                            .setOfferToken(offer.token)
                             .build(),
                     ),
                 )

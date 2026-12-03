@@ -24,6 +24,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -41,7 +42,7 @@ fun PaywallScreen(
 ) {
     val activity = LocalActivity.current
     val isPremium by viewModel.isPremium.collectAsState()
-    val price by viewModel.price.collectAsState()
+    val plan by viewModel.plan.collectAsState()
     val loading by viewModel.loading.collectAsState()
     val message by viewModel.message.collectAsState()
 
@@ -71,16 +72,19 @@ fun PaywallScreen(
             if (loading) {
                 CircularProgressIndicator()
             } else {
-                price?.let {
-                    Text(stringResource(R.string.price_per_month, it), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                plan?.let {
+                    it.trialDays?.let { days ->
+                        Text(pluralStringResource(R.plurals.trial_days_free, days, days), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.then_price_per_month, it.price), style = MaterialTheme.typography.titleMedium)
+                    } ?: Text(stringResource(R.string.price_per_month, it.price), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.height(16.dp))
                 }
                 Button(
                     onClick = { activity?.let { viewModel.subscribe(it, onLoginRequired) } },
-                    enabled = price != null,
+                    enabled = plan != null,
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    Text(stringResource(R.string.subscribe))
+                    Text(stringResource(if (plan?.trialDays != null) R.string.start_free_trial else R.string.subscribe))
                 }
                 TextButton(onClick = viewModel::restore) { Text(stringResource(R.string.restore_purchases)) }
             }
@@ -89,7 +93,7 @@ fun PaywallScreen(
                 Spacer(Modifier.height(8.dp))
             }
             Text(
-                stringResource(R.string.subscription_terms),
+                stringResource(if (plan?.trialDays != null) R.string.trial_terms else R.string.subscription_terms),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
