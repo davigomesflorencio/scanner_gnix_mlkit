@@ -4,6 +4,9 @@ import com.davi.dev.scannermlkit.domain.model.Feature
 import com.davi.dev.scannermlkit.domain.model.UseCheck
 import kotlinx.coroutines.flow.Flow
 
+/** [UsageRepository.remaining] value for a Premium user. */
+const val UNLIMITED_USES = Int.MAX_VALUE
+
 interface UsageRepository {
     /** Free uses still available (never below zero), or null when nobody is signed in with Google. */
     fun remaining(feature: Feature): Flow<Int?>

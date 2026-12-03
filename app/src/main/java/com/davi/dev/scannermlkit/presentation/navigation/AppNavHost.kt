@@ -374,7 +374,11 @@ fun AppNavHost(
 
                             is Routes.Paywall -> {
                                 NavEntry(key) {
-                                    PaywallScreen(onBack = { backStack.removeLastOrNull() })
+                                    PaywallScreen(
+                                        onBack = { backStack.removeLastOrNull() },
+                                        onLoginRequired = { backStack.add(Routes.GoogleLoginRequired) },
+                                        onPrivacy = { backStack.add(Routes.PrivacyPolicyTerms) },
+                                    )
                                 }
                             }
 

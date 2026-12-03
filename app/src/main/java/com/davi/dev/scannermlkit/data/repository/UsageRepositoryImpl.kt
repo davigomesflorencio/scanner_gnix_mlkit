@@ -7,14 +7,16 @@ import com.davi.dev.scannermlkit.data.local.UsageEntity
 import com.davi.dev.scannermlkit.domain.model.Feature
 import com.davi.dev.scannermlkit.domain.model.UseCheck
 import com.davi.dev.scannermlkit.domain.repository.AuthRepository
+import com.davi.dev.scannermlkit.domain.repository.BillingRepository
+import com.davi.dev.scannermlkit.domain.repository.UNLIMITED_USES
 import com.davi.dev.scannermlkit.domain.repository.UsageRemote
 import com.davi.dev.scannermlkit.domain.repository.UsageRepository
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -27,6 +29,7 @@ class UsageRepositoryImpl(
     private val dao: UsageDao,
     private val remote: UsageRemote,
     private val auth: AuthRepository,
+    private val billing: BillingRepository,
     private val now: () -> Long = System::currentTimeMillis,
 ) : UsageRepository {
     private val mutex = Mutex()
@@ -37,12 +40,15 @@ class UsageRepositoryImpl(
         if (userId == null) {
             flowOf(null)
         } else {
-            dao.observe(userId, feature.name).map { left(feature, it) }.onStart { sync(userId, force = false) }
+            combine(dao.observe(userId, feature.name), billing.isPremium) { entity, premium ->
+                if (premium) UNLIMITED_USES else left(feature, entity)
+            }.onStart { sync(userId, force = false) }
         }
     }
 
     override suspend fun check(feature: Feature): UseCheck {
         val userId = auth.currentGoogleUserId() ?: return UseCheck.LOGIN_REQUIRED
+        if (billing.refresh()) return UseCheck.ALLOWED
         sync(userId, force = true)
         val entity = dao.get(userId, feature.name)
         return when {
@@ -54,12 +60,14 @@ class UsageRepositoryImpl(
 
     override suspend fun registerUse(feature: Feature) {
         val userId = auth.currentGoogleUserId() ?: return
+        if (billing.isPremium.value) return // Premium does not spend the free uses
         dao.addPending(userId, feature.name)
         sync(userId, force = true)
     }
 
     override suspend fun refresh() {
         val userId = auth.currentGoogleUserId() ?: return
+        billing.refresh()
         sync(userId, force = false)
     }
 
@@ -104,6 +112,7 @@ class UsageRepositoryImpl(
                 AppDatabase.get(context).usageDao(),
                 SupabaseUsageRemote(),
                 SupabaseAuthRepository(),
+                PlayBillingRepository.default(context),
             ).also { instance = it }
         }
     }

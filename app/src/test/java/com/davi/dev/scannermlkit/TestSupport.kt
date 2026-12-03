@@ -1,11 +1,14 @@
 package com.davi.dev.scannermlkit
 
+import android.app.Activity
 import android.app.Application
 import android.net.Uri
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.davi.dev.scannermlkit.domain.model.Feature
 import com.davi.dev.scannermlkit.domain.model.UseCheck
+import com.davi.dev.scannermlkit.domain.repository.BillingEvent
+import com.davi.dev.scannermlkit.domain.repository.BillingRepository
 import com.davi.dev.scannermlkit.domain.repository.UsageRepository
 import com.itextpdf.kernel.geom.PageSize
 import com.itextpdf.kernel.pdf.PdfDocument
@@ -14,8 +17,10 @@ import com.itextpdf.kernel.pdf.PdfWriter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.junit.Assert.fail
@@ -88,4 +93,31 @@ class FakeUsageRepository(
     }
 
     override suspend fun refresh() = Unit
+}
+
+class FakeBillingRepository(
+    var owned: Boolean = false,
+    var price: String? = "R$ 5,00",
+) : BillingRepository {
+    private val premium = MutableStateFlow(false)
+    override val isPremium: StateFlow<Boolean> = premium
+    val billingEvents = MutableSharedFlow<BillingEvent>(extraBufferCapacity = 4)
+    override val events: Flow<BillingEvent> = billingEvents
+    val purchasedBy = CopyOnWriteArrayList<String>()
+    var canOpenSheet = true
+
+    override suspend fun refresh(): Boolean {
+        premium.value = owned
+        return owned
+    }
+
+    override suspend fun planPrice() = price
+
+    override suspend fun purchase(
+        activity: Activity,
+        userId: String,
+    ): Boolean {
+        purchasedBy += userId
+        return canOpenSheet
+    }
 }

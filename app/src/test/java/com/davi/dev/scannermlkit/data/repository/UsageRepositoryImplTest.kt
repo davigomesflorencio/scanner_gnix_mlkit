@@ -1,11 +1,13 @@
 package com.davi.dev.scannermlkit.data.repository
 
 import androidx.room.Room
+import com.davi.dev.scannermlkit.FakeBillingRepository
 import com.davi.dev.scannermlkit.app
 import com.davi.dev.scannermlkit.data.local.AppDatabase
 import com.davi.dev.scannermlkit.domain.model.Feature
 import com.davi.dev.scannermlkit.domain.model.UseCheck
 import com.davi.dev.scannermlkit.domain.repository.AuthRepository
+import com.davi.dev.scannermlkit.domain.repository.UNLIMITED_USES
 import com.davi.dev.scannermlkit.domain.repository.UsageRemote
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -77,8 +79,9 @@ class UsageRepositoryImplTest {
     private val remote = FakeRemote()
     private val auth = FakeGoogleAuth("user-1")
     private var clock = 1_000_000L
+    private val billing = FakeBillingRepository()
     private var db = Room.inMemoryDatabaseBuilder(app(), AppDatabase::class.java).allowMainThreadQueries().build()
-    private fun repository(database: AppDatabase = db) = UsageRepositoryImpl(database.usageDao(), remote, auth) { clock }
+    private fun repository(database: AppDatabase = db) = UsageRepositoryImpl(database.usageDao(), remote, auth, billing) { clock }
 
     @After
     fun close() = db.close()
@@ -174,5 +177,26 @@ class UsageRepositoryImplTest {
         repository.refresh() // within the throttle window: keeps the cache
         assertEquals(Feature.WATERMARK.freeUses, repository.remaining(Feature.WATERMARK).first())
         assertEquals(UseCheck.LIMIT_REACHED, repository.check(Feature.WATERMARK)) // forced sync sees it
+    }
+
+    @Test
+    fun premiumIsUnlimitedAndSpendsNothing() = runBlocking {
+        val repository = repository()
+        repeat(Feature.WATERMARK.freeUses) { repository.registerUse(Feature.WATERMARK) }
+        billing.owned = true
+        assertEquals(UseCheck.ALLOWED, repository.check(Feature.WATERMARK))
+        assertEquals(UNLIMITED_USES, repository.remaining(Feature.WATERMARK).first())
+        repository.registerUse(Feature.WATERMARK)
+        assertEquals(Feature.WATERMARK.freeUses, remote.totals["user-1" to Feature.WATERMARK])
+    }
+
+    @Test
+    fun whenPremiumEndsTheLimitComesBack() = runBlocking {
+        val repository = repository()
+        repeat(Feature.WATERMARK.freeUses) { repository.registerUse(Feature.WATERMARK) }
+        billing.owned = true
+        assertEquals(UseCheck.ALLOWED, repository.check(Feature.WATERMARK))
+        billing.owned = false
+        assertEquals(UseCheck.LIMIT_REACHED, repository.check(Feature.WATERMARK))
     }
 }

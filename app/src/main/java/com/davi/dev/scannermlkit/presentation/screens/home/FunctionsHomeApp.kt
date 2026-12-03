@@ -44,6 +44,7 @@ import androidx.navigation3.runtime.NavKey
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.enums.UseCaseOptions
 import com.davi.dev.scannermlkit.domain.model.UseCheck
+import com.davi.dev.scannermlkit.domain.repository.UNLIMITED_USES
 import com.davi.dev.scannermlkit.presentation.components.CustomContainedLoadingIndicator
 import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
@@ -140,7 +141,7 @@ fun FunctionsHomeApp(
                             it.feature?.let { feature ->
                                 val left by usageViewModel.remaining(feature).collectAsState(initial = UNKNOWN)
                                 when (left) {
-                                    UNKNOWN -> Unit
+                                    UNKNOWN, UNLIMITED_USES -> Unit
 
                                     null -> Badge(modifier = Modifier.align(Alignment.TopEnd)) {
                                         Icon(Icons.Default.Lock, contentDescription = stringResource(R.string.google_login_required_title), modifier = Modifier.size(12.dp))
