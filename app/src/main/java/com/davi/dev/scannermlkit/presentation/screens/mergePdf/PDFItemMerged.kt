@@ -1,8 +1,6 @@
 package com.davi.dev.scannermlkit.presentation.screens.mergePdf
 
 import android.net.Uri
-import android.provider.OpenableColumns
-import android.util.Log
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -31,9 +29,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.date.DateUtil.formatDate
+import com.davi.dev.scannermlkit.presentation.components.pickedPdf
 import com.davi.dev.scannermlkit.presentation.screens.home.ImagePdfPreview
 import java.io.File
-import java.io.FileOutputStream
 
 @Composable
 fun PDFItemMerged(
@@ -42,56 +40,12 @@ fun PDFItemMerged(
     onRemove: () -> Unit,
 ) {
     val context = LocalContext.current
-    val contentResolver = context.contentResolver
 
-    val file: File? =
-        remember(uri) {
-            when (uri.scheme) {
-                "file" -> {
-                    uri.path?.let(::File)
-                }
+    val picked = remember(uri) { pickedPdf(context, uri) }
+    val file = picked?.first
 
-                "content" -> {
-                    try {
-                        val fileNameFromUri =
-                            contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)?.use { cursor ->
-                                if (cursor.moveToFirst()) {
-                                    val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-                                    if (nameIndex != -1) cursor.getString(nameIndex) else null
-                                } else {
-                                    null
-                                }
-                            } ?: uri.lastPathSegment
-
-                        if (fileNameFromUri != null) {
-                            val tempFile = File(context.cacheDir, "temp_pdf_${System.currentTimeMillis()}_$fileNameFromUri")
-                            contentResolver.openInputStream(uri)?.use { inputStream ->
-                                FileOutputStream(tempFile).use { outputStream ->
-                                    inputStream.copyTo(outputStream)
-                                }
-                            }
-                            tempFile
-                        } else {
-                            null
-                        }
-                    } catch (e: Exception) {
-                        Log.e("PDFItemMerged", "Error processing content Uri to File: $uri", e)
-                        null
-                    }
-                }
-
-                else -> {
-                    null
-                }
-            }
-        }
-
-    val unknownFileName = stringResource(R.string.unknown_file_name)
     val unknownDate = stringResource(R.string.unknown_date)
-    val fileName =
-        remember(file, uri) {
-            file?.name ?: uri.lastPathSegment ?: unknownFileName
-        }
+    val fileName = picked?.second ?: uri.lastPathSegment ?: stringResource(R.string.unknown_file_name)
 
     val formattedDate =
         remember(file) {

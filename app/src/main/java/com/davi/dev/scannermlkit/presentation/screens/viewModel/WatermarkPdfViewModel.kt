@@ -9,6 +9,7 @@ import com.davi.dev.scannermlkit.data.repository.UsageRepositoryImpl
 import com.davi.dev.scannermlkit.domain.model.Feature
 import com.davi.dev.scannermlkit.domain.model.UseCheck
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
+import com.davi.dev.scannermlkit.domain.pdf.writePdf
 import com.davi.dev.scannermlkit.domain.repository.UsageRepository
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.components.feedback.UiMessage
@@ -19,7 +20,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
-import java.io.FileOutputStream
 
 class WatermarkPdfViewModel @JvmOverloads constructor(
     application: Application,
@@ -63,9 +63,7 @@ class WatermarkPdfViewModel @JvmOverloads constructor(
                 if (inputStream != null) {
                     val success =
                         inputStream.use { input ->
-                            FileOutputStream(outputFile).use { outputStream ->
-                                PdfManager.addWatermark(input, outputStream, text, tiled)
-                            }
+                            writePdf(outputFile) { PdfManager.addWatermark(input, it, text, tiled) }
                         }
 
                     if (success) {

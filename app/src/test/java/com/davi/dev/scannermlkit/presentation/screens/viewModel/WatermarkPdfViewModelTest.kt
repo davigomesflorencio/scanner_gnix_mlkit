@@ -96,6 +96,7 @@ class WatermarkPdfViewModelTest {
         vm.addWatermark("X", "marked")
         waitUntil { messages.items.isNotEmpty() }
         assertTrue(usage.registered.isEmpty())
+        assertFalse(out("marked.pdf").exists())
     }
 
     @Test

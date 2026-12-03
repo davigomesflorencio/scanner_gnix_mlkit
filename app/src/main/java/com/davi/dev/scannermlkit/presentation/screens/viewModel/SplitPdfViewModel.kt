@@ -6,6 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
+import com.davi.dev.scannermlkit.domain.pdf.writePdf
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.components.feedback.UiMessage
 import kotlinx.coroutines.Dispatchers
@@ -15,7 +16,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
-import java.io.FileOutputStream
 
 class SplitPdfViewModel(
     application: Application,
@@ -58,8 +58,9 @@ class SplitPdfViewModel(
                 val outputFile = File(outputDir, if (fileName.endsWith(".pdf")) fileName else "$fileName.pdf")
 
                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                    FileOutputStream(outputFile).use { outputStream ->
-                        PdfManager.splitPdf(inputStream, outputStream, startPage, endPage)
+                    writePdf(outputFile) {
+                        PdfManager.splitPdf(inputStream, it, startPage, endPage)
+                        true
                     }
                     _splitStatus.emit(UiMessage(getApplication<Application>().getString(R.string.pdf_split, outputFile.name), MessageType.Success))
                 } ?: run {

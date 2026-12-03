@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.enums.CompressionLevel
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
+import com.davi.dev.scannermlkit.domain.pdf.writePdf
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.components.feedback.UiMessage
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +17,6 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import java.io.File
-import java.io.FileOutputStream
 
 class CompressPdfViewModel(
     application: Application,
@@ -49,8 +49,9 @@ class CompressPdfViewModel(
                 val outputFile = File(outputDir, "compressed_$outputFileName")
 
                 context.contentResolver.openInputStream(uri)?.use { inputStream ->
-                    FileOutputStream(outputFile).use { outputStream ->
-                        PdfManager.compressPdf(inputStream, outputStream, _compressionLevel.value.level)
+                    writePdf(outputFile) {
+                        PdfManager.compressPdf(inputStream, it, _compressionLevel.value.level)
+                        true
                     }
                     _status.emit(UiMessage(getApplication<Application>().getString(R.string.pdf_compressed, outputFile.name), MessageType.Success))
                     _selectedPdfUri.value = null
