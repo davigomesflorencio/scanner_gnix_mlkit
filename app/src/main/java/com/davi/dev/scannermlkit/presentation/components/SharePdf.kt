@@ -1,5 +1,6 @@
 package com.davi.dev.scannermlkit.presentation.components
 
+import android.app.Activity
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -19,5 +20,8 @@ fun Context.sharePdf(
             clipData = ClipData.newUri(contentResolver, file.name, uri)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-    startActivity(Intent.createChooser(shareIntent, chooserTitle))
+    val chooser = Intent.createChooser(shareIntent, chooserTitle)
+    // startActivity from a non-Activity context (e.g. the application context) throws without a new task.
+    if (this !is Activity) chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    startActivity(chooser)
 }
