@@ -12,8 +12,11 @@ import com.davi.dev.scannermlkit.domain.repository.AuthRepository
 import com.davi.dev.scannermlkit.domain.repository.BillingEvent
 import com.davi.dev.scannermlkit.domain.repository.BillingRepository
 import com.davi.dev.scannermlkit.domain.repository.Plan
+import com.davi.dev.scannermlkit.domain.repository.isPremiumFor
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class PaywallViewModel @JvmOverloads constructor(
@@ -21,7 +24,7 @@ class PaywallViewModel @JvmOverloads constructor(
     private val billing: BillingRepository = PlayBillingRepository.default(application),
     private val auth: AuthRepository = SupabaseAuthRepository(),
 ) : AndroidViewModel(application) {
-    val isPremium = billing.isPremium
+    val isPremium = billing.isPremiumFor(auth).stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
     private val _plan = MutableStateFlow<Plan?>(null)
     val plan = _plan.asStateFlow()
@@ -72,8 +75,12 @@ class PaywallViewModel @JvmOverloads constructor(
         }
     }
 
-    fun restore() {
+    fun restore(onLoginRequired: () -> Unit) {
         viewModelScope.launch {
+            if (auth.currentGoogleUserId() == null) {
+                onLoginRequired()
+                return@launch
+            }
             _loading.value = true
             if (billing.refresh()) _message.value = null else show(R.string.no_subscription_found)
             _loading.value = false

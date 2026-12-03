@@ -3,6 +3,7 @@ package com.davi.dev.scannermlkit.domain.repository
 import android.app.Activity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
 
 enum class BillingEvent {
     PURCHASED,
@@ -35,3 +36,6 @@ interface BillingRepository {
         userId: String,
     ): Boolean
 }
+
+/** The subscription belongs to the Play account, so the app only shows it while someone is signed in with Google. */
+fun BillingRepository.isPremiumFor(auth: AuthRepository): Flow<Boolean> = combine(auth.googleUserId, isPremium) { userId, owned -> userId != null && owned }
