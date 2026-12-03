@@ -65,14 +65,6 @@ fun SignaturePadScreen(
     Column(
         modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp),
     ) {
-        Text(
-            text = stringResource(R.string.sign_pdf),
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Bold,
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
         ColorSelectionRow(selectedColor = selectedColor) { color ->
             viewModel.setSelectedColor(color)
         }
