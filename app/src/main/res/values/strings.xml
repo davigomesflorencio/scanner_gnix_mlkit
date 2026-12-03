@@ -136,7 +136,6 @@
     <string name="tool_watermark">Watermark</string>
     <string name="tool_protect_pdf">ProtectPDF</string>
     <string name="tool_compress_pdf">CompressPDF</string>
-    <string name="tool_all_tools">All Tools</string>
     <string name="compression_low">Low</string>
     <string name="compression_medium">Medium</string>
     <string name="compression_high">High</string>

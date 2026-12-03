@@ -55,9 +55,6 @@ object Routes {
     data object WatermarkPdf : NavKey
 
     @Serializable
-    data object AllTools : NavKey
-
-    @Serializable
     data object Account : NavKey
 
     @Serializable
