@@ -164,6 +164,7 @@ dependencies {
     implementation(platform(libs.bom))
     implementation(libs.auth.kt)
 
+    implementation(libs.postgrest.kt)
     implementation(libs.ktor.client.android)
 
     implementation(libs.androidx.credentials)
@@ -196,6 +197,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)
+    testImplementation(libs.ktor.client.mock)
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.paging.testing)

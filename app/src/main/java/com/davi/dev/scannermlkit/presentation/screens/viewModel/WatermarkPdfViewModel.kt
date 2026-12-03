@@ -5,9 +5,9 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.R
-import com.davi.dev.scannermlkit.data.local.AppDatabase
-import com.davi.dev.scannermlkit.data.repository.RoomUsageRepository
+import com.davi.dev.scannermlkit.data.repository.UsageRepositoryImpl
 import com.davi.dev.scannermlkit.domain.model.Feature
+import com.davi.dev.scannermlkit.domain.model.UseCheck
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
 import com.davi.dev.scannermlkit.domain.repository.UsageRepository
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
@@ -23,12 +23,12 @@ import java.io.FileOutputStream
 
 class WatermarkPdfViewModel @JvmOverloads constructor(
     application: Application,
-    private val usage: UsageRepository = RoomUsageRepository(AppDatabase.get(application).usageDao()),
+    private val usage: UsageRepository = UsageRepositoryImpl.default(application),
 ) : AndroidViewModel(application) {
     val remainingUses = usage.remaining(Feature.WATERMARK)
 
-    private val _limitReached = MutableSharedFlow<Unit>()
-    val limitReached: SharedFlow<Unit> = _limitReached
+    private val _blocked = MutableSharedFlow<UseCheck>()
+    val blocked: SharedFlow<UseCheck> = _blocked
 
     private val _pdfFileUri = MutableStateFlow<Uri?>(null)
     val pdfFileUri: StateFlow<Uri?> = _pdfFileUri
@@ -48,8 +48,9 @@ class WatermarkPdfViewModel @JvmOverloads constructor(
         val uri = _pdfFileUri.value ?: return
 
         viewModelScope.launch(Dispatchers.IO) {
-            if (!usage.canUse(Feature.WATERMARK)) {
-                _limitReached.emit(Unit)
+            val check = usage.check(Feature.WATERMARK)
+            if (check != UseCheck.ALLOWED) {
+                _blocked.emit(check)
                 return@launch
             }
             try {

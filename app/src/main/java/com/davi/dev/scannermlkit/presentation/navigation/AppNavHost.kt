@@ -43,12 +43,14 @@ import com.davi.dev.scannermlkit.presentation.components.feedback.Feedback
 import com.davi.dev.scannermlkit.presentation.components.feedback.FeedbackHost
 import com.davi.dev.scannermlkit.presentation.components.feedback.FeedbackVisuals
 import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
+import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.screens.account.AccountScreen
 import com.davi.dev.scannermlkit.presentation.screens.compressPdf.CompressPdfScreen
 import com.davi.dev.scannermlkit.presentation.screens.history.HistoryScreen
 import com.davi.dev.scannermlkit.presentation.screens.home.Home
 import com.davi.dev.scannermlkit.presentation.screens.home.PdfAction
 import com.davi.dev.scannermlkit.presentation.screens.legal.PrivacyPolicyTermsScreen
+import com.davi.dev.scannermlkit.presentation.screens.loginRequired.GoogleLoginRequiredScreen
 import com.davi.dev.scannermlkit.presentation.screens.mergePdf.MergePdfScreen
 import com.davi.dev.scannermlkit.presentation.screens.paywall.PaywallScreen
 import com.davi.dev.scannermlkit.presentation.screens.protectPdf.ProtectPdfScreen
@@ -109,6 +111,7 @@ fun AppNavHost(
                 }
             }
         }
+    val offlineMessage = stringResource(R.string.usage_check_offline)
     val avatarUrl = remember(authState) { authViewModel.currentAvatarUrl() }
 
     val options =
@@ -358,8 +361,14 @@ fun AppNavHost(
                                     WatermarkPdfScreen(
                                         watermarkPdfViewModel = watermarkPdfViewModel,
                                         onSuccess = goHome,
-                                        onLimitReached = { backStack.add(Routes.Paywall) },
+                                        onBlocked = { check -> backStack.handleBlocked(check) { feedback.show(offlineMessage, MessageType.Error) } },
                                     )
+                                }
+                            }
+
+                            is Routes.GoogleLoginRequired -> {
+                                NavEntry(key) {
+                                    GoogleLoginRequiredScreen(authViewModel = authViewModel, onDone = { backStack.removeLastOrNull() })
                                 }
                             }
 

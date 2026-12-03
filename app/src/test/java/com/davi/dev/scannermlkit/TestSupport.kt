@@ -5,6 +5,7 @@ import android.net.Uri
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
 import com.davi.dev.scannermlkit.domain.model.Feature
+import com.davi.dev.scannermlkit.domain.model.UseCheck
 import com.davi.dev.scannermlkit.domain.repository.UsageRepository
 import com.itextpdf.kernel.geom.PageSize
 import com.itextpdf.kernel.pdf.PdfDocument
@@ -63,21 +64,28 @@ fun waitUntil(
     }
 }
 
-/** In-memory [UsageRepository] with the real limits, so view model tests do not touch Room. */
+/** In-memory [UsageRepository] with the real limits, so view model tests do not touch Room or Supabase. */
 class FakeUsageRepository(
     used: Map<Feature, Int> = emptyMap(),
+    var signedInWithGoogle: Boolean = true,
 ) : UsageRepository {
     private val usedByFeature = MutableStateFlow(used)
     val registered = CopyOnWriteArrayList<Feature>()
 
     private fun left(feature: Feature) = (feature.freeUses - (usedByFeature.value[feature] ?: 0)).coerceAtLeast(0)
 
-    override fun remaining(feature: Feature): Flow<Int> = usedByFeature.map { left(feature) }
+    override fun remaining(feature: Feature): Flow<Int?> = usedByFeature.map { if (signedInWithGoogle) left(feature) else null }
 
-    override suspend fun canUse(feature: Feature) = left(feature) > 0
+    override suspend fun check(feature: Feature) = when {
+        !signedInWithGoogle -> UseCheck.LOGIN_REQUIRED
+        left(feature) > 0 -> UseCheck.ALLOWED
+        else -> UseCheck.LIMIT_REACHED
+    }
 
     override suspend fun registerUse(feature: Feature) {
         registered += feature
         usedByFeature.value += feature to ((usedByFeature.value[feature] ?: 0) + 1)
     }
+
+    override suspend fun refresh() = Unit
 }

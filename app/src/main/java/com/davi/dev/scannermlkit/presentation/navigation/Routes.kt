@@ -61,5 +61,8 @@ object Routes {
     data object Paywall : NavKey
 
     @Serializable
+    data object GoogleLoginRequired : NavKey
+
+    @Serializable
     data object PrivacyPolicyTerms : NavKey
 }

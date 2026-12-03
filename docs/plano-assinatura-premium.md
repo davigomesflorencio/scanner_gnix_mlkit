@@ -1,6 +1,8 @@
 # Plano: limite de usos grátis e assinatura Premium (Google Play Billing)
 
-> Status: **proposta para revisão**, nada implementado. Data: 2026-12-02.
+> Status: etapa 1 implementada (PR #60). Data: 2026-12-02.
+>
+> **Mudança de regra (etapa 2):** marca d'água e assinatura passam a exigir **login com Google** já para os 2 usos grátis (não só para comprar). O contador fica no Supabase por conta, então reinstalar não o zera; o Room é só cache. Isso substitui a seção 5.3 (brecha de reinstalação) e a regra "usar os 2 usos grátis não exige login" da seção 1.
 
 ## 1. Objetivo
 

@@ -49,6 +49,7 @@ import androidx.navigation3.runtime.NavKey
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.model.Feature
 import com.davi.dev.scannermlkit.domain.model.SignatureData
+import com.davi.dev.scannermlkit.domain.model.UseCheck
 import com.davi.dev.scannermlkit.domain.pdf.PdfBoxManager
 import com.davi.dev.scannermlkit.domain.pdf.PdfManager
 import com.davi.dev.scannermlkit.domain.pdf.PdfSaveResult
@@ -57,6 +58,7 @@ import com.davi.dev.scannermlkit.presentation.components.ExpandableFabGroup
 import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.navigation.Routes
+import com.davi.dev.scannermlkit.presentation.navigation.handleBlocked
 import com.davi.dev.scannermlkit.presentation.screens.signaturepad.SignaturePadScreen
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.UsageViewModel
 import kotlinx.coroutines.Dispatchers
@@ -196,8 +198,13 @@ fun NativePdfViewer(
                                 return@launch
                             }
 
-                            if (!usageViewModel.canUse(Feature.SIGNATURE)) {
-                                withContext(Dispatchers.Main) { navBackStack.add(Routes.Paywall) }
+                            val check = usageViewModel.check(Feature.SIGNATURE)
+                            if (check != UseCheck.ALLOWED) {
+                                withContext(Dispatchers.Main) {
+                                    navBackStack.handleBlocked(check) {
+                                        feedback.show(resources.getString(R.string.usage_check_offline), MessageType.Error)
+                                    }
+                                }
                                 return@launch
                             }
 

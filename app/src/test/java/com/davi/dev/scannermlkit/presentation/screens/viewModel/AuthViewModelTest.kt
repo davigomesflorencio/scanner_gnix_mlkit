@@ -4,6 +4,8 @@ import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.app
 import com.davi.dev.scannermlkit.domain.repository.AuthRepository
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -23,6 +25,10 @@ private class FakeAuthRepository : AuthRepository {
     }
 
     override suspend fun hasSession() = session
+
+    override val googleUserId: Flow<String?> = flowOf(null)
+
+    override suspend fun currentGoogleUserId(): String? = null
 
     override fun avatarUrl() = avatar
 

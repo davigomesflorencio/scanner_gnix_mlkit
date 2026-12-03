@@ -4,10 +4,16 @@ import io.github.jan.supabase.SupabaseClient
 import io.github.jan.supabase.auth.Auth
 import io.github.jan.supabase.auth.MemoryCodeVerifierCache
 import io.github.jan.supabase.auth.MemorySessionManager
+import io.github.jan.supabase.auth.user.Identity
+import io.github.jan.supabase.auth.user.UserInfo
 import io.github.jan.supabase.auth.user.UserSession
 import io.github.jan.supabase.createSupabaseClient
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.JsonObject
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -54,5 +60,38 @@ class SupabaseAuthRepositoryTest {
         runBlocking { SupabaseAuthRepository { first }.hasSession() }
         val second = newClient()
         assertTrue(runBlocking { SupabaseAuthRepository { second }.hasSession() })
+    }
+
+    private fun user(
+        provider: String,
+        id: String = "user-1",
+    ) = UserInfo(
+        aud = "authenticated",
+        id = id,
+        identities = listOf(Identity(id = id, userId = id, identityData = JsonObject(emptyMap()), provider = provider)),
+    )
+
+    @Test
+    fun googleUserId_isTheUserIdWhenTheSessionWasStartedWithGoogle() {
+        val client = client(session.copy(user = user("google")))
+        assertEquals("user-1", runBlocking { SupabaseAuthRepository { client }.currentGoogleUserId() })
+    }
+
+    @Test
+    fun googleUserId_isNullForAnEmailSession() {
+        val client = client(session.copy(user = user("email")))
+        assertNull(runBlocking { SupabaseAuthRepository { client }.currentGoogleUserId() })
+    }
+
+    @Test
+    fun googleUserId_isNullWhenNobodyIsSignedIn() {
+        val client = client(null)
+        assertNull(runBlocking { SupabaseAuthRepository { client }.currentGoogleUserId() })
+    }
+
+    @Test
+    fun googleUserId_flowEmitsTheGoogleUser() {
+        val client = client(session.copy(user = user("google", id = "abc")))
+        assertEquals("abc", runBlocking { SupabaseAuthRepository { client }.googleUserId.first() })
     }
 }
