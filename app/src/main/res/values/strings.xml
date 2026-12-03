@@ -90,11 +90,10 @@
     <string name="login_subtitle">Enter your email and password to access your account.</string>
     <string name="forgot_password">Forgot the password?</string>
     <string name="lock_icon">Lock Icon</string>
-    <string name="account_and_settings">Account &amp; Settings</string>
     <string name="theme">Theme</string>
     <string name="light">Light</string>
     <string name="dark">Dark</string>
-    <string name="system_default">System Default</string>
+    <string name="theme_system">System</string>
     <string name="primary_color">Primary Color</string>
     <string name="app_info">App Info</string>
     <string name="version">Version</string>
