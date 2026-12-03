@@ -22,7 +22,7 @@ private class FakeAuthRepository : AuthRepository {
         failure?.let { throw it }
     }
 
-    override fun hasSession() = session
+    override suspend fun hasSession() = session
 
     override fun avatarUrl() = avatar
 
