@@ -2,10 +2,13 @@ package com.davi.dev.scannermlkit.presentation.components.appBar
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -33,6 +36,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.dropUnlessResumed
@@ -92,20 +96,25 @@ fun AppBar(
                 .fillMaxWidth()
                 .padding(horizontal = 0.dp),
         ) {
-            pdfFiles.take(10).forEach {
-                Card(
-                    elevation = CardDefaults.elevatedCardElevation(2.dp),
-                    shape = RoundedCornerShape(30.dp),
-                    modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(8.dp),
+            if (pdfFiles.isEmpty()) {
+                Text(
+                    text = stringResource(R.string.no_results),
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                    textAlign = TextAlign.Center,
+                )
+            } else {
+                LazyColumn(
+                    contentPadding = PaddingValues(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Text(
-                        it.name,
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(16.dp),
-                    )
+                    items(pdfFiles, key = { it.path }) { file ->
+                        SearchResultItem(file) {
+                            homeViewModel.clearFilters()
+                            backStack.add(Routes.ViewDocument(file.path))
+                        }
+                    }
                 }
             }
         }

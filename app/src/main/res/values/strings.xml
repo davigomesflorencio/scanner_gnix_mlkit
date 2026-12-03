@@ -6,6 +6,7 @@
     <string name="continue_with_google">Continue with Google</string>
     <string name="search_files">Search files...</string>
     <string name="search_doc">Search doc</string>
+    <string name="no_results">No documents found</string>
     <string name="close_icon">Icon close</string>
     <string name="scanner_pdf">Scanner PDF</string>
     <string name="file_scan_pdf">File Scan PDF</string>
