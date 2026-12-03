@@ -18,3 +18,8 @@ keystore.properties
 # signing keys never go to the repository
 *.jks
 *.keystore
+
+# fastlane output and Google credentials written by CI
+fastlane/report.xml
+fastlane/README.md
+gha-creds-*.json

@@ -26,7 +26,8 @@ android {
         applicationId = "com.davi.dev.scannermlkit"
         minSdk = 34
         targetSdk = 36
-        versionCode = 9
+        // the release pipeline passes the next free Play versionCode
+        versionCode = System.getenv("VERSION_CODE")?.toInt() ?: 9
         versionName = "1.7.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
