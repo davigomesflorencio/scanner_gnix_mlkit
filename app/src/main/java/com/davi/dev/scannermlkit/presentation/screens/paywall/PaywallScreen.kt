@@ -38,6 +38,7 @@ fun PaywallScreen(
     onBack: () -> Unit,
     onLoginRequired: () -> Unit,
     onPrivacy: () -> Unit,
+    limitReached: Boolean = false,
     viewModel: PaywallViewModel = viewModel(),
 ) {
     val activity = LocalActivity.current
@@ -53,15 +54,21 @@ fun PaywallScreen(
     ) {
         Icon(Icons.Default.WorkspacePremium, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(72.dp))
         Spacer(Modifier.height(16.dp))
+        val (title, text) =
+            when {
+                isPremium -> R.string.premium_active_title to R.string.premium_active_message
+                limitReached -> R.string.paywall_title to R.string.paywall_message
+                else -> R.string.paywall_upgrade_title to R.string.paywall_upgrade_message
+            }
         Text(
-            stringResource(if (isPremium) R.string.premium_active_title else R.string.paywall_title),
+            stringResource(title),
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            stringResource(if (isPremium) R.string.premium_active_message else R.string.paywall_message),
+            stringResource(text),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,

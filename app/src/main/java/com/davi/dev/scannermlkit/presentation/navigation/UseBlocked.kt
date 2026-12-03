@@ -11,7 +11,7 @@ fun NavBackStack<NavKey>.handleBlocked(
 ) {
     when (check) {
         UseCheck.LOGIN_REQUIRED -> add(Routes.GoogleLoginRequired)
-        UseCheck.LIMIT_REACHED -> add(Routes.Paywall)
+        UseCheck.LIMIT_REACHED -> add(Routes.Paywall(limitReached = true))
         UseCheck.OFFLINE -> onOffline()
         UseCheck.ALLOWED -> Unit
     }
