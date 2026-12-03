@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.domain.model.UseCheck
+import com.davi.dev.scannermlkit.domain.repository.UNLIMITED_USES
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.PDFSimpleItem
 import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
@@ -90,7 +91,7 @@ fun WatermarkPdfScreen(
             description = stringResource(R.string.watermark_description),
         )
 
-        remainingUses?.let {
+        remainingUses?.takeIf { it != UNLIMITED_USES }?.let {
             Text(
                 text = pluralStringResource(R.plurals.free_uses_left, it, it),
                 style = MaterialTheme.typography.labelLarge,
