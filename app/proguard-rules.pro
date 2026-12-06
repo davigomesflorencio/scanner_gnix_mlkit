@@ -23,6 +23,10 @@
 # iText checks its own class and package names at runtime; renaming them breaks every PDF operation
 -keep class com.itextpdf.** { *; }
 
+# iText parses the PDF's XMP metadata with Xerces, which creates its parser classes by name; stripping them crashes the app on PDFs that have XMP
+-keep class org.apache.xerces.** { *; }
+-dontwarn org.apache.xml.resolver.**
+
 # Google ML Kit rules
 -keep class com.google.mlkit.** { *; }
 -keep class com.google.android.gms.internal.mlkit_vision_* { *; }
