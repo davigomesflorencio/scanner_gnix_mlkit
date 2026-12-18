@@ -39,6 +39,7 @@ import com.davi.dev.scannermlkit.domain.model.UseCheck
 import com.davi.dev.scannermlkit.domain.repository.UNLIMITED_USES
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.PDFSimpleItem
+import com.davi.dev.scannermlkit.presentation.components.PdfOperation
 import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.WatermarkPdfViewModel
@@ -87,6 +88,7 @@ fun WatermarkPdfScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CardIntroduction(
+            operation = PdfOperation.WATERMARK,
             title = stringResource(R.string.watermark_pdf),
             description = stringResource(R.string.watermark_description),
         )

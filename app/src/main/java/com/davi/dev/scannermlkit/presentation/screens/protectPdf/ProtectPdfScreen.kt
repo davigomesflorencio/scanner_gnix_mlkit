@@ -37,6 +37,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.PDFSimpleItem
+import com.davi.dev.scannermlkit.presentation.components.PdfOperation
 import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ProtectPdfViewModel
@@ -80,6 +81,7 @@ fun ProtectPdfScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CardIntroduction(
+            operation = PdfOperation.PROTECT,
             title = stringResource(R.string.protect_pdf),
             description =
             stringResource(R.string.protect_pdf_description),

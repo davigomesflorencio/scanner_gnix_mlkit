@@ -38,6 +38,7 @@ import com.davi.dev.scannermlkit.domain.enums.CompressionLevel
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.CustomDivider
 import com.davi.dev.scannermlkit.presentation.components.PDFSimpleItem
+import com.davi.dev.scannermlkit.presentation.components.PdfOperation
 import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.CompressPdfViewModel
@@ -78,6 +79,7 @@ fun CompressPdfScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         CardIntroduction(
+            operation = PdfOperation.COMPRESS,
             title = stringResource(R.string.compress_pdf),
             description = stringResource(R.string.compress_description),
         )

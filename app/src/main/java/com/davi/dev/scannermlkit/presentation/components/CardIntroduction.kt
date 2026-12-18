@@ -20,6 +20,7 @@ import com.davi.dev.scannermlkit.presentation.theme.ScannermlkitTheme
 fun CardIntroduction(
     title: String,
     description: String,
+    operation: PdfOperation? = null,
 ) {
     Card(
         modifier =
@@ -33,6 +34,7 @@ fun CardIntroduction(
                 .fillMaxWidth()
                 .padding(16.dp),
         ) {
+            operation?.let { PdfOperationAnimation(it, Modifier.padding(bottom = 8.dp)) }
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleLarge,
