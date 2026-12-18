@@ -59,7 +59,6 @@ import com.davi.dev.scannermlkit.presentation.screens.scannerQrCode.ScannerQrCod
 import com.davi.dev.scannermlkit.presentation.screens.selectDocumentPdf.SelectDocumentViewer
 import com.davi.dev.scannermlkit.presentation.screens.signIn.SignInScreen
 import com.davi.dev.scannermlkit.presentation.screens.signUp.SignUpScreen
-import com.davi.dev.scannermlkit.presentation.screens.splash.SplashScreen
 import com.davi.dev.scannermlkit.presentation.screens.splitPdf.SplitPdfScreen
 import com.davi.dev.scannermlkit.presentation.screens.viewDocumentPdf.ViewDocumentPdf
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.AccountViewModel
@@ -95,7 +94,7 @@ fun AppNavHost(
     accountViewModel: AccountViewModel = viewModel(),
     usageViewModel: UsageViewModel = viewModel(),
 ) {
-    val backStack = rememberNavBackStack(Routes.Splash)
+    val backStack = rememberNavBackStack(Routes.Home)
     val activity = LocalActivity.current
     val authState by authViewModel.authState.collectAsState()
     val isPremium by usageViewModel.isPremium.collectAsState()
@@ -138,7 +137,7 @@ fun AppNavHost(
             modifier = Modifier.fillMaxSize(),
             snackbarHost = { FeedbackHost(snackbarHostState) },
             topBar = {
-                if (backStack.last() !in listOf(Routes.Splash, Routes.Welcome) && backStack.last() !is Routes.ViewDocument) {
+                if (backStack.last() != Routes.Welcome && backStack.last() !is Routes.ViewDocument) {
                     AppBar(
                         backStack = backStack,
                         homeViewModel = homeViewModel,
@@ -225,12 +224,6 @@ fun AppNavHost(
                     },
                     entryProvider = { key ->
                         when (key) {
-                            is Routes.Splash -> {
-                                NavEntry(key) {
-                                    SplashScreen(backStack = backStack)
-                                }
-                            }
-
                             is Routes.Welcome -> {
                                 NavEntry(key) {
                                     WelcomeScreen(
