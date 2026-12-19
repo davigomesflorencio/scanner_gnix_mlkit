@@ -15,6 +15,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import com.davi.dev.scannermlkit.data.repository.AndroidAppLocaleManager
 import com.davi.dev.scannermlkit.data.repository.UserPreferencesRepositoryImpl
 import com.davi.dev.scannermlkit.presentation.navigation.AppNavHost
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.AccountViewModel
@@ -51,6 +52,10 @@ class MainActivity : ComponentActivity() {
         UserPreferencesRepositoryImpl(dataStore)
     }
 
+    private val appLocaleManager by lazy {
+        AndroidAppLocaleManager(applicationContext)
+    }
+
     val scannerQrCodeViewModel: ScannerQrCodeViewModel by viewModels()
     val scannerDocumentViewModel: ScannerDocumentViewModel by viewModels()
     val mergeDocumentViewModel: MergeDocumentViewModel by viewModels()
@@ -66,7 +71,7 @@ class MainActivity : ComponentActivity() {
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 if (modelClass.isAssignableFrom(AccountViewModel::class.java)) {
                     @Suppress("UNCHECKED_CAST")
-                    return AccountViewModel(userPreferencesRepository) as T
+                    return AccountViewModel(userPreferencesRepository, appLocaleManager) as T
                 }
                 throw IllegalArgumentException("Unknown ViewModel class")
             }
