@@ -39,6 +39,7 @@ import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.CustomDivider
 import com.davi.dev.scannermlkit.presentation.components.PDFSimpleItem
+import com.davi.dev.scannermlkit.presentation.components.PdfOperation
 import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.SplitPdfViewModel
@@ -94,6 +95,7 @@ fun SplitPdfScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             CardIntroduction(
+                operation = PdfOperation.SPLIT,
                 title = stringResource(R.string.split_pdf),
                 description = stringResource(R.string.split_description),
             )

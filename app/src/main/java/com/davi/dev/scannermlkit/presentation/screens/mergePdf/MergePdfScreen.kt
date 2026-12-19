@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.davi.dev.scannermlkit.R
 import com.davi.dev.scannermlkit.presentation.components.CardIntroduction
 import com.davi.dev.scannermlkit.presentation.components.CustomDivider
+import com.davi.dev.scannermlkit.presentation.components.PdfOperation
 import com.davi.dev.scannermlkit.presentation.components.feedback.LocalFeedback
 import com.davi.dev.scannermlkit.presentation.components.feedback.MessageType
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.MergeDocumentViewModel
@@ -82,6 +83,7 @@ fun MergePdfScreen(
         ) {
             item {
                 CardIntroduction(
+                    operation = PdfOperation.MERGE,
                     title = stringResource(R.string.merge_pdf),
                     description = stringResource(R.string.merge_description),
                 )
