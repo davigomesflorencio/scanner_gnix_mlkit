@@ -88,3 +88,6 @@ The app follows a layered Clean Architecture package layout under `app/src/main/
   2. **Lint** (`.github/workflows/lint.yml`) — `./gradlew spotlessCheck checkFileLength`
   3. **Test Coverage** (`.github/workflows/test_coverage.yml`) — `./gradlew :app:jacocoTestReport` + PR coverage comment + `./gradlew :app:jacocoTestCoverageVerification` (>= 70% per class)
   4. **Gemini Review** (`.github/workflows/gemini_review.yml`) — Automated PR review
+- **Release Workflows (tags on `main`):**
+  - `beta-*` (`.github/workflows/release_beta.yml`) — Runs `bundle exec fastlane beta` to publish an AAB to Google Play closed testing (`alpha` by default).
+  - `v*` (`.github/workflows/release_production.yml`) — Runs lint, unit & E2E tests, 70% coverage verification, and `bundle exec fastlane production` to publish an AAB to Google Play `production`.
