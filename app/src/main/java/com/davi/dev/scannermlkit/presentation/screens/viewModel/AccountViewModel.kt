@@ -8,6 +8,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.davi.dev.scannermlkit.R
+import com.davi.dev.scannermlkit.domain.repository.AppLanguage
+import com.davi.dev.scannermlkit.domain.repository.AppLocaleManager
 import com.davi.dev.scannermlkit.domain.repository.UserPreferencesRepository
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
@@ -24,10 +26,22 @@ data class ThemeColor(
     val color: Color,
 )
 
+private object NoOpAppLocaleManager : AppLocaleManager {
+    override fun getCurrentLanguage(): AppLanguage = AppLanguage.SYSTEM
+
+    override fun setLanguage(language: AppLanguage) = Unit
+}
+
 class AccountViewModel(
     private val repository: UserPreferencesRepository,
+    private val localeManager: AppLocaleManager = NoOpAppLocaleManager,
 ) : ViewModel() {
     var themeMode by mutableStateOf(ThemeMode.SYSTEM)
+        private set
+
+    val languageOptions = AppLanguage.entries
+
+    var selectedLanguage by mutableStateOf(localeManager.getCurrentLanguage())
         private set
 
     val colorOptions =
@@ -68,6 +82,11 @@ class AccountViewModel(
                 repository.updateThemeColorIndex(index)
             }
         }
+    }
+
+    fun setLanguage(language: AppLanguage) {
+        selectedLanguage = language
+        localeManager.setLanguage(language)
     }
 
     val appVersion = "1.7.0"

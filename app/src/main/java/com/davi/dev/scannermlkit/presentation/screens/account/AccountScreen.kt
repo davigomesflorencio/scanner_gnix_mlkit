@@ -27,8 +27,10 @@ import androidx.compose.material.icons.filled.Brightness7
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.PrivacyTip
 import androidx.compose.material.icons.filled.Support
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -38,9 +40,15 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +64,7 @@ import androidx.lifecycle.compose.dropUnlessResumed
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import com.davi.dev.scannermlkit.R
+import com.davi.dev.scannermlkit.domain.repository.AppLanguage
 import com.davi.dev.scannermlkit.presentation.navigation.Routes
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.AccountViewModel
 import com.davi.dev.scannermlkit.presentation.screens.viewModel.ThemeMode
@@ -69,6 +78,20 @@ fun AccountScreen(
     onSignIn: () -> Unit,
     onSignOut: () -> Unit,
 ) {
+    var showLanguageDialog by remember { mutableStateOf(false) }
+
+    if (showLanguageDialog) {
+        LanguagePickerDialog(
+            languages = viewModel.languageOptions,
+            selected = viewModel.selectedLanguage,
+            onSelect = { language ->
+                showLanguageDialog = false
+                viewModel.setLanguage(language)
+            },
+            onDismiss = { showLanguageDialog = false },
+        )
+    }
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
@@ -139,6 +162,19 @@ fun AccountScreen(
         }
 
         item {
+            SectionTitle(stringResource(R.string.language))
+            SettingsCard {
+                ListItem(
+                    colors = transparentListItem(),
+                    headlineContent = { Text(stringResource(R.string.language)) },
+                    supportingContent = { Text(stringResource(viewModel.selectedLanguage.labelRes)) },
+                    leadingContent = { Icon(Icons.Default.Language, contentDescription = null) },
+                    modifier = Modifier.clickable { showLanguageDialog = true },
+                )
+            }
+        }
+
+        item {
             SectionTitle(stringResource(R.string.app_info))
             SettingsCard {
                 ListItem(
@@ -189,6 +225,53 @@ fun AccountScreen(
             }
         }
     }
+}
+
+@Composable
+private fun LanguagePickerDialog(
+    languages: List<AppLanguage>,
+    selected: AppLanguage,
+    onSelect: (AppLanguage) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.language)) },
+        text = {
+            Column {
+                languages.forEach { language ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(12.dp))
+                            .selectable(
+                                selected = language == selected,
+                                role = Role.RadioButton,
+                                onClick = { onSelect(language) },
+                            )
+                            .padding(vertical = 8.dp, horizontal = 4.dp),
+                    ) {
+                        RadioButton(
+                            selected = language == selected,
+                            onClick = null,
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        Text(
+                            text = stringResource(language.labelRes),
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+    )
 }
 
 @Composable

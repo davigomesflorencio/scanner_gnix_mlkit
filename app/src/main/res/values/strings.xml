@@ -241,4 +241,9 @@
     <string name="rename_invalid_name">The name contains invalid characters.</string>
     <string name="rename_exists">A file named %1$s already exists.</string>
     <string name="rename_failed">Could not rename the file.</string>
+    <string name="language">Language</string>
+    <string name="language_system">System</string>
+    <string name="language_english">English</string>
+    <string name="language_spanish">Spanish</string>
+    <string name="language_portuguese">Portuguese</string>
 </resources>

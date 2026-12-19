@@ -1,6 +1,8 @@
 package com.davi.dev.scannermlkit.presentation.screens.viewModel
 
 import com.davi.dev.scannermlkit.domain.model.UserPreferences
+import com.davi.dev.scannermlkit.domain.repository.AppLanguage
+import com.davi.dev.scannermlkit.domain.repository.AppLocaleManager
 import com.davi.dev.scannermlkit.domain.repository.UserPreferencesRepository
 import com.davi.dev.scannermlkit.waitUntil
 import kotlinx.coroutines.flow.Flow
@@ -32,10 +34,25 @@ private class FakeRepository : UserPreferencesRepository {
     }
 }
 
+private class FakeLocaleManager(
+    initial: AppLanguage = AppLanguage.SYSTEM,
+) : AppLocaleManager {
+    var current: AppLanguage = initial
+    val updates = mutableListOf<AppLanguage>()
+
+    override fun getCurrentLanguage(): AppLanguage = current
+
+    override fun setLanguage(language: AppLanguage) {
+        current = language
+        updates += language
+    }
+}
+
 @RunWith(RobolectricTestRunner::class)
 class AccountViewModelTest {
     private val repository = FakeRepository()
-    private val vm = AccountViewModel(repository)
+    private val localeManager = FakeLocaleManager()
+    private val vm = AccountViewModel(repository, localeManager)
 
     @Test
     fun startsWithTheSystemThemeAndTheFirstColor() {
@@ -75,5 +92,31 @@ class AccountViewModelTest {
         vm.setColor(ThemeColor(vm.colorOptions[0].name, androidx.compose.ui.graphics.Color.Magenta))
         Thread.sleep(200)
         assertTrue(repository.colorUpdates.isEmpty())
+    }
+
+    @Test
+    fun startsWithCurrentLocaleManagerLanguage() {
+        val spanishVm = AccountViewModel(repository, FakeLocaleManager(AppLanguage.SPANISH))
+        assertEquals(AppLanguage.SPANISH, spanishVm.selectedLanguage)
+    }
+
+    @Test
+    fun setLanguage_updatesSelectedLanguageAndLocaleManager() {
+        vm.setLanguage(AppLanguage.PORTUGUESE)
+        assertEquals(AppLanguage.PORTUGUESE, vm.selectedLanguage)
+        assertEquals(listOf(AppLanguage.PORTUGUESE), localeManager.updates)
+    }
+
+    @Test
+    fun appLanguage_fromTagMapsSupportedTagsAndRegionalVariants() {
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromTag("en"))
+        assertEquals(AppLanguage.ENGLISH, AppLanguage.fromTag("en-US"))
+        assertEquals(AppLanguage.SPANISH, AppLanguage.fromTag("es"))
+        assertEquals(AppLanguage.SPANISH, AppLanguage.fromTag("es-ES"))
+        assertEquals(AppLanguage.PORTUGUESE, AppLanguage.fromTag("pt"))
+        assertEquals(AppLanguage.PORTUGUESE, AppLanguage.fromTag("pt-BR"))
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromTag(""))
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromTag(null))
+        assertEquals(AppLanguage.SYSTEM, AppLanguage.fromTag("fr"))
     }
 }
