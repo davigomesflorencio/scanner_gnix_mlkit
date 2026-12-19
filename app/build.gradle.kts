@@ -28,7 +28,7 @@ android {
         targetSdk = 36
         // the release pipeline passes the next free Play versionCode
         versionCode = System.getenv("VERSION_CODE")?.toInt() ?: 9
-        versionName = "1.7.1"
+        versionName = "1.7.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
