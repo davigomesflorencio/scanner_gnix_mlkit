@@ -96,6 +96,11 @@ class AccountViewModelTest {
 
     @Test
     fun startsWithCurrentLocaleManagerLanguage() {
+        val defaultVm = AccountViewModel(repository)
+        assertEquals(AppLanguage.SYSTEM, defaultVm.selectedLanguage)
+        defaultVm.setLanguage(AppLanguage.ENGLISH)
+        assertEquals(AppLanguage.ENGLISH, defaultVm.selectedLanguage)
+
         val spanishVm = AccountViewModel(repository, FakeLocaleManager(AppLanguage.SPANISH))
         assertEquals(AppLanguage.SPANISH, spanishVm.selectedLanguage)
     }
