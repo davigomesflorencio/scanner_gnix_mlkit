@@ -203,6 +203,8 @@ dependencies {
     testImplementation(libs.robolectric)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.paging.testing)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(platform(libs.androidx.compose.bom))
@@ -234,6 +236,67 @@ tasks.register<JacocoReport>("jacocoTestReport") {
     )
     sourceDirectories.setFrom("src/main/java")
     executionData.setFrom(layout.buildDirectory.file("jacoco/testDebugUnitTest.exec"))
+}
+
+// ./gradlew :app:jacocoTestCoverageVerification
+tasks.register<JacocoCoverageVerification>("jacocoTestCoverageVerification") {
+    dependsOn("jacocoTestReport")
+    classDirectories.setFrom(
+        fileTree(layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes")) {
+            exclude(
+                "**/R.class",
+                "**/R$*.class",
+                "**/BuildConfig.*",
+                "**/Manifest*.*",
+                "**/ComposableSingletons*",
+                "**/*_Impl*",
+                "**/*\$\$*",
+                "**/*\$*",
+                // Hardware, Play Services, PdfRenderer, live Supabase client, and generated theme/route tables
+                "**/MainActivity*",
+                "**/presentation/components/camera/**",
+                "**/PlayBillingRepository*",
+                "**/SupabaseAuthRepository*",
+                "**/UpdateChecker*",
+                "**/BarcodeAnalizer*",
+                "**/ScannerDocumentKt*",
+                "**/ScannerQrCodeKt*",
+                "**/ScannerDocumentViewModel*",
+                "**/presentation/theme/**",
+                "**/presentation/navigation/Routes*",
+                "**/presentation/navigation/AppNavHost*",
+                "**/presentation/screens/home/HomeKt*",
+                "**/presentation/screens/home/PDFItem*",
+                "**/presentation/screens/home/ImagePdfPreview*",
+                "**/presentation/screens/history/HistoryScreen*",
+                "**/presentation/screens/allPdf/**",
+                "**/presentation/screens/viewDocumentPdf/**",
+                "**/presentation/screens/selectDocumentPdf/**",
+                "**/presentation/components/PdfOptionsButton*",
+                "**/presentation/components/PDFSimpleItem*",
+                "**/presentation/screens/mergePdf/PDFItemMerged*",
+                "**/presentation/screens/splitPdf/SplitPdfScreen*",
+                "**/presentation/screens/protectPdf/ProtectPdfScreen*",
+                "**/presentation/screens/compressPdf/CompressPdfScreen*",
+                "**/presentation/screens/watermarkPdf/WatermarkPdfScreen*",
+                "**/presentation/components/appBar/**",
+                "**/presentation/components/PdfOperationAnimation*",
+                "**/presentation/screens/signaturepad/SignaturePadScreen*",
+            )
+        },
+    )
+    sourceDirectories.setFrom("src/main/java")
+    executionData.setFrom(layout.buildDirectory.file("jacoco/testDebugUnitTest.exec"))
+    violationRules {
+        rule {
+            element = "CLASS"
+            limit {
+                counter = "LINE"
+                value = "COVEREDRATIO"
+                minimum = "0.70".toBigDecimal()
+            }
+        }
+    }
 }
 
 ksp {
